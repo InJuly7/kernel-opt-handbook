@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Audit implemented strategies, actual measurement and architecture coverage."""
+import argparse
+from collections import Counter
+import json
+import re
+import sys
+from pathlib import Path
+
+from catalog import ROOT, load, GROUPS
+
+
+def original_ids():
+    survey = (ROOT/'STRATEGIES.md').read_text()
+    strategy = survey.split('## 1. 数据搬运与布局', 1)[1].split('## Pack 策略细化', 1)[0]
+    core = re.findall(r'^\| `([^`]+)` \|', strategy, re.M)
+    pack = re.findall(r'^\| (packed-[\w-]+) \|', survey, re.M)
+    return core, pack
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--require-profile',action='store_true')
+    parser.add_argument('--all-architectures',action='store_true')
+    args=parser.parse_args()
+    lessons,by_id=load()
+    core,pack=original_ids()
+    assert len(core)==52 and len(pack)==22, 'survey inventory changed'
+    if set(core+pack)-by_id.keys():
+        raise SystemExit('missing strategy IDs: '+str(set(core+pack)-by_id.keys()))
+    physical={x['path'] for x in lessons if x.get('path')}
+    files={str(p.relative_to(ROOT)) for p in (ROOT/'demos').rglob('*.cu')}
+    if physical!=files:
+        raise SystemExit('unregistered sources or missing entries: '+str(files^physical))
+    evidence=json.loads((ROOT/'results/experiments.json').read_text())
+    latest=evidence['latest']
+    for key,attempts in evidence.get('attempts',{}).items():
+        thresholds={x['expected_speedup'] for x in attempts}
+        if len(thresholds)>1:
+            raise SystemExit(f'prediction threshold changed for {key}: {thresholds}')
+    results={}
+    for x in lessons:
+        if not x.get('path'):
+            continue
+        r=latest.get(x['id'],{})
+        if not r.get('compiled') or not r.get('ptx') or not r.get('sass') or r.get('source_current') is False:
+            state='待编译验证'
+        elif r.get('correct') and r.get('source_current') is True and r['speedup']>=x['expected_speedup']:
+            state='达到预测'
+        elif r.get('run_status')=='requires-matching-hardware':
+            state='等待架构'
+        elif r.get('correct'):
+            state='待分析'
+        else:
+            state='待运行'
+        results[x['id']]=state
+    for x in lessons:
+        if x.get('children'):
+            children=[results[key] for key in x['children']]
+            results[x['id']]='达到预测' if all(s=='达到预测' for s in children) else '待验证子项'
+    runs=[x for x in lessons if x.get('path')]
+    compatible=[x for x in runs if x['target'] in ('sm_90','sm_90a')]
+    profile_count=sum(bool(latest.get(x['id'],{}).get('source_metrics_available')) for x in compatible)
+    summary=['# 课程覆盖审计','',f'原始策略 {len(core)} 个，Pack 子项 {len(pack)} 个。独立 CUDA 源文件 {len(physical)} 个，共 {len(runs)} 个实验配置。','',
+             '| 范围 | 总数 | 达到预测 | 等待架构 | 其余待验证 |','|---|---:|---:|---:|---:|']
+    for name,ids in [('原始策略',core),('Pack 子项',pack),('所有独立实验',[x['id'] for x in runs]),('Hopper 实验',[x['id'] for x in compatible])]:
+        c=Counter(results[k] for k in ids);summary.append(f'| {name} | {len(ids)} | {c["达到预测"]} | {c["等待架构"]} | {len(ids)-c["达到预测"]-c["等待架构"]} |')
+    summary.extend(['',f'Hopper 已具备双份源级 NCU 数据：{profile_count}/{len(compatible)}。','',
+                    '## 硬件与验证未决项',''])
+    for x in runs:
+        if results[x['id']]!='达到预测':
+            summary.append(f'- [{x["id"]}](../{x["path"]}) — {x["target"]}，{results[x["id"]]}')
+    summary.extend(['','## 初始策略逐项覆盖','','| 策略 ID | 状态 |','|---|---|'])
+    for key in core+pack:
+        x=by_id[key];link=f'../{x["path"]}' if x.get('path') else '../LEARNING_ORDER.md'
+        summary.append(f'| [{key}]({link}) | {results[key]} |')
+    (ROOT/'results/COVERAGE.md').write_text('\n'.join(summary)+'\n')
+    print(f'{len(physical)} CUDA source files, {len(runs)} experiment configurations')
+    print(f'Hopper predicted gains: {sum(results[x["id"]]=="达到预测" for x in compatible)}/{len(compatible)}; source profiles: {profile_count}/{len(compatible)}')
+    print(f'Other architectures: {sum(results[x["id"]]=="达到预测" for x in runs if x not in compatible)}/{len(runs)-len(compatible)} verified')
+    required=runs if args.all_architectures else compatible
+    if any(results[x['id']]!='达到预测' for x in required):
+        sys.exit(1)
+    if args.require_profile:
+        for x in required:
+            r=latest[x['id']]
+            if not r.get('source_metrics_available') or not r.get('ptx_diff_available'):
+                sys.exit(1)
+            for variant in ('baseline','optimized'):
+                e=r['evidence'][variant]
+                if not e['static_opcodes'] or not e['metrics'] or not e['source_hotspots']:
+                    sys.exit(1)
+
+
+if __name__=='__main__':
+    main()
