@@ -1,0 +1,3037 @@
+{
+  "lessons": [
+    {
+      "id": "coalesced-access",
+      "group": "memory",
+      "description": "lane 到地址的映射，提高 warp 访问合并度",
+      "operator": "Transpose、Embedding",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/memory/coalesced_access.cu",
+      "prediction": "同为每线程8个标量读写，warp 合并访存减少 sector 请求。",
+      "expected_speedup": 1.3
+    },
+    {
+      "id": "vectorized-load-store",
+      "group": "memory",
+      "description": "使用 32/64/128-bit 宽 load/store，降低访存指令数",
+      "operator": "Copy、Add、Gather、Reduce",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "coalesced-access"
+      ],
+      "path": "demos/memory/vectorized_load_store.cu",
+      "prediction": "相同4元素映射及字节量，128-bit LD/ST 减少指令发射。L2 工作集。",
+      "expected_speedup": 1.15
+    },
+    {
+      "id": "shared-memory-staging",
+      "group": "memory",
+      "description": "GMEM 经 SMEM 重排或复用，减少重复访存或改善访存合并",
+      "operator": "Transpose、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "coalesced-access"
+      ],
+      "path": "demos/memory/shared_memory_staging.cu",
+      "prediction": "转置的片上中转让两侧全局访问合并，收益覆盖 SMEM 同步。",
+      "expected_speedup": 1.4
+    },
+    {
+      "id": "smem-padding",
+      "group": "memory",
+      "description": "调整 shared memory stride，减少 bank conflict",
+      "operator": "Transpose、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "shared-memory-staging"
+      ],
+      "path": "demos/memory/smem_padding.cu",
+      "prediction": "转置时 shared stride 32→33，减少 32-way bank conflict。",
+      "expected_speedup": 1.15
+    },
+    {
+      "id": "smem-swizzle",
+      "group": "memory",
+      "description": "XOR / permuted layout、CuTe Swizzle、TMA swizzle，减少 bank conflict",
+      "operator": "Transpose、GEMM、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "smem-padding"
+      ],
+      "path": "demos/memory/smem_swizzle.cu",
+      "prediction": "XOR 分布消除 shared read 冲突，同时保留无冲突写。",
+      "expected_speedup": 1.15
+    },
+    {
+      "id": "layout-transform",
+      "group": "memory",
+      "description": "按消费指令组织数据，NN/TN、寄存器转置、矩阵 fragment layout",
+      "operator": "Transpose、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "coalesced-access"
+      ],
+      "path": "demos/memory/layout_transform.cu",
+      "prediction": "GEMV 预置 column-major A，使 warp 读取连续的输出行，减少 sector 请求；预排成本单列。",
+      "expected_speedup": 1.4
+    },
+    {
+      "id": "block-swizzle",
+      "group": "memory",
+      "description": "CTA tile 访问顺序改善 L2 数据复用，另有 diagonal mapping 变体",
+      "operator": "GEMM、Transpose",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "layout-transform"
+      ],
+      "path": "demos/memory/block_swizzle.cu",
+      "prediction": "同一 WMMA kernel，通过 CTA/warp tile 分组布局改善跨块 A/B 缓存重用。 修订：改为小M和大N/B工作集超过L2的非对称GEMM，使分组能跨CTA复用B。 二次修订：WMMA算力主导时未见收益，设计内存主导的pairwise dot，A驻留缓存、B远超L2。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "cache-policy",
+      "group": "memory",
+      "description": "对比访问流重用时的缓存策略，包括 cp.async.ca/cg",
+      "operator": "Copy、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "coalesced-access"
+      ],
+      "path": "demos/memory/cache_policy.cu",
+      "prediction": "CTA 局部重复读取工作集能留在 L1，.ca 比 .cg 更少 L2 访问和等待。 修订：初次独立 load 被隐藏，改为依赖查表链，突出 L1/L2 延迟。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "smem-storage-reuse",
+      "group": "memory",
+      "description": "根据数据生命周期共享 SMEM，降低每 CTA 资源占用",
+      "operator": "Attention、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "shared-memory-staging"
+      ],
+      "path": "demos/memory/smem_storage_reuse.cu",
+      "prediction": "两段不重叠生命周期复用 SMEM，64KiB vs 128KiB/CTA，增加驻留 CTA。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "collective-store",
+      "group": "memory",
+      "description": "Warp shuffle 或 SMEM staging 重排输出，合并相邻写回",
+      "operator": "GEMM、Transpose、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "vectorized-load-store",
+        "smem-swizzle"
+      ],
+      "path": "demos/memory/collective_store.cu",
+      "prediction": "四 lane 交换后以 128-bit store 合并寄存器 tile；收益取决于 store 发射与 shuffle 开销。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "vector-tail-predication",
+      "group": "memory",
+      "description": "内部对齐路径使用宽访存，边界使用掩码或标量路径",
+      "operator": "任意非整 tile 的逐元素算子",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "vectorized-load-store"
+      ],
+      "path": "demos/memory/vector_tail_predication.cu",
+      "prediction": "非整向量输入只对最后一组执行标量边界路径，其余使用 128-bit 宽访存。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "warp-reduction",
+      "group": "parallel",
+      "description": "用 shuffle 在 warp 内合并部分结果，减少 SMEM 与同步",
+      "operator": "Sum、Max、Dot、Softmax",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/parallel/warp_reduction.cu",
+      "prediction": "shuffle 替代 SMEM 读写和 warp 屏障，降低短行归约开销。 修订：单次短行归约受全局读写主导，使用迭代行统计放大通信代价，保持两组数学行为一致。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-predicate",
+      "group": "instruction",
+      "description": "warp ballot、位掩码批量写入，降低 store/atomic",
+      "operator": "Mask 生成、NMS",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-reduction"
+      ],
+      "path": "demos/instruction/packed_predicate.cu",
+      "prediction": "warp ballot 代替每个满足条件的 lane 向同一 word atomicOr。",
+      "expected_speedup": 2.0
+    },
+    {
+      "id": "fused-arithmetic",
+      "group": "instruction",
+      "description": "使用 FMA 等融合运算减少发射次数及中间值",
+      "operator": "Affine、AXPY、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/instruction/fused_arithmetic.cu",
+      "prediction": "同一仿射递推，分离 mul+add vs FMA，减少指令及依赖链长度。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "loop-unroll",
+      "group": "instruction",
+      "description": "减少 loop 控制指令，增加编译器调度空间",
+      "operator": "Add、Reduce、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/instruction/loop_unroll.cu",
+      "prediction": "多项式递推部分展开减少 loop 和索引计算指令。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "instruction-level-parallelism",
+      "group": "instruction",
+      "description": "独立 accumulator、多个元素或多个 fragment，减少单条依赖链的暴露延迟",
+      "operator": "多累加器 Dot、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "fused-arithmetic"
+      ],
+      "path": "demos/instruction/instruction_level_parallelism.cu",
+      "prediction": "同样的 FMA 数量，四个累加链增加发射并行度，减少依赖等待。 修订：降低每SM驻留 warp，防止其他 warp 隐藏依赖等待。",
+      "expected_speedup": 1.4
+    },
+    {
+      "id": "register-reuse",
+      "group": "instruction",
+      "description": "缩短寄存器生命周期、复用 fragment，改善 occupancy 或减少 spill",
+      "operator": "Attention、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "instruction-level-parallelism"
+      ],
+      "path": "demos/instruction/register_reuse.cu",
+      "prediction": "重载缓存中的数据换取短寄存器生命周期，减少寄存器压力。可能受额外 load 限制。 修订：原重载额外流量抵消收益，改为同样访存量的分段短生命周期 epilogue。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "index-simplification",
+      "group": "instruction",
+      "description": "调整线程映射/索引表达，减少整数除法、取模等地址计算",
+      "operator": "RoPE、Transpose",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/instruction/index_simplification.cu",
+      "prediction": "用 CTA 坐标替代 flatten 后动态除法/取模，减少地址计算。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "special-function",
+      "group": "instruction",
+      "description": "exp2/log2 常量折叠、快速数学实现，平衡吞吐和精度",
+      "operator": "Exp、Sigmoid、GELU、Softmax",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/instruction/special_function.cu",
+      "prediction": "在允许误差的 Sigmoid 重复计算中，__expf 减少 expf 的完整处理。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-load-store",
+      "group": "pack",
+      "description": "`ld/st` 向量宽度，32/64/128 bit，不同元素大小及对齐、尾部",
+      "operator": "Copy、Embedding、Add、Reduce",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "vectorized-load-store"
+      ],
+      "path": "demos/pack/packed_load_store.cu",
+      "prediction": "8 个16bit标量访存 vs 一次128bit宽访存，同一线程映射。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-fp-convert",
+      "group": "pack",
+      "description": "`cvt` 打包 FP16、BF16、FP8 对（E4M3/E5M2，SM89+），FP32/FP16x2 转入以及 FP16x2 转出",
+      "operator": "Cast、FP8 Quantize、Dequantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-load-store"
+      ],
+      "path": "demos/pack/packed_fp_convert.cu",
+      "prediction": "两个 FP32 转 FP16 由标量转换改为打包转换，减少指令与线程数。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "mixed-precision",
+      "group": "instruction",
+      "description": "输入与累加精度选择、转换位置，平衡吞吐和数值误差",
+      "operator": "Dot、Reduce、Norm、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/instruction/mixed_precision.cu",
+      "prediction": "等价 FP16 输入与 FP32 计算，降低输入带宽。 修订：改为行归约，降低 FP32 输出流量占比，突出输入表示。 修订：同样每线程8元素，用128bit载入减少 FP16 scalar load 指令开销，加大输入数据量。",
+      "expected_speedup": 1.15
+    },
+    {
+      "id": "quantized-representation",
+      "group": "instruction",
+      "description": "FP8/FP4/INT8 低位宽表示，per-row/per-block scale 与打包布局",
+      "operator": "Quantize、Dequantize、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "mixed-precision"
+      ],
+      "path": "demos/instruction/quantized_representation.cu",
+      "prediction": "INT8 精确编码减少输入存储与带宽，计入解码成本。 修订：改为行归约，降低 FP32 输出流量占比，突出输入表示。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-add",
+      "group": "pack",
+      "description": "`add.f16x2`、`add.bf16x2`；FP16 已有 `__hadd2`",
+      "operator": "Add、Residual Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-load-store"
+      ],
+      "path": "demos/pack/packed_add.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 add 对一条 pair add，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-sub",
+      "group": "pack",
+      "description": "`sub.f16x2`、`sub.bf16x2`",
+      "operator": "Sub、Norm 中心化",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_sub.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 sub 对一条 pair sub，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-mul",
+      "group": "pack",
+      "description": "`mul.f16x2`、`mul.bf16x2`；FP16 已有 `__hmul2`",
+      "operator": "Mul、Dot、RMSNorm",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_mul.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 mul 对一条 pair mul，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-fma",
+      "group": "pack",
+      "description": "`fma.f16x2`、`fma.bf16x2`，含合法的 sat、ReLU、Hopper `.oob` 变体",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-mul",
+        "fused-arithmetic"
+      ],
+      "path": "demos/pack/packed_fma.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 fma 对一条 pair fma，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-neg",
+      "group": "pack",
+      "description": "`neg.f16x2`、`neg.bf16x2`",
+      "operator": "RoPE、Sigmoid",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_neg.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 neg 对一条 pair neg，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-abs",
+      "group": "pack",
+      "description": "`abs.f16x2`、`abs.bf16x2`",
+      "operator": "Abs、Quantization amax",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-neg"
+      ],
+      "path": "demos/pack/packed_abs.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 abs 对一条 pair abs，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-min",
+      "group": "pack",
+      "description": "`min.f16x2`、`min.bf16x2`，合法 NaN 和 `.xorsign.abs` 语义变体",
+      "operator": "Clip、HardSwish",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_min.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 min 对一条 pair min，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-max",
+      "group": "pack",
+      "description": "`max.f16x2`、`max.bf16x2`，合法 NaN 和 `.xorsign.abs` 语义变体；FP16 已有 `__hmax2`",
+      "operator": "ReLU、Clip、Quantization",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-min"
+      ],
+      "path": "demos/pack/packed_max.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 max 对一条 pair max，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-tanh",
+      "group": "pack",
+      "description": "`tanh.approx.f16x2`、`tanh.approx.bf16x2`",
+      "operator": "GELU、Tanh",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_tanh.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 tanh 对一条 pair tanh，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。 修订：两组 SASS 同为逐元素 MUFU，改为单次激活，隔离访存及线程映射开销。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-exp2",
+      "group": "pack",
+      "description": "`ex2.approx.f16x2`、`ex2.approx.ftz.bf16x2`",
+      "operator": "Softmax、Sigmoid",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-tanh"
+      ],
+      "path": "demos/pack/packed_exp2.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 exp2 对一条 pair exp2，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。 修订：两组 SASS 同为逐元素 MUFU，改为单次激活，隔离访存及线程映射开销。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-comparison",
+      "group": "pack",
+      "description": "`set`、`setp` 的 f16x2/bf16x2 形式，关系、NaN、predicate/mask 表示",
+      "operator": "Compare、HardShrink、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_comparison.cu",
+      "prediction": "逐元素比较输出相同掩码，两个半精度比较打包到一个32位操作。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-int-convert",
+      "group": "pack",
+      "description": "`cvt.pack.sat`：s/u16、s/u8、s/u4、s/u2，按 ISA 支持目标编译",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-load-store"
+      ],
+      "path": "demos/pack/packed_int_convert.cu",
+      "prediction": "两次整数饱和转换及存储改为 cvt.pack.sat.s16.s32。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-int16-native",
+      "group": "pack",
+      "description": "`add/min/max.{s16x2,u16x2}`，其中 signed min/max 支持合法的 `.relu` 修饰（SM90+）",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_int16_native.cu",
+      "prediction": "Hopper integer x2 运算替代两条标量运算。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-int-simd",
+      "group": "pack",
+      "description": "`vadd2/4`、`vsub2/4`、`vavrg2/4`、`vabsdiff2/4`、`vmin2/4`、`vmax2/4`、`vset2/4`",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-int-dot",
+      "group": "pack",
+      "description": "`dp4a`、`dp2a` 整数点积",
+      "operator": "INT8 Dot、量化 GEMV",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_dot.cu",
+      "prediction": "dp4a 替代四次 int8 提取乘加，减少 ALU 指令。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-data-movement",
+      "group": "pack",
+      "description": "`mov` 打包/拆包、`prmt` 字节重排、位运算、warp shuffle 复用",
+      "operator": "Mask、低精度布局转换、Shuffle",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-load-store"
+      ],
+      "path": "demos/pack/packed_data_movement.cu",
+      "prediction": "RGBA→BGRA 用 packed byte permutation 与宽访存降低地址及指令开销。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-atomic",
+      "group": "pack",
+      "description": "`atom/red.add.noftz.f16x2`（SM60+）与 BF16x2（SM90+），以及 Hopper `atom/red` 的合法向量形式；逐元素原子语义",
+      "operator": "Histogram、Scatter Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_atomic.cu",
+      "prediction": "一条 half2 原子替代两个 half 原子，保持逐元素原子语义。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "packed-math-api",
+      "group": "pack",
+      "description": "half2/bfloat162 的 div、ceil、floor、trunc、rint、rcp、sqrt、rsqrt、exp/log/sin/cos 等 API",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-tanh"
+      ],
+      "path": "demos/pack/packed_math_api.cu",
+      "prediction": "h2sqrt 与标量 hsqrt 对比，同时改变每线程元素数量，核对实际 SASS。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "packed-fp32-arithmetic",
+      "group": "pack",
+      "description": "`add/sub/mul/fma.f32x2`（SM100+）",
+      "operator": "FP32 Add、Mul、AXPY；Blackwell 实验",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_fp32_arithmetic.cu",
+      "prediction": "Blackwell FP32x2 add，同数据与累加语义。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-low-fp-extension",
+      "group": "pack",
+      "description": "FP4 E2M1、FP6 E2M3/E3M2、UE8M0x2 scale 转换（SM100a/101a/120a）；SM100a `.rs` 随机舍入的 FP4/FP6/FP8 x4 转换",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/pack/packed_low_fp_extension.cu",
+      "prediction": "Blackwell E2M1 打包转换 vs 软件编码两元素。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "packed-add-bf16",
+      "group": "pack",
+      "description": "`add.f16x2`、`add.bf16x2`；FP16 已有 `__hadd2`（BF16x2 路径）",
+      "operator": "Add、Residual Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_add.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 add 对一条 pair add，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-sub-bf16",
+      "group": "pack",
+      "description": "`sub.f16x2`、`sub.bf16x2`（BF16x2 路径）",
+      "operator": "Sub、Norm 中心化",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-sub"
+      ],
+      "path": "demos/pack/packed_sub.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 sub 对一条 pair sub，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-mul-bf16",
+      "group": "pack",
+      "description": "`mul.f16x2`、`mul.bf16x2`；FP16 已有 `__hmul2`（BF16x2 路径）",
+      "operator": "Mul、Dot、RMSNorm",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-mul"
+      ],
+      "path": "demos/pack/packed_mul.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 mul 对一条 pair mul，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-fma-bf16",
+      "group": "pack",
+      "description": "`fma.f16x2`、`fma.bf16x2`，含合法的 sat、ReLU、Hopper `.oob` 变体（BF16x2 路径）",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma"
+      ],
+      "path": "demos/pack/packed_fma.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 fma 对一条 pair fma，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-neg-bf16",
+      "group": "pack",
+      "description": "`neg.f16x2`、`neg.bf16x2`（BF16x2 路径）",
+      "operator": "RoPE、Sigmoid",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-neg"
+      ],
+      "path": "demos/pack/packed_neg.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 neg 对一条 pair neg，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-abs-bf16",
+      "group": "pack",
+      "description": "`abs.f16x2`、`abs.bf16x2`（BF16x2 路径）",
+      "operator": "Abs、Quantization amax",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-abs"
+      ],
+      "path": "demos/pack/packed_abs.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 abs 对一条 pair abs，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-min-bf16",
+      "group": "pack",
+      "description": "`min.f16x2`、`min.bf16x2`，合法 NaN 和 `.xorsign.abs` 语义变体（BF16x2 路径）",
+      "operator": "Clip、HardSwish",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-min"
+      ],
+      "path": "demos/pack/packed_min.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 min 对一条 pair min，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-max-bf16",
+      "group": "pack",
+      "description": "`max.f16x2`、`max.bf16x2`，合法 NaN 和 `.xorsign.abs` 语义变体；FP16 已有 `__hmax2`（BF16x2 路径）",
+      "operator": "ReLU、Clip、Quantization",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-max"
+      ],
+      "path": "demos/pack/packed_max.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 max 对一条 pair max，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-tanh-bf16",
+      "group": "pack",
+      "description": "`tanh.approx.f16x2`、`tanh.approx.bf16x2`（BF16x2 路径）",
+      "operator": "GELU、Tanh",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-tanh"
+      ],
+      "path": "demos/pack/packed_tanh.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 tanh 对一条 pair tanh，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。 修订：两组 SASS 同为逐元素 MUFU，改为单次激活，隔离访存及线程映射开销。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-exp2-bf16",
+      "group": "pack",
+      "description": "`ex2.approx.f16x2`、`ex2.approx.ftz.bf16x2`（BF16x2 路径）",
+      "operator": "Softmax、Sigmoid",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-exp2"
+      ],
+      "path": "demos/pack/packed_exp2.cu",
+      "prediction": "等量 packed 输入和输出，64 次相同的活跃递推；两条标量 exp2 对一条 pair exp2，预测减少 ALU 发射。 修订：原双标量同线程被 ptxas 自动合并时，改用标准单元素每线程基线，显示 pair 运算与线程映射共同效果；neg/abs/min/max 单次实际逐元素。保留首次结果。 修订：两组 SASS 同为逐元素 MUFU，改为单次激活，隔离访存及线程映射开销。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-comparison-bf16",
+      "group": "pack",
+      "description": "`set`、`setp` 的 f16x2/bf16x2 形式，关系、NaN、predicate/mask 表示（BF16x2）",
+      "operator": "Compare、HardShrink、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-comparison"
+      ],
+      "path": "demos/pack/packed_comparison.cu",
+      "prediction": "逐元素比较输出相同掩码，两个半精度比较打包到一个32位操作。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-fp-convert-bf16",
+      "group": "pack",
+      "description": "`cvt` 打包 FP16、BF16、FP8 对（E4M3/E5M2，SM89+），FP32/FP16x2 转入以及 FP16x2 转出（BF16x2）",
+      "operator": "Cast、FP8 Quantize、Dequantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/pack/packed_fp_convert.cu",
+      "prediction": "两个 FP32 转 FP16 由标量转换改为打包转换，减少指令与线程数。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-int16-add-u16",
+      "group": "pack",
+      "description": "Hopper add u16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_native.cu",
+      "prediction": "Hopper integer x2 运算替代两条标量运算。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_OP=0",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-int16-min-s16",
+      "group": "pack",
+      "description": "Hopper min s16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_native.cu",
+      "prediction": "Hopper integer x2 运算替代两条标量运算。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_OP=1",
+        "-DPACK_UNSIGNED=0"
+      ]
+    },
+    {
+      "id": "packed-int16-min-u16",
+      "group": "pack",
+      "description": "Hopper min u16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_native.cu",
+      "prediction": "Hopper integer x2 运算替代两条标量运算。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_OP=1",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-int16-max-s16",
+      "group": "pack",
+      "description": "Hopper max s16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_native.cu",
+      "prediction": "Hopper integer x2 运算替代两条标量运算。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_OP=2",
+        "-DPACK_UNSIGNED=0"
+      ]
+    },
+    {
+      "id": "packed-int16-max-u16",
+      "group": "pack",
+      "description": "Hopper max u16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_native.cu",
+      "prediction": "Hopper integer x2 运算替代两条标量运算。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_OP=2",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-int-simd-add-x2",
+      "group": "pack",
+      "description": "packed integer add, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=0",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-sub-x2",
+      "group": "pack",
+      "description": "packed integer sub, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=1",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-sub-x4",
+      "group": "pack",
+      "description": "packed integer sub, 4 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=1",
+        "-DPACK_LANES=4"
+      ]
+    },
+    {
+      "id": "packed-int-simd-average-x2",
+      "group": "pack",
+      "description": "packed integer average, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=2",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-average-x4",
+      "group": "pack",
+      "description": "packed integer average, 4 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=2",
+        "-DPACK_LANES=4"
+      ]
+    },
+    {
+      "id": "packed-int-simd-absdiff-x2",
+      "group": "pack",
+      "description": "packed integer absdiff, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=3",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-absdiff-x4",
+      "group": "pack",
+      "description": "packed integer absdiff, 4 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=3",
+        "-DPACK_LANES=4"
+      ]
+    },
+    {
+      "id": "packed-int-simd-min-x2",
+      "group": "pack",
+      "description": "packed integer min, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=4",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-min-x4",
+      "group": "pack",
+      "description": "packed integer min, 4 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=4",
+        "-DPACK_LANES=4"
+      ]
+    },
+    {
+      "id": "packed-int-simd-max-x2",
+      "group": "pack",
+      "description": "packed integer max, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=5",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-max-x4",
+      "group": "pack",
+      "description": "packed integer max, 4 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=5",
+        "-DPACK_LANES=4"
+      ]
+    },
+    {
+      "id": "packed-int-simd-compare-x2",
+      "group": "pack",
+      "description": "packed integer compare, 2 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=6",
+        "-DPACK_LANES=2"
+      ]
+    },
+    {
+      "id": "packed-int-simd-compare-x4",
+      "group": "pack",
+      "description": "packed integer compare, 4 lanes",
+      "operator": "整数 Add、Clip、距离、比较",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-simd"
+      ],
+      "path": "demos/pack/packed_int_simd.cu",
+      "prediction": "四个 byte 加法由 packed SIMD API 处理，观察编译为硬件指令还是多指令。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_VIDEO_OP=6",
+        "-DPACK_LANES=4"
+      ]
+    },
+    {
+      "id": "packed-fp32-sub",
+      "group": "pack",
+      "description": "Blackwell FP32x2 sub",
+      "operator": "FP32 Add、Mul、AXPY；Blackwell 实验",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp32-arithmetic"
+      ],
+      "path": "demos/pack/packed_fp32_arithmetic.cu",
+      "prediction": "Blackwell FP32x2 add，同数据与累加语义。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_OP=1"
+      ]
+    },
+    {
+      "id": "packed-fp32-mul",
+      "group": "pack",
+      "description": "Blackwell FP32x2 mul",
+      "operator": "FP32 Add、Mul、AXPY；Blackwell 实验",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp32-arithmetic"
+      ],
+      "path": "demos/pack/packed_fp32_arithmetic.cu",
+      "prediction": "Blackwell FP32x2 add，同数据与累加语义。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_OP=2"
+      ]
+    },
+    {
+      "id": "packed-fp32-fma",
+      "group": "pack",
+      "description": "Blackwell FP32x2 fma",
+      "operator": "FP32 Add、Mul、AXPY；Blackwell 实验",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp32-arithmetic"
+      ],
+      "path": "demos/pack/packed_fp32_arithmetic.cu",
+      "prediction": "Blackwell FP32x2 add，同数据与累加语义。",
+      "expected_speedup": 1.2,
+      "flags": [
+        "-DPACK_OP=3"
+      ]
+    },
+    {
+      "id": "packed-fp8-encode-e4m3",
+      "group": "pack",
+      "description": "FP8 e4m3 encode packed pair",
+      "operator": "Cast、FP8 Quantize、Dequantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/pack/packed_fp8_convert.cu",
+      "prediction": "同一FP8量化/反量化的标量路径与pair转换，减少转换与访存发射。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E5M2=0",
+        "-DDECODE_FP8=0"
+      ]
+    },
+    {
+      "id": "packed-fp8-decode-e4m3",
+      "group": "pack",
+      "description": "FP8 e4m3 decode packed pair",
+      "operator": "Cast、FP8 Quantize、Dequantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/pack/packed_fp8_convert.cu",
+      "prediction": "同一FP8量化/反量化的标量路径与pair转换，减少转换与访存发射。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E5M2=0",
+        "-DDECODE_FP8=1"
+      ]
+    },
+    {
+      "id": "packed-fp8-encode-e5m2",
+      "group": "pack",
+      "description": "FP8 e5m2 encode packed pair",
+      "operator": "Cast、FP8 Quantize、Dequantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/pack/packed_fp8_convert.cu",
+      "prediction": "同一FP8量化/反量化的标量路径与pair转换，减少转换与访存发射。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E5M2=1",
+        "-DDECODE_FP8=0"
+      ]
+    },
+    {
+      "id": "packed-fp8-decode-e5m2",
+      "group": "pack",
+      "description": "FP8 e5m2 decode packed pair",
+      "operator": "Cast、FP8 Quantize、Dequantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fp-convert"
+      ],
+      "path": "demos/pack/packed_fp8_convert.cu",
+      "prediction": "同一FP8量化/反量化的标量路径与pair转换，减少转换与访存发射。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E5M2=1",
+        "-DDECODE_FP8=1"
+      ]
+    },
+    {
+      "id": "packed-int-convert-u16",
+      "group": "pack",
+      "description": "cvt.pack.sat u16",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=16",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-int-convert-s8",
+      "group": "pack",
+      "description": "cvt.pack.sat s8",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=8",
+        "-DPACK_UNSIGNED=0"
+      ]
+    },
+    {
+      "id": "packed-int-convert-u8",
+      "group": "pack",
+      "description": "cvt.pack.sat u8",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=8",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-int-convert-s4",
+      "group": "pack",
+      "description": "cvt.pack.sat s4",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=4",
+        "-DPACK_UNSIGNED=0"
+      ]
+    },
+    {
+      "id": "packed-int-convert-u4",
+      "group": "pack",
+      "description": "cvt.pack.sat u4",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=4",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-int-convert-s2",
+      "group": "pack",
+      "description": "cvt.pack.sat s2",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。 二次修订：拆分为两条独立4-pair pack链，减少依赖深度。 三次修订：显式4个int4输入载入，减少原stride16的标量访存发射。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=2",
+        "-DPACK_UNSIGNED=0"
+      ]
+    },
+    {
+      "id": "packed-int-convert-u2",
+      "group": "pack",
+      "description": "cvt.pack.sat u2",
+      "operator": "INT8/INT4 Quantize、Clip",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-convert"
+      ],
+      "path": "demos/pack/packed_int_convert_variants.cu",
+      "prediction": "同样输出32-bit packed word，软件饱和、shift/or vs cvt.pack.sat。 修订：原输出word每线程计算受输入带宽主导；改为真实标量量化输出或subbyte额外打包pass，与融合的cvt.pack对照。 二次修订：拆分为两条独立4-pair pack链，减少依赖深度。 三次修订：显式4个int4输入载入，减少原stride16的标量访存发射。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_BITS=2",
+        "-DPACK_UNSIGNED=1"
+      ]
+    },
+    {
+      "id": "packed-dp2a-lo",
+      "group": "pack",
+      "description": "packed dp2a lo",
+      "operator": "INT8 Dot、量化 GEMV",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-dot"
+      ],
+      "path": "demos/pack/packed_dp2a.cu",
+      "prediction": "两个INT16×INT8乘加替换为dp2a，减少解包和指令。 修订：原每组从GMEM载入，受访存主导；同等寄存器操作数反复点积累加，隔离IDP与两次IMAD指令吞吐。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DHIGH_BYTES=0"
+      ]
+    },
+    {
+      "id": "packed-dp2a-hi",
+      "group": "pack",
+      "description": "packed dp2a hi",
+      "operator": "INT8 Dot、量化 GEMV",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int-dot"
+      ],
+      "path": "demos/pack/packed_dp2a.cu",
+      "prediction": "两个INT16×INT8乘加替换为dp2a，减少解包和指令。 修订：原每组从GMEM载入，受访存主导；同等寄存器操作数反复点积累加，隔离IDP与两次IMAD指令吞吐。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DHIGH_BYTES=1"
+      ]
+    },
+    {
+      "id": "packed-math-sqrt-bf16",
+      "group": "pack",
+      "description": "bf16 pair math sqrt",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=0"
+      ]
+    },
+    {
+      "id": "packed-math-rsqrt-f16",
+      "group": "pack",
+      "description": "f16 pair math rsqrt",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=1"
+      ]
+    },
+    {
+      "id": "packed-math-rsqrt-bf16",
+      "group": "pack",
+      "description": "bf16 pair math rsqrt",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=1"
+      ]
+    },
+    {
+      "id": "packed-math-rcp-f16",
+      "group": "pack",
+      "description": "f16 pair math rcp",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=2"
+      ]
+    },
+    {
+      "id": "packed-math-rcp-bf16",
+      "group": "pack",
+      "description": "bf16 pair math rcp",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=2"
+      ]
+    },
+    {
+      "id": "packed-math-ceil-f16",
+      "group": "pack",
+      "description": "f16 pair math ceil",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=3"
+      ]
+    },
+    {
+      "id": "packed-math-ceil-bf16",
+      "group": "pack",
+      "description": "bf16 pair math ceil",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=3"
+      ]
+    },
+    {
+      "id": "packed-math-floor-f16",
+      "group": "pack",
+      "description": "f16 pair math floor",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=4"
+      ]
+    },
+    {
+      "id": "packed-math-floor-bf16",
+      "group": "pack",
+      "description": "bf16 pair math floor",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=4"
+      ]
+    },
+    {
+      "id": "packed-math-trunc-f16",
+      "group": "pack",
+      "description": "f16 pair math trunc",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=5"
+      ]
+    },
+    {
+      "id": "packed-math-trunc-bf16",
+      "group": "pack",
+      "description": "bf16 pair math trunc",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=5"
+      ]
+    },
+    {
+      "id": "packed-math-rint-f16",
+      "group": "pack",
+      "description": "f16 pair math rint",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=6"
+      ]
+    },
+    {
+      "id": "packed-math-rint-bf16",
+      "group": "pack",
+      "description": "bf16 pair math rint",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=6"
+      ]
+    },
+    {
+      "id": "packed-math-exp-f16",
+      "group": "pack",
+      "description": "f16 pair math exp",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=7"
+      ]
+    },
+    {
+      "id": "packed-math-exp-bf16",
+      "group": "pack",
+      "description": "bf16 pair math exp",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=7"
+      ]
+    },
+    {
+      "id": "packed-math-exp2-f16",
+      "group": "pack",
+      "description": "f16 pair math exp2",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=8"
+      ]
+    },
+    {
+      "id": "packed-math-exp2-bf16",
+      "group": "pack",
+      "description": "bf16 pair math exp2",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=8"
+      ]
+    },
+    {
+      "id": "packed-math-exp10-f16",
+      "group": "pack",
+      "description": "f16 pair math exp10",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=9"
+      ]
+    },
+    {
+      "id": "packed-math-exp10-bf16",
+      "group": "pack",
+      "description": "bf16 pair math exp10",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=9"
+      ]
+    },
+    {
+      "id": "packed-math-log-f16",
+      "group": "pack",
+      "description": "f16 pair math log",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=10"
+      ]
+    },
+    {
+      "id": "packed-math-log-bf16",
+      "group": "pack",
+      "description": "bf16 pair math log",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=10"
+      ]
+    },
+    {
+      "id": "packed-math-log2-f16",
+      "group": "pack",
+      "description": "f16 pair math log2",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=11"
+      ]
+    },
+    {
+      "id": "packed-math-log2-bf16",
+      "group": "pack",
+      "description": "bf16 pair math log2",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=11"
+      ]
+    },
+    {
+      "id": "packed-math-log10-f16",
+      "group": "pack",
+      "description": "f16 pair math log10",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=12"
+      ]
+    },
+    {
+      "id": "packed-math-log10-bf16",
+      "group": "pack",
+      "description": "bf16 pair math log10",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=12"
+      ]
+    },
+    {
+      "id": "packed-math-sin-f16",
+      "group": "pack",
+      "description": "f16 pair math sin",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=13"
+      ]
+    },
+    {
+      "id": "packed-math-sin-bf16",
+      "group": "pack",
+      "description": "bf16 pair math sin",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=13"
+      ]
+    },
+    {
+      "id": "packed-math-cos-f16",
+      "group": "pack",
+      "description": "f16 pair math cos",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=14"
+      ]
+    },
+    {
+      "id": "packed-math-cos-bf16",
+      "group": "pack",
+      "description": "bf16 pair math cos",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=14"
+      ]
+    },
+    {
+      "id": "packed-math-div-f16",
+      "group": "pack",
+      "description": "f16 pair math div",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0",
+        "-DPACK_MATH_OP=15"
+      ]
+    },
+    {
+      "id": "packed-math-div-bf16",
+      "group": "pack",
+      "description": "bf16 pair math div",
+      "operator": "Norm、Activation、RoPE；检查是否真正生成硬件 packed 指令",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-math-api"
+      ],
+      "path": "demos/pack/packed_math_api_variants.cu",
+      "prediction": "单次真实逐元素数学运算，pair API 与单元素线程对比，核实SASS是否有原生packed算术及访存/并行收益。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1",
+        "-DPACK_MATH_OP=15"
+      ]
+    },
+    {
+      "id": "packed-add-sat-f16",
+      "group": "pack",
+      "description": "f16 add-sat",
+      "operator": "Add、Residual Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=0",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-sub-sat-f16",
+      "group": "pack",
+      "description": "f16 sub-sat",
+      "operator": "Sub、Norm 中心化",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-sub"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=1",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-mul-sat-f16",
+      "group": "pack",
+      "description": "f16 mul-sat",
+      "operator": "Mul、Dot、RMSNorm",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-mul"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=2",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-fma-sat-f16",
+      "group": "pack",
+      "description": "f16 fma-sat",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=3",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-fma-relu-f16",
+      "group": "pack",
+      "description": "f16 fma-relu",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=4",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-fma-relu-bf16",
+      "group": "pack",
+      "description": "bf16 fma-relu",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma-bf16"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=4",
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-min-nan-f16",
+      "group": "pack",
+      "description": "f16 min-nan",
+      "operator": "Clip、HardSwish",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-min"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=5",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-min-nan-bf16",
+      "group": "pack",
+      "description": "bf16 min-nan",
+      "operator": "Clip、HardSwish",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-min-bf16"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=5",
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-max-nan-f16",
+      "group": "pack",
+      "description": "f16 max-nan",
+      "operator": "ReLU、Clip、Quantization",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-max"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=6",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-max-nan-bf16",
+      "group": "pack",
+      "description": "bf16 max-nan",
+      "operator": "ReLU、Clip、Quantization",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-max-bf16"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=6",
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-min-xorsign-f16",
+      "group": "pack",
+      "description": "f16 min-xorsign",
+      "operator": "Clip、HardSwish",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-min"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=7",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-min-xorsign-bf16",
+      "group": "pack",
+      "description": "bf16 min-xorsign",
+      "operator": "Clip、HardSwish",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-min-bf16"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=7",
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-max-xorsign-f16",
+      "group": "pack",
+      "description": "f16 max-xorsign",
+      "operator": "ReLU、Clip、Quantization",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-max"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=8",
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-max-xorsign-bf16",
+      "group": "pack",
+      "description": "bf16 max-xorsign",
+      "operator": "ReLU、Clip、Quantization",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-max-bf16"
+      ],
+      "path": "demos/pack/packed_modifiers.cu",
+      "prediction": "保留修饰符语义，单元素标量线程 vs 两元素pair，覆盖饱和、符号及NaN边界。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DPACK_MOD_OP=8",
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-setp-f16",
+      "group": "pack",
+      "description": "f16 setp pair",
+      "operator": "Compare、HardShrink、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-comparison"
+      ],
+      "path": "demos/pack/packed_setp.cu",
+      "prediction": "两个比较predicate从相同输入产生，单元素与pair谓词操作对比。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=0"
+      ]
+    },
+    {
+      "id": "packed-fma-oob-f16",
+      "group": "pack",
+      "description": "f16 fma.oob",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma"
+      ],
+      "path": "demos/pack/packed_fma_oob.cu",
+      "prediction": "用TMA实际产生OOB NaN，保持相同异常值语义，比较scalar与pair FMA。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-lcuda",
+        "-DPACK_BF16=0",
+        "-DOOB_RELU=0"
+      ],
+      "profile_kernel_regex": ".*(baseline|optimized).*"
+    },
+    {
+      "id": "packed-fma-oob-relu-f16",
+      "group": "pack",
+      "description": "f16 fma.oob.relu",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma"
+      ],
+      "path": "demos/pack/packed_fma_oob.cu",
+      "prediction": "用TMA实际产生OOB NaN，保持相同异常值语义，比较scalar与pair FMA。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-lcuda",
+        "-DPACK_BF16=0",
+        "-DOOB_RELU=1"
+      ],
+      "profile_kernel_regex": ".*(baseline|optimized).*"
+    },
+    {
+      "id": "packed-setp-bf16",
+      "group": "pack",
+      "description": "bf16 setp pair",
+      "operator": "Compare、HardShrink、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-comparison-bf16"
+      ],
+      "path": "demos/pack/packed_setp.cu",
+      "prediction": "两个比较predicate从相同输入产生，单元素与pair谓词操作对比。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_BF16=1"
+      ]
+    },
+    {
+      "id": "packed-fma-oob-bf16",
+      "group": "pack",
+      "description": "bf16 fma.oob",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma-bf16"
+      ],
+      "path": "demos/pack/packed_fma_oob.cu",
+      "prediction": "用TMA实际产生OOB NaN，保持相同异常值语义，比较scalar与pair FMA。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-lcuda",
+        "-DPACK_BF16=1",
+        "-DOOB_RELU=0"
+      ],
+      "profile_kernel_regex": ".*(baseline|optimized).*"
+    },
+    {
+      "id": "packed-fma-oob-relu-bf16",
+      "group": "pack",
+      "description": "bf16 fma.oob.relu",
+      "operator": "AXPY、LayerNorm affine、GEMM epilogue",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-fma-bf16"
+      ],
+      "path": "demos/pack/packed_fma_oob.cu",
+      "prediction": "用TMA实际产生OOB NaN，保持相同异常值语义，比较scalar与pair FMA。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-lcuda",
+        "-DPACK_BF16=1",
+        "-DOOB_RELU=1"
+      ],
+      "profile_kernel_regex": ".*(baseline|optimized).*"
+    },
+    {
+      "id": "packed-atomic-bf16",
+      "group": "pack",
+      "description": "packed atomicAdd bf16",
+      "operator": "Histogram、Scatter Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-atomic"
+      ],
+      "path": "demos/pack/packed_atomic_variants.cu",
+      "prediction": "相同逐元素原子更新值及数量，比较单元素原子与多元素原子操作。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DATOMIC_KIND=0"
+      ]
+    },
+    {
+      "id": "packed-atomic-float2",
+      "group": "pack",
+      "description": "packed atomicAdd float2",
+      "operator": "Histogram、Scatter Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-atomic"
+      ],
+      "path": "demos/pack/packed_atomic_variants.cu",
+      "prediction": "相同逐元素原子更新值及数量，比较单元素原子与多元素原子操作。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DATOMIC_KIND=1"
+      ]
+    },
+    {
+      "id": "packed-atomic-float4",
+      "group": "pack",
+      "description": "packed atomicAdd float4",
+      "operator": "Histogram、Scatter Add",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-atomic"
+      ],
+      "path": "demos/pack/packed_atomic_variants.cu",
+      "prediction": "相同逐元素原子更新值及数量，比较单元素原子与多元素原子操作。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DATOMIC_KIND=2"
+      ]
+    },
+    {
+      "id": "packed-int16-min-relu",
+      "group": "pack",
+      "description": "min.relu.s16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_relu.cu",
+      "prediction": "Hopper 原生 signed x2 min/max.relu 对比标量比较及 ReLU。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DUSE_MAX=0"
+      ]
+    },
+    {
+      "id": "packed-int16-max-relu",
+      "group": "pack",
+      "description": "max.relu.s16x2",
+      "operator": "INT16 Add、Clamp、ReLU、Mask",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-int16-native"
+      ],
+      "path": "demos/pack/packed_int16_relu.cu",
+      "prediction": "Hopper 原生 signed x2 min/max.relu 对比标量比较及 ReLU。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DUSE_MAX=1"
+      ]
+    },
+    {
+      "id": "packed-fp6-encode-e2m3",
+      "group": "pack",
+      "description": "FP6 e2m3 encode",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_fp6_convert.cu",
+      "prediction": "Blackwell FP6 pair conversion 对照两次标量转换。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E3M2=0",
+        "-DDECODE_FP6=0"
+      ]
+    },
+    {
+      "id": "packed-fp6-decode-e2m3",
+      "group": "pack",
+      "description": "FP6 e2m3 decode",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_fp6_convert.cu",
+      "prediction": "Blackwell FP6 pair conversion 对照两次标量转换。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E3M2=0",
+        "-DDECODE_FP6=1"
+      ]
+    },
+    {
+      "id": "packed-fp6-encode-e3m2",
+      "group": "pack",
+      "description": "FP6 e3m2 encode",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_fp6_convert.cu",
+      "prediction": "Blackwell FP6 pair conversion 对照两次标量转换。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E3M2=1",
+        "-DDECODE_FP6=0"
+      ]
+    },
+    {
+      "id": "packed-fp6-decode-e3m2",
+      "group": "pack",
+      "description": "FP6 e3m2 decode",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_fp6_convert.cu",
+      "prediction": "Blackwell FP6 pair conversion 对照两次标量转换。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DFORMAT_E3M2=1",
+        "-DDECODE_FP6=1"
+      ]
+    },
+    {
+      "id": "packed-e8m0-encode",
+      "group": "pack",
+      "description": "UE8M0 encode",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_e8m0_convert.cu",
+      "prediction": "Blackwell UE8M0 scale pair conversion 对比 scalar。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DDECODE_SCALE=0"
+      ]
+    },
+    {
+      "id": "packed-e8m0-decode",
+      "group": "pack",
+      "description": "UE8M0 decode",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_e8m0_convert.cu",
+      "prediction": "Blackwell UE8M0 scale pair conversion 对比 scalar。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-DDECODE_SCALE=1"
+      ]
+    },
+    {
+      "id": "packed-rs-fp4-x4",
+      "group": "pack",
+      "description": "Blackwell packed .rs fp4 x4",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_stochastic_rounding.cu",
+      "prediction": "对精确可表示数，两次 pair 最近舍入与四元素 stochastic conversion 结果相同；仅比较指令路径，非随机舍入误差实验。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_FORMAT=0"
+      ]
+    },
+    {
+      "id": "packed-rs-fp6-e2m3-x4",
+      "group": "pack",
+      "description": "Blackwell packed .rs fp6-e2m3 x4",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_stochastic_rounding.cu",
+      "prediction": "对精确可表示数，两次 pair 最近舍入与四元素 stochastic conversion 结果相同；仅比较指令路径，非随机舍入误差实验。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_FORMAT=1"
+      ]
+    },
+    {
+      "id": "packed-rs-fp6-e3m2-x4",
+      "group": "pack",
+      "description": "Blackwell packed .rs fp6-e3m2 x4",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_stochastic_rounding.cu",
+      "prediction": "对精确可表示数，两次 pair 最近舍入与四元素 stochastic conversion 结果相同；仅比较指令路径，非随机舍入误差实验。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_FORMAT=2"
+      ]
+    },
+    {
+      "id": "packed-rs-fp8-e4m3-x4",
+      "group": "pack",
+      "description": "Blackwell packed .rs fp8-e4m3 x4",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_stochastic_rounding.cu",
+      "prediction": "对精确可表示数，两次 pair 最近舍入与四元素 stochastic conversion 结果相同；仅比较指令路径，非随机舍入误差实验。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_FORMAT=3"
+      ]
+    },
+    {
+      "id": "packed-rs-fp8-e5m2-x4",
+      "group": "pack",
+      "description": "Blackwell packed .rs fp8-e5m2 x4",
+      "operator": "Block-scaled Quantize 和 GEMM；列出精确架构，单独验证",
+      "target": "sm_100a",
+      "learned": false,
+      "prerequisites": [
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/pack/packed_stochastic_rounding.cu",
+      "prediction": "对精确可表示数，两次 pair 最近舍入与四元素 stochastic conversion 结果相同；仅比较指令路径，非随机舍入误差实验。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-DPACK_FORMAT=4"
+      ]
+    },
+    {
+      "id": "thread-coarsening",
+      "group": "parallel",
+      "description": "每线程多元素/多输出，复用索引及输入，增加 ILP",
+      "operator": "Copy、Embedding、Histogram",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [],
+      "path": "demos/parallel/thread_coarsening.cu",
+      "prediction": "每线程复用 scale，更多独立访存，减少 CTA 数量；固定标量访存宽度。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "cta-tiling",
+      "group": "parallel",
+      "description": "CTA tile 控制数据复用、并发和 SMEM 用量",
+      "operator": "GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "shared-memory-staging"
+      ],
+      "path": "demos/parallel/cta_tiling.cu",
+      "prediction": "SIMT GEMM 用 CTA shared tile 复用 A/B，减少 GMEM 读取。",
+      "expected_speedup": 1.4
+    },
+    {
+      "id": "thread-tiling",
+      "group": "parallel",
+      "description": "每线程负责多个矩阵输出，在寄存器中复用 A/B",
+      "operator": "GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "cta-tiling"
+      ],
+      "path": "demos/parallel/thread_tiling.cu",
+      "prediction": "同为256线程/CTA，2x2 每线程 tile 相对1x1增加寄存器数据重用。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "tensor-core-dispatch",
+      "group": "architecture",
+      "description": "SIMT → WMMA/MMA/WGMMA 计算路径，保持数学目标、约束运算精度",
+      "operator": "GEMM、GEMV",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "cta-tiling",
+        "mixed-precision"
+      ],
+      "path": "demos/architecture/tensor_core_dispatch.cu",
+      "prediction": "同样 FP16 输入/FP32 输出，WMMA Tensor Core 替代 SIMT FMA。",
+      "expected_speedup": 2.0
+    },
+    {
+      "id": "warp-mma-tiling",
+      "group": "parallel",
+      "description": "多 warp、多 MMA fragment 的分配和 tile 形状",
+      "operator": "GEMM、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "tensor-core-dispatch"
+      ],
+      "path": "demos/parallel/warp_mma_tiling.cu",
+      "prediction": "每 warp 由一个16x16 fragment 改为2x2片段，复用 A/B。",
+      "expected_speedup": 1.3
+    },
+    {
+      "id": "warp-swizzle",
+      "group": "parallel",
+      "description": "调整同一 warp 中 MMA 工作/遍历顺序和 operand 复用",
+      "operator": "GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-mma-tiling"
+      ],
+      "path": "demos/parallel/warp_swizzle.cu",
+      "prediction": "同一 warp 的 MMA 片段改蛇形遍历，试验对寄存器操作数复用和调度影响。 修订：扩大为4x4 warp MMA tile 和K=1024，使 traversal 对 operand reuse 的影响更明显。",
+      "expected_speedup": 1.03
+    },
+    {
+      "id": "hierarchical-reduction",
+      "group": "parallel",
+      "description": "thread → warp → CTA → global 分层归约，控制 atomic 数量",
+      "operator": "Reduce、Dot",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-reduction"
+      ],
+      "path": "demos/parallel/hierarchical_reduction.cu",
+      "prediction": "全局原子每元素→每 CTA 一次，显著降低热点串行化。",
+      "expected_speedup": 4.0
+    },
+    {
+      "id": "subwarp-mapping",
+      "group": "parallel",
+      "description": "用 16/32 lane 或每 warp 多行分工，针对短行优化并行利用率",
+      "operator": "GEMV、短行 Reduce",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-reduction"
+      ],
+      "path": "demos/parallel/subwarp_mapping.cu",
+      "prediction": "8 lane 一行替代 32 lane 一行，增加 warp 有效 lane 数和并行行数。",
+      "expected_speedup": 1.4
+    },
+    {
+      "id": "work-partition",
+      "group": "parallel",
+      "description": "Split Q/KV/D 等分工，控制跨 warp 通信、局部性及资源需求",
+      "operator": "Attention、GEMV",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "hierarchical-reduction"
+      ],
+      "path": "demos/parallel/work_partition.cu",
+      "prediction": "小行数长K GEMV，跨CTA split-K 增加SM利用率，计入归约原子操作。",
+      "expected_speedup": 1.4
+    },
+    {
+      "id": "fine-grained-tiling",
+      "group": "parallel",
+      "description": "缩小局部 tile 和中间数据生命周期，适配大 head dimension",
+      "operator": "Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "cta-tiling"
+      ],
+      "path": "demos/parallel/fine_grained_tiling.cu",
+      "prediction": "QK/矩阵乘沿长K切小 tile，降低128KiB CTA SMEM 足迹以提升驻留。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "online-reduction",
+      "group": "parallel",
+      "description": "在线 max/sum/rescale，减少中间结果及数据遍历",
+      "operator": "Softmax、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-reduction",
+        "special-function"
+      ],
+      "path": "demos/parallel/online_reduction.cu",
+      "prediction": "标准 logsumexp 两遍全局访问改为在线一遍；重标定与分支可能抵消收益，需实测。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "kernel-fusion",
+      "group": "parallel",
+      "description": "将可复用的中间结果留在片上，避免局部算子切分后的 GMEM 往返",
+      "operator": "Softmax、Norm、Attention、Quantize",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "fused-arithmetic"
+      ],
+      "path": "demos/parallel/kernel_fusion.cu",
+      "prediction": "融合 residual add+ReLU，消除中间数组 GMEM 往返和一次 launch。",
+      "expected_speedup": 1.3
+    },
+    {
+      "id": "atomic-contention",
+      "group": "parallel",
+      "description": "通过局部归约和输出重构降低合并冲突和全局 atomics",
+      "operator": "Histogram、Reduce、NMS",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "hierarchical-reduction"
+      ],
+      "path": "demos/parallel/atomic_contention.cu",
+      "prediction": "热点直方图以 CTA 私有共享直方图合并，显著减少全局热点原子。",
+      "expected_speedup": 2.0
+    },
+    {
+      "id": "software-prefetch",
+      "group": "pipeline",
+      "description": "提前发出 GMEM→寄存器、SMEM→寄存器加载，覆盖后续等待",
+      "operator": "Copy+Compute、GEMM、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "instruction-level-parallelism"
+      ],
+      "path": "demos/pipeline/software_prefetch.cu",
+      "prediction": "预发下一批 GMEM load，在当前 FMA 链执行中隐藏部分延迟。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "smem-double-buffer",
+      "group": "pipeline",
+      "description": "双 SMEM buffer 交替使用，实现搬运与计算重叠并减少同步",
+      "operator": "GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "software-prefetch",
+        "shared-memory-staging"
+      ],
+      "path": "demos/pipeline/smem_double_buffer.cu",
+      "prediction": "双shared缓冲交替并预取下一批，可减少同步和隐藏访存。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "register-double-buffer",
+      "group": "pipeline",
+      "description": "双寄存器 fragment 交替装载和计算",
+      "operator": "GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "software-prefetch"
+      ],
+      "path": "demos/pipeline/register_double_buffer.cu",
+      "prediction": "提前装入下一组 SMEM fragment，计算当前组时覆盖 LDS 延迟。 修订：单warp CTA 降低其他warp提供的延迟隐藏。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "async-copy",
+      "group": "pipeline",
+      "description": "Ampere cp.async GMEM→SMEM，消除显式中间寄存器并允许异步搬运",
+      "operator": "Tile Copy、GEMM",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "shared-memory-staging"
+      ],
+      "path": "demos/pipeline/async_copy.cu",
+      "prediction": "相同单stage，cp.async 替代 GMEM→register→SMEM。 修订：每线程16个16B copy 合并一个 commit/wait，突出搬运发射开销。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "multistage-pipeline",
+      "group": "pipeline",
+      "description": "共享内存多 stage 环形缓冲、prologue/mainloop/epilogue",
+      "operator": "GEMM、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "async-copy",
+        "smem-double-buffer"
+      ],
+      "path": "demos/pipeline/multistage_pipeline.cu",
+      "prediction": "相同 cp.async 搬运及计算，4-stage vs 2-stage 提前等待更多 tile。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "async-granularity",
+      "group": "pipeline",
+      "description": "cp.async commit/wait group、mbarrier transaction、分阶段等待",
+      "operator": "Async Copy、流水线",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "async-copy"
+      ],
+      "path": "demos/pipeline/async_granularity.cu",
+      "prediction": "四个 copy 操作合并一次 commit/wait，减少串行等待。",
+      "expected_speedup": 1.1
+    },
+    {
+      "id": "tma-load",
+      "group": "architecture",
+      "description": "Hopper bulk tensor 搬运，地址生成/搬运交由硬件，降低线程参与成本",
+      "operator": "Tile Copy、GEMM、Attention",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "async-copy"
+      ],
+      "path": "demos/architecture/tma_load.cu",
+      "prediction": "2D tile TMA 单线程请求替代128线程的 vector load/store staging，预期降低搬运指令。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-lcuda"
+      ]
+    },
+    {
+      "id": "warp-specialization",
+      "group": "pipeline",
+      "description": "producer/consumer warp 或 warpgroup 角色分工，降低发射资源争用",
+      "operator": "GEMM、Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "tma-load",
+        "multistage-pipeline"
+      ],
+      "path": "demos/pipeline/warp_specialization.cu",
+      "prediction": "producer/consumer 分离，双缓冲 named barriers 允许搬运与消费重叠。 修订：原32 producer lane搬运为瓶颈，改为相同TMA引擎的串行所有权 vs producer/consumer双slot，使 producer 发射成本更小。",
+      "expected_speedup": 1.1,
+      "flags": [
+        "-lcuda"
+      ]
+    },
+    {
+      "id": "selective-synchronization",
+      "group": "pipeline",
+      "description": "Warp/CTA/named barrier 的范围和等待时机，控制不必要的同步",
+      "operator": "Producer/Consumer、双缓冲",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-reduction"
+      ],
+      "path": "demos/pipeline/selective_synchronization.cu",
+      "prediction": "通信限制在 warp 内，用 __syncwarp 替代 CTA-wide barrier。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "register-budget",
+      "group": "pipeline",
+      "description": "Hopper `setmaxnreg` 等 warpgroup 动态寄存器预算分配",
+      "operator": "Warp-specialized GEMM",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "register-reuse",
+        "warp-specialization"
+      ],
+      "path": "demos/pipeline/register_budget.cu",
+      "prediction": "动态 producer32/consumer192 分配寄存器给大 tile epilogue，预期减轻溢出。 修订：原编译器将活跃数组优化至86寄存器，不产生spill；加consumer named barrier分隔装载与消费，强制更多活跃值。 二次修订：producer发布仿射参数，consumer保留160个真正活跃输出跨CTA同步；对比单CTA静态预算和双CTA动态预算。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "persistent-scheduling",
+      "group": "pipeline",
+      "description": "CTA 长寿命、连续工作项或保持中间状态，研究调度和负载均衡",
+      "operator": "GEMM tile scheduler、长短序列任务",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "thread-coarsening"
+      ],
+      "path": "demos/pipeline/persistent_scheduling.cu",
+      "prediction": "一个驻留CTA处理多行短任务，降低反复分配CTA的开销。",
+      "expected_speedup": 1.2
+    },
+    {
+      "id": "matrix-fragment-load",
+      "group": "architecture",
+      "description": "SMEM→寄存器 fragment 使用 ldmatrix x1/x2/x4/trans，匹配 MMA 需求",
+      "operator": "Fragment Load、GEMM",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "shared-memory-staging"
+      ],
+      "path": "demos/architecture/matrix_fragment_load.cu",
+      "prediction": "4条 ldmatrix.x1→一条 ldmatrix.x4，保持同样 SMEM 数据和结果。 修订：原循环重复同一片段，ptxas 合并算术和初始搬运显著；加入不同tile轮换并保持每SM低驻留。 二次修订：让每组ldmatrix输出直接供mma.sync消费，观察实际GEMM片段供给。 三次修订：x4/x1均受SMEM吞吐限制且性能相同，改为矩阵转置fragment手工gather+pack与ldmatrix.x4.trans对照。",
+      "expected_speedup": 1.15
+    },
+    {
+      "id": "tma-store",
+      "group": "architecture",
+      "description": "SMEM→GMEM bulk tensor 写回，研究 stmatrix staging、批次与同步",
+      "operator": "GEMM/Attention epilogue",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "tma-load"
+      ],
+      "path": "demos/architecture/tma_store.cu",
+      "prediction": "2D tile bulk TMA store 替代全部线程写回，共同数据与计算。",
+      "expected_speedup": 1.05,
+      "flags": [
+        "-lcuda"
+      ]
+    },
+    {
+      "id": "wgmma-operand-placement",
+      "group": "architecture",
+      "description": "比较 SS（双方 SMEM）与 RS（A 寄存器、B SMEM），研究寄存器压力和搬运依赖",
+      "operator": "GEMM、Attention",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "tensor-core-dispatch",
+        "matrix-fragment-load"
+      ],
+      "path": "demos/architecture/wgmma_operand_placement.cu",
+      "prediction": "A 已由寄存器生成，RS 直接消费，SS 额外写入 SMEM。",
+      "expected_speedup": 1.05
+    },
+    {
+      "id": "wgmma-async-overlap",
+      "group": "architecture",
+      "description": "延迟 wait、管理异步 group、保护 SMEM lifetime，重叠 tensor core 与其他计算",
+      "operator": "GEMM、FA3",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "wgmma-operand-placement",
+        "multistage-pipeline"
+      ],
+      "path": "demos/architecture/wgmma_async_overlap.cu",
+      "prediction": "每条 WGMMA 等待改为多条成组并穿插独立 CUDA core FMA，减少空闲。 修订：采用每SM约一warpgroup CTA，消除其他CTA隐藏等待，增加循环次数。 二次修订：将WGMMA从n8扩大为n64，使tensor pipe耗时与独立FMA重叠窗口足够大。 三次修订：原baseline标量独立，ptxas已自动将FMA调度到wait前；重构为上一tile输出依赖的标量epilogue，双寄存器slot提前发射下一tile。",
+      "expected_speedup": 1.15
+    },
+    {
+      "id": "block-scaled-mma",
+      "group": "architecture",
+      "description": "使用块缩放的低精度矩阵指令，scale 布局及数据重用",
+      "operator": "FP4 GEMM，SM120 需对应硬件验证",
+      "target": "sm_120a",
+      "learned": false,
+      "prerequisites": [
+        "tensor-core-dispatch",
+        "packed-low-fp-extension"
+      ],
+      "path": "demos/architecture/block_scaled_mma.cu",
+      "prediction": "Blackwell NVFP4 K64 一条 MMA 替代四次 FP16 K16 MMA，相同精确值和 FP32 累加。",
+      "expected_speedup": 1.5
+    }
+  ],
+  "strategy_groups": {
+    "memory": "数据搬运与布局",
+    "instruction": "指令与数值计算",
+    "pack": "Pack 指令族",
+    "parallel": "并行分工与计算重用",
+    "pipeline": "流水线与调度",
+    "architecture": "架构专用优化"
+  }
+}
