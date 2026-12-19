@@ -52,14 +52,16 @@ def matches_target(gpu, target):
     return gpu['compute_capability'].replace('.', '') == architecture
 
 
-def wait_for_idle_gpu(target, attempts=4):
+def wait_for_idle_gpus(target, count=1, attempts=4, expected_uuids=None):
     for attempt in range(attempts):
         matching = [gpu for gpu in devices() if matches_target(gpu, target)]
-        if not matching:
+        if expected_uuids is not None:
+            matching = [gpu for gpu in matching if gpu['uuid'] in expected_uuids]
+        if len(matching) < count:
             return None
-        for gpu in matching:
-            if gpu['idle']:
-                return gpu
+        idle = [gpu for gpu in matching if gpu['idle']]
+        if len(idle) >= count:
+            return idle[:count]
         if attempt + 1 < attempts:
             time.sleep(1)
     return None
@@ -96,6 +98,8 @@ def compile_lesson(lesson, output, nvcc):
     state = {'id': lesson['id'], 'target': target, 'source_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
              'source_dependencies': source_dependencies(path), 'flags': flags,
              'compiled': code == 0, 'prediction': lesson['prediction'], 'expected_speedup': lesson['expected_speedup']}
+    if lesson.get('required_gpus', 1) > 1:
+        state['required_gpus'] = lesson['required_gpus']
     if code == 0:
         code_ptx, _ = execute(common + flags + ['-ptx', '-o', str(directory / 'demo.ptx')], directory / 'ptx.log')
         code_sass, _ = execute(['cuobjdump', '--dump-sass', str(executable)], directory / 'demo.sass')
@@ -105,14 +109,17 @@ def compile_lesson(lesson, output, nvcc):
     return state
 
 
-def benchmark_lesson(lesson, state, directory, args, gpu):
+def benchmark_lesson(lesson, state, directory, args, gpus):
     if not state['compiled']:
         state['run_status'] = 'compile-failed'
         return
     executable = directory / 'demo'
-    state['device'] = gpu['device']
-    state['gpu_uuid'] = gpu['uuid']
-    state['compute_capability'] = gpu['compute_capability']
+    state['device'] = gpus[0]['device']
+    state['gpu_uuid'] = gpus[0]['uuid']
+    state['compute_capability'] = gpus[0]['compute_capability']
+    if len(gpus) > 1:
+        state['gpu_uuids'] = [gpu['uuid'] for gpu in gpus]
+        state['device'] = f"{len(gpus)} × {gpus[0]['device']}"
     if args.profile_only:
         state['run_status'] = 'profile-only'
     else:
@@ -126,8 +133,9 @@ def benchmark_lesson(lesson, state, directory, args, gpu):
         state['run_status'] = 'meets-prediction' if result['speedup'] >= lesson['expected_speedup'] else 'needs-analysis'
     if args.profile or args.profile_only:
         for variant in ('baseline', 'optimized'):
-            available = wait_for_idle_gpu(lesson['target'])
-            if available is None or available['uuid'] != gpu['uuid']:
+            available = wait_for_idle_gpus(lesson['target'], len(gpus),
+                                           expected_uuids={gpu['uuid'] for gpu in gpus})
+            if available is None:
                 state[f'{variant}_profile'] = False
                 continue
             prefix = directory / variant
@@ -173,14 +181,17 @@ def main():
             state['run_status'] = 'compile-failed'
         elif not any(matches_target(gpu, lesson['target']) for gpu in devices()):
             state['run_status'] = 'requires-matching-hardware'
+        elif sum(matches_target(gpu, lesson['target']) for gpu in devices()) < lesson.get('required_gpus', 1):
+            state['run_status'] = 'requires-matching-topology'
         else:
-            gpu = wait_for_idle_gpu(lesson['target'])
-            if gpu is None:
+            gpus = wait_for_idle_gpus(lesson['target'], lesson.get('required_gpus', 1))
+            if gpus is None:
                 state['run_status'] = 'no-idle-gpu'
             else:
-                used_gpus[gpu['uuid']] = gpu
-                os.environ['CUDA_VISIBLE_DEVICES'] = gpu['uuid']
-                benchmark_lesson(lesson, state, output / lesson['id'], args, gpu)
+                for gpu in gpus:
+                    used_gpus[gpu['uuid']] = gpu
+                os.environ['CUDA_VISIBLE_DEVICES'] = ','.join(gpu['uuid'] for gpu in gpus)
+                benchmark_lesson(lesson, state, output / lesson['id'], args, gpus)
         print(lesson['id'], 'compiled' if state['compiled'] else 'COMPILE FAILED', state['run_status'], flush=True)
     report = {'created_at': datetime.now(timezone.utc).isoformat(), 'gpus': list(used_gpus.values()), 'lessons': states}
     (output / 'results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

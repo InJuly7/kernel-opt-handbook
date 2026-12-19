@@ -22,6 +22,8 @@ def load():
         if x.get('path'):
             if not (ROOT / x['path']).is_file() or not x['prediction'] or x['expected_speedup'] <= 1:
                 raise ValueError(f'missing demo or prediction: {x["id"]}')
+            if not isinstance(x.get('required_gpus', 1), int) or x.get('required_gpus', 1) < 1:
+                raise ValueError(f'invalid GPU count: {x["id"]}')
         elif not x.get('children'):
             raise ValueError(f'no experiment: {x["id"]}')
         for key in x.get('prerequisites', []) + x.get('children', []):
@@ -71,6 +73,8 @@ def generate(lessons, by_id):
         if r.get('correct'):
             return f"{r['speedup']:.2f}x" + (' ✓' if r['run_status'] == 'meets-prediction' else ' 待分析')
         if r.get('compiled'):
+            if r.get('run_status') == 'requires-matching-topology':
+                return '待多卡拓扑'
             return '待对应GPU' if r.get('run_status') == 'requires-matching-hardware' else '已编译'
         return '待验证'
     lines = ['# 学习顺序', '', '按策略先修关系展开。`✓` 表示性能结果已达到预测，学习状态单独维护。', '',
@@ -78,7 +82,10 @@ def generate(lessons, by_id):
     for x in order:
         priors = ', '.join(x.get('prerequisites', [])) or '-'
         helpers = ''.join(f' · [实现]({name})' for name in implementation_files(x))
-        lines.append(f"| [{x['id']}]({x['path']}){helpers} | {x['operator']} | {x['target']} | {x['expected_speedup']:.2f}x | {status(x)} | {priors} |")
+        target = x['target']
+        if x.get('required_gpus', 1) > 1:
+            target += f" × {x['required_gpus']} GPU"
+        lines.append(f"| [{x['id']}]({x['path']}){helpers} | {x['operator']} | {target} | {x['expected_speedup']:.2f}x | {status(x)} | {priors} |")
     (ROOT / 'LEARNING_ORDER.md').write_text('\n'.join(lines) + '\n')
     stamp_path = ROOT / 'codex-output' / 'learning' / 'progress.json'
     stamps = json.loads(stamp_path.read_text()) if stamp_path.exists() else {}

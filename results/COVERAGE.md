@@ -1,15 +1,17 @@
 # 课程覆盖审计
 
-原始策略 52 个，Pack 子项 22 个。独立 CUDA 源文件 84 个，共 185 个实验配置。
+原始策略 52 个，Pack 子项 22 个，hpc-ops 扩展实验 26 个。独立 CUDA 源文件 110 个，共 211 个实验配置。
 
-| 范围 | 总数 | 达到预测 | 等待架构 | 其余待验证 |
-|---|---:|---:|---:|---:|
-| 原始策略 | 52 | 51 | 1 | 0 |
-| Pack 子项 | 22 | 20 | 2 | 0 |
-| 所有独立实验 | 185 | 168 | 17 | 0 |
-| Hopper 实验 | 168 | 168 | 0 | 0 |
+| 范围 | 总数 | 达到预测 | 等待架构 | 等待多卡 | 其余待验证 |
+|---|---:|---:|---:|---:|---:|
+| 原始策略 | 52 | 51 | 1 | 0 | 0 |
+| Pack 子项 | 22 | 20 | 2 | 0 | 0 |
+| hpc-ops 扩展 | 26 | 22 | 0 | 4 | 0 |
+| 所有独立实验 | 211 | 190 | 17 | 4 | 0 |
+| Hopper 单卡实验 | 190 | 190 | 0 | 0 | 0 |
+| Hopper 多卡实验 | 4 | 0 | 0 | 4 | 0 |
 
-Hopper 已具备双份源级 NCU 数据：168/168。
+Hopper 单卡已具备双份源级 NCU 数据：190/190。
 
 ## 硬件与验证未决项
 
@@ -30,6 +32,10 @@ Hopper 已具备双份源级 NCU 数据：168/168。
 - [packed-rs-fp6-e3m2-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
 - [packed-rs-fp8-e4m3-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
 - [packed-rs-fp8-e5m2-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
+- [nvlink-multimem-reduce](../demos/architecture/nvlink_multimem_reduce.cu) — sm_90 × 2 GPU，等待多卡
+- [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) — sm_90 × 4 GPU，等待多卡
+- [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) — sm_90 × 2 GPU，等待多卡
+- [peer-indexed-load](../demos/memory/peer_indexed_load.cu) — sm_90 × 2 GPU，等待多卡
 
 ## 初始策略逐项覆盖
 
@@ -109,3 +115,29 @@ Hopper 已具备双份源级 NCU 数据：168/168。
 | [packed-math-api](../demos/pack/packed_math_api.cu) | 达到预测 |
 | [packed-fp32-arithmetic](../demos/pack/packed_fp32_arithmetic.cu) | 等待架构 |
 | [packed-low-fp-extension](../demos/pack/packed_low_fp_extension.cu) | 等待架构 |
+| [runtime-task-balancing](../demos/parallel/runtime_task_balancing.cu) | 达到预测 |
+| [sparse-tile-elision](../demos/parallel/sparse_tile_elision.cu) | 达到预测 |
+| [indirect-tile-load](../demos/memory/indirect_tile_load.cu) | 达到预测 |
+| [contiguous-range-reservation](../demos/parallel/contiguous_range_reservation.cu) | 达到预测 |
+| [last-cta-finalization](../demos/parallel/last_cta_finalization.cu) | 达到预测 |
+| [runtime-grid-trimming](../demos/pipeline/runtime_grid_trimming.cu) | 达到预测 |
+| [programmatic-dependent-launch](../demos/pipeline/programmatic_dependent_launch.cu) | 达到预测 |
+| [parallel-prefix-lookup](../demos/parallel/parallel_prefix_lookup.cu) | 达到预测 |
+| [cluster-distributed-reduction](../demos/architecture/cluster_distributed_reduction.cu) | 达到预测 |
+| [compensated-bf16-gemm](../demos/architecture/compensated_bf16_gemm.cu) | 达到预测 |
+| [device-tma-descriptor](../demos/architecture/device_tma_descriptor.cu) | 达到预测 |
+| [sample-verified-topk](../demos/parallel/sample_verified_topk.cu) | 达到预测 |
+| [hierarchical-topk-merge](../demos/parallel/hierarchical_topk_merge.cu) | 达到预测 |
+| [radix-histogram-select](../demos/parallel/radix_histogram_select.cu) | 达到预测 |
+| [gumbel-max-sampling](../demos/instruction/gumbel_max_sampling.cu) | 达到预测 |
+| [vectorized-philox-rng](../demos/instruction/vectorized_philox_rng.cu) | 达到预测 |
+| [packed-fp4-software-decode](../demos/pack/packed_fp4_software_decode.cu) | 达到预测 |
+| [grid-constant-parameters](../demos/architecture/grid_constant_parameters.cu) | 达到预测 |
+| [parallel-prefix-scan](../demos/parallel/parallel_prefix_scan.cu) | 达到预测 |
+| [warp-integer-reduction](../demos/parallel/warp_integer_reduction.cu) | 达到预测 |
+| [warp-ballot-rank](../demos/parallel/warp_ballot_rank.cu) | 达到预测 |
+| [scale-hoisting](../demos/instruction/scale_hoisting.cu) | 达到预测 |
+| [nvlink-multimem-reduce](../demos/architecture/nvlink_multimem_reduce.cu) | 等待多卡 |
+| [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) | 等待多卡 |
+| [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) | 等待多卡 |
+| [peer-indexed-load](../demos/memory/peer_indexed_load.cu) | 等待多卡 |

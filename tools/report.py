@@ -255,7 +255,8 @@ def row_text(row):
     if row.get('correct'):
         return ('源码更新待复测' if row.get('source_current') is False else '达到预测' if row['run_status'] == 'meets-prediction' else '待分析',
                 f"{row['baseline_us']:.3f}", f"{row['optimized_us']:.3f}", f"{row['speedup']:.3f}x")
-    return ('等待匹配 GPU' if row.get('run_status') == 'requires-matching-hardware' else row['run_status'], '-', '-', '-')
+    waiting = {'requires-matching-hardware': '等待匹配 GPU', 'requires-matching-topology': '等待多卡拓扑'}
+    return (waiting.get(row['run_status'], row['run_status']), '-', '-', '-')
 
 
 def markdown(lessons, latest, attempts):
