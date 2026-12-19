@@ -1,0 +1,891 @@
+{
+  "metadata": {
+    "repository": "deepseek-ai/DeepGEMM",
+    "commit": "09e7d8e7edfb12b84042526bff814844b2c1dbbf",
+    "source_files_scanned": 174,
+    "kernel_definitions": 47,
+    "definition_files": 36,
+    "kernel_kinds": {
+      "cuda": 40,
+      "triton": 4,
+      "tilelang": 3
+    },
+    "pr_count": 345,
+    "highest_pr": 580,
+    "pr_states": {
+      "merged": 103,
+      "closed": 108,
+      "open": 131,
+      "metadata-unavailable": 3
+    },
+    "new_strategy_ids": [
+      "tma-reduce-add",
+      "matrix-fragment-store",
+      "symmetric-tile-pruning",
+      "wave-aware-tiling",
+      "full-rate-relu",
+      "power-of-two-scale-selection",
+      "tma-cluster-multicast",
+      "tma-store-overlap",
+      "tma-descriptor-prefetch",
+      "warp-window-group-lookup",
+      "warp-metadata-cache",
+      "persistent-query-reuse",
+      "packed-fp4-transpose",
+      "compact-grouped-layout",
+      "global-activation-ring",
+      "resident-grid-barrier",
+      "reduction-locality-layout",
+      "warp-uniform-registers",
+      "relaxed-cluster-barrier",
+      "tf32-tensor-core-dispatch",
+      "ragged-output-compaction",
+      "peer-compute-overlap"
+    ]
+  },
+  "kernels": [
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.cuh",
+      "line": 1778,
+      "name": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_small_impl",
+      "end_line": 1791,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "小M的单CTA weight-stationary、细N tile与split-K，通过device helper融合GEMM、残差、RMSNorm及partial计数；UMMA专属。",
+      "strategy_ids": [
+        "cta-tiling",
+        "work-partition",
+        "register-reuse",
+        "last-cta-finalization",
+        "kernel-fusion",
+        "tma-load",
+        "tma-store"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.cuh",
+      "line": 1797,
+      "name": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_impl",
+      "end_line": 1813,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "2-CTA N分片pipeline，raw-add和norm阶段、可选TMA残差写回与独立B stage；共享helper。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "multistage-pipeline",
+        "warp-specialization",
+        "smem-storage-reuse",
+        "cluster-distributed-reduction",
+        "tma-store-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.cuh",
+      "line": 1816,
+      "name": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_pingpong_impl",
+      "end_line": 1831,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "Direct-TMEM epilogue pingpong与双CD buffer，交错残差与norm处理。",
+      "strategy_ids": [
+        "smem-double-buffer",
+        "register-double-buffer",
+        "warp-specialization",
+        "kernel-fusion",
+        "tma-store-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.cuh",
+      "line": 1835,
+      "name": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_whole_row_impl",
+      "end_line": 1849,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "whole-row路径由同一工作组持有完整行、复用A与残差pages，独立A/B ring stages，省跨行中间写回。",
+      "strategy_ids": [
+        "thread-tiling",
+        "smem-storage-reuse",
+        "global-activation-ring",
+        "multistage-pipeline",
+        "kernel-fusion"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024.cuh",
+      "line": 8,
+      "name": "sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024_small_impl",
+      "end_line": 22,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "小M add-norm helper增加bias参数；split-K、weight-stationary与融合bias/residual/norm。",
+      "strategy_ids": [
+        "work-partition",
+        "cta-tiling",
+        "kernel-fusion",
+        "register-reuse"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024.cuh",
+      "line": 28,
+      "name": "sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024_impl",
+      "end_line": 45,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "2-CTA pipeline同共享helper，GEMM+bias+残差+RMSNorm融合，TMA写回和多stage。",
+      "strategy_ids": [
+        "multistage-pipeline",
+        "warp-specialization",
+        "kernel-fusion",
+        "tma-store-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024.cuh",
+      "line": 49,
+      "name": "sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024_whole_row_impl",
+      "end_line": 64,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "whole-row融合bias及norm，A/B独立stage、CD pages循环利用。",
+      "strategy_ids": [
+        "thread-tiling",
+        "smem-storage-reuse",
+        "multistage-pipeline",
+        "kernel-fusion"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_swiglu_n5632_k1024.cuh",
+      "line": 110,
+      "name": "sm100_bf16_gemm_nt_with_swiglu_n5632_k1024_impl",
+      "end_line": 883,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "小M/大M形状分派，N-fastest tile遍历复用A，UMMA/TMEM 2-CTA，SwiGLU与TMA写回融合。",
+      "strategy_ids": [
+        "block-swizzle",
+        "wave-aware-tiling",
+        "warp-specialization",
+        "smem-double-buffer",
+        "kernel-fusion",
+        "tma-store-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_newton_schulz.cuh",
+      "line": 245,
+      "name": "bf16_newton_schulz_polynomial_impl",
+      "end_line": 287,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "Newton-Schulz polynomial elementwise融合系数与矩阵tile操作，利用对称性；UMMA/TMEM路径在另一个入口。",
+      "strategy_ids": [
+        "symmetric-tile-pruning",
+        "fused-arithmetic",
+        "vectorized-load-store",
+        "kernel-fusion"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_newton_schulz.cuh",
+      "line": 290,
+      "name": "sm100_bf16_newton_schulz_impl",
+      "end_line": 711,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "两套TMEM accumulator及输出slot、固定K次序、三角对称tile、跨CTA TMA/UMMA主循环与独立epilogue。",
+      "strategy_ids": [
+        "symmetric-tile-pruning",
+        "smem-double-buffer",
+        "register-double-buffer",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tma-store-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_fp8_gemm_nt_segmented_k256.cuh",
+      "line": 30,
+      "name": "sm100_fp8_gemm_nt_segmented_k256_impl",
+      "end_line": 409,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "分段K256 FP8 per-32 UE8M0 scale、shared SF transpose后UTCCP，双TMEM accumulator与TMA输出pipeline。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "packed-low-fp-extension",
+        "layout-transform",
+        "smem-double-buffer",
+        "multistage-pipeline",
+        "tma-store-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_v41f_qkv_lora.cuh",
+      "line": 511,
+      "name": "v41f_qkv_lora_kernel",
+      "end_line": 581,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "QKV LoRA projection splitK，TMA尾部补零，五Q warp+一KV warp融合输出epilogue及不同projection布局。",
+      "strategy_ids": [
+        "work-partition",
+        "vector-tail-predication",
+        "warp-specialization",
+        "kernel-fusion",
+        "layout-transform"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_v41f_wv_o_proj.cuh",
+      "line": 50,
+      "name": "v41f_wv_o_proj_kernel",
+      "end_line": 347,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "WV/O projection 2CTA UMMA，TMA搬运、局部融合输出与流水。",
+      "strategy_ids": [
+        "tensor-core-dispatch",
+        "multistage-pipeline",
+        "warp-specialization",
+        "kernel-fusion"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bf16_gemm.cuh",
+      "line": 36,
+      "name": "sm100_bf16_gemm_impl",
+      "end_line": 432,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "普通/分组BF16 GEMM，TMA、UMMA/TMEM、warp分工、swapAB、epilogue类融合bias/alpha。",
+      "strategy_ids": [
+        "cta-tiling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tma-load",
+        "tma-store",
+        "kernel-fusion"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bf16_mega_gate.cuh",
+      "line": 32,
+      "name": "sm100_bf16_mega_gate_impl",
+      "end_line": 443,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "Mega Gate融合routing GEMM、expert selection及gate输出，UMMA和独立epilogue pipeline。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "hierarchical-topk-merge",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tensor-core-dispatch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bf16_mega_moe_inference.cuh",
+      "line": 53,
+      "name": "sm100_bf16_mega_moe_inference_impl",
+      "end_line": 1407,
+      "kind": "cuda",
+      "scope": "SM100 multi-GPU",
+      "description": "BF16 MegaMoE把dispatch、L1、SwiGLU、L2和combine融成persistent task pipeline，NVLink barrier与symmetric缓冲、direct peer索引。",
+      "strategy_ids": [
+        "peer-indexed-load",
+        "nvlink-two-shot-allreduce",
+        "global-activation-ring",
+        "resident-grid-barrier",
+        "runtime-task-balancing",
+        "kernel-fusion",
+        "warp-specialization",
+        "peer-compute-overlap"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bmk_bnk_mn.cuh",
+      "line": 20,
+      "name": "sm100_bmn_bnk_mn_gemm_impl",
+      "end_line": 269,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "batched bmk×bnk归并，UMMA/TMEM和TMA输出；同类H20用WGMMA与atomic累加。",
+      "strategy_ids": [
+        "work-partition",
+        "tensor-core-dispatch",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tma-reduce-add"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_fp8_fp4_gemm_1d1d.cuh",
+      "line": 38,
+      "name": "sm100_fp8_fp4_gemm_1d1d_impl",
+      "end_line": 580,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "FP8/FP4 block-scaled MMA、packed UE8M0、动态swapAB、TMA ring与TMEM epilogue。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "packed-low-fp-extension",
+        "layout-transform",
+        "warp-specialization",
+        "multistage-pipeline",
+        "quantized-representation"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_fp8_fp4_mega_moe_inference.cuh",
+      "line": 57,
+      "name": "sm100_fp8_fp4_mega_moe_inference_impl",
+      "end_line": 1627,
+      "kind": "cuda",
+      "scope": "SM100 multi-GPU",
+      "description": "FP8/FP4 MegaMoE，symmetric rank映射、dispatch与L1/L2 interleave、scale/activation fused epilogue、NVLink combine。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "peer-indexed-load",
+        "peer-compute-overlap",
+        "global-activation-ring",
+        "resident-grid-barrier",
+        "runtime-task-balancing",
+        "kernel-fusion",
+        "power-of-two-scale-selection"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_locality_domain.cuh",
+      "line": 9,
+      "name": "locality_domain_probe_chase",
+      "end_line": 24,
+      "kind": "cuda",
+      "scope": "SM100 probe",
+      "description": "SM100 locality domain指针chase测局部内存延迟，服务MLOPart/域感知调度；H20无该域机制扩展。",
+      "strategy_ids": [
+        "cache-policy"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_mega_mhc_inference.cuh",
+      "line": 31,
+      "name": "sm100_mega_mhc_impl",
+      "end_line": 663,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "Mega mHC的post/pre、mix统计与RMSNorm融合，warp/cluster分工、TMEM与多stage处理。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "cluster-distributed-reduction",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-reuse"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_mqa_logits.cuh",
+      "line": 546,
+      "name": "sm100_mqa_logits",
+      "end_line": 571,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "非paged MQA wrapper调用共用device pipeline，TMA、UMMA、权重ReLU/归约，压缩范围输出。",
+      "strategy_ids": [
+        "warp-specialization",
+        "multistage-pipeline",
+        "quantized-representation",
+        "kernel-fusion",
+        "ragged-output-compaction",
+        "sparse-tile-elision"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_mqa_logits.cuh",
+      "line": 581,
+      "name": "sm100_paged_mqa_logits",
+      "end_line": 607,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "paged MQA wrapper，page table与Q/KV任务调度、独立Q/KV生命周期、压缩输出；2CTA/TMEM为专属。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "runtime-task-balancing",
+        "warp-metadata-cache",
+        "persistent-query-reuse",
+        "ragged-output-compaction",
+        "multistage-pipeline"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_sparse_mqa_logits.cuh",
+      "line": 650,
+      "name": "sm100_sparse_mqa_logits",
+      "end_line": 665,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "稀疏非paged MQA wrapper，按选中KV index获取tile，hierarchical sparse元数据、异步搬运和归约。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "indirect-tile-load",
+        "runtime-task-balancing",
+        "warp-specialization",
+        "multistage-pipeline",
+        "kernel-fusion"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_sparse_mqa_logits.cuh",
+      "line": 670,
+      "name": "sm100_paged_sparse_mqa_logits",
+      "end_line": 686,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "paged sparse MQA将逻辑KV索引映射到物理page，稀疏task map，UMMA归约和压缩输出。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "indirect-tile-load",
+        "warp-metadata-cache",
+        "runtime-task-balancing",
+        "ragged-output-compaction"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_tf32_hc_prenorm_gemm.cuh",
+      "line": 44,
+      "name": "sm100_tf32_hc_prenorm_gemm_impl",
+      "end_line": 372,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "TF32 HC prenorm GEMM融合平方和、projection及TMA epilogue，TMEM路径架构专属；TF32语义同Hopper。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "kernel-fusion",
+        "hierarchical-reduction",
+        "multistage-pipeline",
+        "tma-store"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_bf16_gemm.cuh",
+      "line": 38,
+      "name": "sm90_bf16_gemm_impl",
+      "end_line": 395,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "BF16 WGMMA：prefetch tensor map、persistent swizzled scheduler、条件cluster TMA multicast、环形barrier、warpgroup register配额、适应M尾、合并K stages；STMatrix BF16与TMA reduce-add/store，延迟store wait。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "tma-cluster-multicast",
+        "relaxed-cluster-barrier",
+        "warp-uniform-registers",
+        "persistent-scheduling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "async-granularity",
+        "vector-tail-predication",
+        "smem-swizzle",
+        "matrix-fragment-store",
+        "tma-reduce-add",
+        "tma-store-overlap",
+        "tensor-core-dispatch",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_bmk_bnk_mn.cuh",
+      "line": 24,
+      "name": "sm90_bmn_bnk_mn_gemm_impl",
+      "end_line": 180,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "batched bmk,bnk->mn WGMMA，TMA descriptor预取、producer/consumer warpgroup、逐K stage，float2原子合并batch结果。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "tensor-core-dispatch",
+        "work-partition",
+        "packed-atomic",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_gemm_1d1d.cuh",
+      "line": 38,
+      "name": "sm90_fp8_gemm_1d1d_impl",
+      "end_line": 358,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "FP8双1D scale GEMM，K-grouped动态address/shape tensor map，等in-flight drain再proxy release/acquire；多stage WGMMA partial加scale、TMA reduce-add输出/延迟wait。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "tma-descriptor-prefetch",
+        "tma-cluster-multicast",
+        "relaxed-cluster-barrier",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "persistent-scheduling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "scale-hoisting",
+        "mixed-precision",
+        "tma-reduce-add",
+        "tma-store-overlap",
+        "selective-synchronization",
+        "quantized-representation",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_gemm_1d2d.cuh",
+      "line": 47,
+      "name": "sm90_fp8_gemm_1d2d_impl",
+      "end_line": 448,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "FP8 1D×2D scale，B scale预读和有限case编译期dispatch；每阶段WGMMA fresh partial再CUDA-core scale promotion，最后STMatrix及TMA store。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "tma-cluster-multicast",
+        "relaxed-cluster-barrier",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "persistent-scheduling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "software-prefetch",
+        "loop-unroll",
+        "scale-hoisting",
+        "mixed-precision",
+        "matrix-fragment-store",
+        "tma-store-overlap",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_mqa_logits.cuh",
+      "line": 28,
+      "name": "sm90_fp8_mqa_logits",
+      "end_line": 322,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "非paged FP8 MQA：Q/weight按query tile一次load，对KV独立stage，WGMMA后做ReLU/head reduction/scale，逻辑有效KV span直接写压缩logits。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "persistent-query-reuse",
+        "persistent-scheduling",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-budget",
+        "quantized-representation",
+        "scale-hoisting",
+        "warp-reduction",
+        "subwarp-mapping",
+        "kernel-fusion",
+        "ragged-output-compaction",
+        "sparse-tile-elision",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_paged_mqa_logits.cuh",
+      "line": 29,
+      "name": "sm90_fp8_paged_mqa_logits",
+      "end_line": 332,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "paged FP8 MQA，按Q变化刷新缓存，warp预取page table索引并shuffle广播，Q/KV独立barrier；math WG各自负责KV group，FP8 WGMMA+head归约压缩输出。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "warp-metadata-cache",
+        "persistent-query-reuse",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "indirect-tile-load",
+        "runtime-task-balancing",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-budget",
+        "scale-hoisting",
+        "warp-reduction",
+        "kernel-fusion",
+        "ragged-output-compaction",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_tf32_hc_prenorm_gemm.cuh",
+      "line": 42,
+      "name": "sm90_tf32_hc_prenorm_gemm_impl",
+      "end_line": 291,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "TF32 HC prenorm：BF16 A fragment LDSM转FP32寄存器，转置后WGMMA RS，融合平方和归约、splitK、TMA store；避免中间norm写回。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "matrix-fragment-load",
+        "wgmma-operand-placement",
+        "wgmma-async-overlap",
+        "layout-transform",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "hierarchical-reduction",
+        "kernel-fusion",
+        "work-partition",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/smxx_layout.cuh",
+      "line": 12,
+      "name": "transpose_fp32",
+      "end_line": 72,
+      "kind": "cuda",
+      "scope": "H20 / SM100",
+      "description": "FP32 scale factor转为TMA对齐的MN-major布局，宽读、shared padding转置，按尺寸选择小tile和边界路径。",
+      "strategy_ids": [
+        "layout-transform",
+        "vectorized-load-store",
+        "smem-padding",
+        "shared-memory-staging",
+        "vector-tail-predication",
+        "grid-constant-parameters",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/smxx_layout.cuh",
+      "line": 78,
+      "name": "transpose_and_pack_fp32_into_ue8m0",
+      "end_line": 191,
+      "kind": "cuda",
+      "scope": "通用辅助（UE8M0消费通常SM100）",
+      "description": "FP32 scale转置+提取指数打包一次完成，PSUM valid范围、TMA对齐、shared padding和宽载入，尾部补零。",
+      "strategy_ids": [
+        "packed-data-movement",
+        "layout-transform",
+        "smem-padding",
+        "vectorized-load-store",
+        "vector-tail-predication",
+        "kernel-fusion",
+        "programmatic-dependent-launch",
+        "power-of-two-scale-selection"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/smxx_layout.cuh",
+      "line": 195,
+      "name": "pack_fp32_into_ue8m0",
+      "end_line": 293,
+      "kind": "cuda",
+      "scope": "通用辅助（UE8M0消费通常SM100）",
+      "description": "按K group实际offset与SF宽度取指数并pack，避免先展开转换；mask空组、尾及向量化输入。",
+      "strategy_ids": [
+        "packed-data-movement",
+        "vectorized-load-store",
+        "vector-tail-predication",
+        "compact-grouped-layout",
+        "programmatic-dependent-launch"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm100_mqa_logits.cuh",
+      "line": 98,
+      "name": "sm100_mqa_logits_metadata",
+      "end_line": 162,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "非paged MQA metadata预计算有效task范围，按prefix/调度算出每SM工作切片。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "parallel-prefix-scan",
+        "parallel-prefix-lookup"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm100_paged_mqa_logits.cuh",
+      "line": 51,
+      "name": "sm100_paged_mqa_logits_metadata",
+      "end_line": 159,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "paged MQA metadata将ragged上下文切为接近均等KV段并映射q/kv任务，处理空请求。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "parallel-prefix-scan",
+        "parallel-prefix-lookup",
+        "indirect-tile-load"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm100_sparse_mqa_logits_metadata.cuh",
+      "line": 167,
+      "name": "sm100_sparse_mqa_logits_metadata",
+      "end_line": 473,
+      "kind": "cuda",
+      "scope": "SM100",
+      "description": "稀疏 indexer metadata：有效indices/page筛选、局部prefix和task schedule，避免扫描无效块。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "parallel-prefix-scan",
+        "runtime-task-balancing",
+        "packed-predicate",
+        "indirect-tile-load"
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm90_paged_mqa_logits.cuh",
+      "line": 10,
+      "name": "sm90_paged_mqa_logits_metadata",
+      "end_line": 127,
+      "kind": "cuda",
+      "scope": "H20",
+      "description": "一warp处理ragged KV长度，warp inclusive scan、二分定位均匀segment边界；相邻query atom配对、反向分配余数和终止sentinel。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "parallel-prefix-lookup",
+        "runtime-task-balancing",
+        "subwarp-mapping",
+        "warp-window-group-lookup"
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/a_fused_k_grouped_gemm.py",
+      "line": 11,
+      "end_line": 66,
+      "name": "a_fused_k_grouped_bf16_gemm_contiguous_tl_impl",
+      "kind": "triton",
+      "scope": "H20-compatible Triton legacy",
+      "description": "K-grouped BF16 A按k_indices gather，与B连续K配合；按expert k_start/k_end mask，tile计算及accumulation。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "compact-grouped-layout",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch",
+        "work-partition"
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/a_fused_m_grouped_gemm.py",
+      "line": 11,
+      "end_line": 61,
+      "name": "a_fused_m_grouped_bf16_gemm_contiguous_tl_impl",
+      "kind": "triton",
+      "scope": "H20-compatible Triton legacy",
+      "description": "按group的m_row_indices直接加载A，负index补零；grouped M swizzle、K尾mask、autotune tile。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch"
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/b_fused_k_grouped_gemm.py",
+      "line": 11,
+      "end_line": 65,
+      "name": "b_fused_k_grouped_bf16_gemm_contiguous_tl_impl",
+      "kind": "triton",
+      "scope": "H20-compatible Triton legacy",
+      "description": "K-grouped B indexed gather，动态K窗口，masked tile与FP32 accumulate，可累加已有输出。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "compact-grouped-layout",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch"
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/m_grouped_gemm.py",
+      "line": 11,
+      "end_line": 58,
+      "name": "m_grouped_bf16_gemm_contiguous_tl_impl",
+      "kind": "triton",
+      "scope": "H20-compatible Triton legacy",
+      "description": "M-grouped contiguous，每tile获取expert id，跳空组，M-group L2 swizzle、tile和K尾mask。",
+      "strategy_ids": [
+        "block-swizzle",
+        "sparse-tile-elision",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch"
+      ]
+    },
+    {
+      "path": "tests/experimental/test_v41_flash.py",
+      "line": 32,
+      "end_line": 70,
+      "name": "_norm",
+      "kind": "tilelang",
+      "scope": "TileLang test",
+      "description": "row norm辅助内核，分块归约平方和、融合norm/scale写回。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "hierarchical-reduction",
+        "register-reuse",
+        "vectorized-load-store"
+      ]
+    },
+    {
+      "path": "tests/experimental/test_v41_flash.py",
+      "line": 79,
+      "end_line": 154,
+      "name": "_fused_norm_rope_hadamard_cast_store_kvcache",
+      "kind": "tilelang",
+      "scope": "TileLang test",
+      "description": "融合norm、RoPE、Hadamard transform、量化与paged KV写入；片上数据复用和并行归约，依设备能力编译。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "layout-transform",
+        "quantized-representation",
+        "indirect-tile-load",
+        "warp-reduction",
+        "shared-memory-staging"
+      ]
+    },
+    {
+      "path": "third-party/tilelang_ops/swiglu_apply_weight_to_fp8.py",
+      "line": 123,
+      "end_line": 145,
+      "name": "_swiglu_apply_weight_to_fp8",
+      "kind": "tilelang",
+      "scope": "TileLang helper",
+      "description": "SwiGLU、topk weight、动态FP8 scale及BF16输出融合；persistent CTA跨token串行处理，PDL、layout/量化分组、向量写回。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "persistent-scheduling",
+        "programmatic-dependent-launch",
+        "packed-fp-convert",
+        "quantized-representation",
+        "thread-coarsening",
+        "power-of-two-scale-selection"
+      ]
+    }
+  ]
+}

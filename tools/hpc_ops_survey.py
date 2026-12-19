@@ -27,10 +27,10 @@ def balanced(text, start, opening, closing):
     raise ValueError(f'unbalanced {opening} at offset {start}')
 
 
-def cuda_entries(path, raw):
+def cuda_entries(path, raw, markers=r'\b__global__\b'):
     code = NOISE.sub(mask, raw)
     definitions, declarations = [], []
-    for marker in re.finditer(r'\b__global__\b', code):
+    for marker in re.finditer(markers, code):
         cursor = marker.end()
         line = code.count('\n', 0, marker.start()) + 1
         while True:

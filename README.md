@@ -10,6 +10,7 @@
 - [交互式实验报告](results/report.html) — 搜索策略，查看性能对照、SASS 静态统计、NCU 指标及历次实验记录。
 - [失败实验与修订](results/ANALYSIS.md) — 为什么初始预测未成立，以及最终如何重新设计实验。
 - [Tencent/hpc-ops 调查](surveys/hpc-ops/README.md) — 93 个 kernel、86 个 PR 的策略映射，含 H20 新增课程及来源。
+- [DeepGEMM 调查](surveys/deepgemm/README.md) — 47 个 kernel、345 个 PR head 的策略映射及 H20 对照实验。
 
 ## 单个实验
 
@@ -53,6 +54,7 @@ python3 tools/catalog.py find packed-add
 python3 tools/report.py
 python3 tools/catalog.py index
 python3 tools/hpc_ops_survey.py --source ../hpc-ops
+python3 tools/deepgemm_survey.py --source ../DeepGEMM
 python3 tools/audit.py --require-profile
 ```
 

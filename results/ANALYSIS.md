@@ -67,3 +67,35 @@
 | `programmatic-dependent-launch` | 两个不饱和 CTA 网格拥有独立计算段，PDL缩短正常CUDA Event总耗时，1.936x；NCU独立replay只提供指令证据，不能替代并发timeline。 |
 
 四个多卡实验（`nvlink-multimem-reduce`、`nvlink-two-shot-allreduce`、`lamport-data-readiness`、`peer-indexed-load`）要求2或4张互连GPU。两阶段 allreduce CUDA Event 包含所有rank同步；Lamport数据即信号实验用64-bit payload+epoch 联合发布，NCU profile模式先完成发布再分析消费，避免replay等待的发布者未运行。未经多卡运行的预测保持待验证。
+
+## DeepGEMM 扩展迭代（H20）
+
+新增 22 个独立实验，21 个单卡实验全部通过独立参考验证并采集 A/B 源级 NCU，其中 19 个达到初始收益预测。两项保留未达预测状态。双卡 `peer-compute-overlap` 已通过编译，需两张可互访 GPU 才能验证正确性与收益。
+
+| 策略 | 初始结果与原因 | 修订及最新结果 |
+|---|---|---|
+| `tma-reduce-add` | 1.174x（预测 1.30x），4 个 partial 的累加数量不足以覆盖 TMA 启动成本 | 增至 16 个 partial，CPU 参考保持相同输出，1.426x |
+| `full-rate-relu` | 1.007x（预测 1.05x），输入生成的 FP32 递推占据 FADD/FFMA 路径 | 改用整数 sign-bit 更新与 16 个元素，保留等价 ReLU 和下游 scale，1.156x |
+| `tma-cluster-multicast` | 0.963x（预测 1.10x），每次单 tile/两 rank 的 cluster 等待掩盖传输收益 | 增至 4 rank、每个 mbarrier 批量 4 tile，向量读回；64 KiB 改用 opt-in dynamic SMEM 后通过编译，0.993x，未达预测 |
+| `warp-metadata-cache` | 1.070x（预测 1.10x），其他全局访问掩盖索引流收益 | 小 consumer table 放入相同 SMEM，突出 page metadata 复用，1.371x |
+| `persistent-query-reuse` | 0.700x（预测 1.05x），小 Q 的缓存控制成本超过重复访问收益 | Q 较大且跨多个 KV task 复用，独立 shared Q stage，2.938x |
+| `warp-uniform-registers` | 1.001x（预测 1.05x），warp 广播没有令 ptxas 把该整数递推改为 uniform ALU | 保留两组正确结果、SASS 与 NCU，未达预测；对应 DeepGEMM 的描述符/warp index 使用场景仍需独立验证 |
+
+硬件证据摘录（动态 warp 指令来自 NCU 源级 CSV，普通 CUDA Event 计时独立采集）：
+
+| 策略 | Baseline → Optimized |
+|---|---|
+| `tma-reduce-add` | 总动态 warp 指令 14,221,312 → 5,775,360；优化组出现 `UTMAREDG.2D.ADD`，1.426x。 |
+| `matrix-fragment-store` | `STS.U16` 524,288 → 0，`STSM.16.MT88.4` 0 → 65,536，1.242x。 |
+| `full-rate-relu` | `FMNMX` 10,223,616 → 0，`FADD` 10,263,552 → 20,487,168；动态总指令接近，吞吐路径不同，1.156x。 |
+| `power-of-two-scale-selection` | 动态 warp 指令 1,462,272 → 405,504，保留 exponent/mantissa 边界测试，1.543x。 |
+| `warp-window-group-lookup` | 动态 warp 指令 7,668,566 → 2,034,267；使用 warp scan/ballot 定位非空 group，4.413x。 |
+| `reduction-locality-layout` | `SHFL.BFLY` 19,968 → 0，相同数学归约由每线程完成，1.059x；输入对应两种上游 fragment 布局，独立 CPU 参考验证。 |
+| `relaxed-cluster-barrier` | `MEMBAR.ALL.GPU`、`ERRBAR`、`CGAERRBAR` 各 65,536 → 0，cluster arrive/wait 次数相同，5.927x；各 CTA 写独立区域，不依赖 barrier 的跨 CTA 数据可见性。 |
+| `tf32-tensor-core-dispatch` | 优化组动态 `HMMA.1684.F32.TF32` 131,072 次；相同 TF32 精确可表示输入，FP32 累加，2.985x。 |
+
+`TMA cluster multicast` 的最新 4-rank 对照出现 `UTMALDG.2D.MULTICAST`，但 CTA 消费与同步路径增加了动态指令（5,596,052 → 5,701,604），barrier PC samples 1,666 → 1,914。基线 99.634 μs、优化 100.289 μs。TMA 传输数量减少而总耗时未减，不能直接由共享 operand 推断 1.10x。DeepGEMM host heuristic 对单 wave 禁用 multicast，并检查 group 边界等合法条件。
+
+`warp-uniform-registers` 的基线/优化组热循环均为一般寄存器 `IMAD`，动态次数均为 1,280,448。优化组增加了 2,496 次 `SHFL.IDX`，寄存器均为 16/thread；对应 10.422 μs、10.413 μs。该编译器与代码形状下证据没有验证 uniform ALU 假设。两项预测保持初始阈值，严格收益审计因此仍报告未达标。
+
+`peer-compute-overlap` 的对照用同一份独立 compute 输入和 peer-copy payload，两个 variant 都等待计算及传输结束，分别检查两个设备的输出。该实验目前只具备 Hopper PTX/SASS 编译证据，预期 1.15x 待真实互连拓扑验证。
