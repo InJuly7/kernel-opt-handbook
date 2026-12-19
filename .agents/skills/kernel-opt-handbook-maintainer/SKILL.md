@@ -10,3 +10,5 @@ description: 设计和维护 kernel-opt-handbook 的 GPU 性能优化策略实�
 5. 交付实际正确性、预测与实测收益、关键指标变化及未验证范围。用户明确要求时才提交 PR。
 
 追踪 hpc-ops 时先核对 `surveys/hpc-ops/` 已登记的 kernel 和 PR，按机制去重，开放 PR 作为设计来源。多 GPU 策略声明 `required_gpus`，在匹配且空闲的拓扑验证。
+
+追踪 DeepGEMM 时核对 `surveys/deepgemm/`，包含 CUDA、Triton、TileLang 入口及 PR head 比较，复用已登记机制。

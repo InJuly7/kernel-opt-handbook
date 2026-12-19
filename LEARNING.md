@@ -1,10 +1,10 @@
 # 学习进度
 
-已学习 0/211 个独立实验。
+已学习 0/233 个独立实验。
 
 勾选下表或修改 `curriculum.json` 中的 `learned`，再执行 `python3 tools/catalog.py progress`。
 
-<details><summary>数据搬运与布局 0/13</summary>
+<details><summary>数据搬运与布局 0/16</summary>
 
 - [ ] [coalesced-access](demos/memory/coalesced_access.cu) (2.76x ✓)
 - [ ] [vectorized-load-store](demos/memory/vectorized_load_store.cu) (2.31x ✓)
@@ -19,15 +19,18 @@
 - [ ] [vector-tail-predication](demos/memory/vector_tail_predication.cu) (2.20x ✓)
 - [ ] [indirect-tile-load](demos/memory/indirect_tile_load.cu) (2.12x ✓)
 - [ ] [peer-indexed-load](demos/memory/peer_indexed_load.cu) (待多卡拓扑)
+- [ ] [warp-metadata-cache](demos/memory/warp_metadata_cache.cu) (1.37x ✓)
+- [ ] [compact-grouped-layout](demos/memory/compact_grouped_layout.cu) (14.89x ✓)
+- [ ] [ragged-output-compaction](demos/memory/ragged_output_compaction.cu) (1.81x ✓)
 
 </details>
 
-<details><summary>指令与数值计算 0/12</summary>
+<details><summary>指令与数值计算 0/15</summary>
 
 - [ ] [fused-arithmetic](demos/instruction/fused_arithmetic.cu) (1.39x ✓)
+- [ ] [instruction-level-parallelism](demos/instruction/instruction_level_parallelism.cu) (1.46x ✓)
 - [ ] [packed-predicate](demos/instruction/packed_predicate.cu) (3.06x ✓)
 - [ ] [loop-unroll](demos/instruction/loop_unroll.cu) (1.25x ✓)
-- [ ] [instruction-level-parallelism](demos/instruction/instruction_level_parallelism.cu) (1.46x ✓)
 - [ ] [register-reuse](demos/instruction/register_reuse.cu) (1.38x ✓)
 - [ ] [index-simplification](demos/instruction/index_simplification.cu) (1.25x ✓)
 - [ ] [special-function](demos/instruction/special_function.cu) (1.17x ✓)
@@ -36,10 +39,13 @@
 - [ ] [gumbel-max-sampling](demos/instruction/gumbel_max_sampling.cu) (2.45x ✓)
 - [ ] [vectorized-philox-rng](demos/instruction/vectorized_philox_rng.cu) (1.73x ✓)
 - [ ] [scale-hoisting](demos/instruction/scale_hoisting.cu) (1.11x ✓)
+- [ ] [full-rate-relu](demos/instruction/full_rate_relu.cu) (1.16x ✓)
+- [ ] [power-of-two-scale-selection](demos/instruction/power_of_two_scale_selection.cu) (1.54x ✓)
+- [ ] [warp-uniform-registers](demos/instruction/warp_uniform_registers.cu) (1.00x 待分析)
 
 </details>
 
-<details><summary>Pack 指令族 0/136</summary>
+<details><summary>Pack 指令族 0/137</summary>
 
 - [ ] [packed-load-store](demos/pack/packed_load_store.cu) (5.26x ✓)
 - [ ] [packed-fp-convert](demos/pack/packed_fp_convert.cu) (1.68x ✓)
@@ -47,6 +53,7 @@
 - [ ] [packed-int16-native](demos/pack/packed_int16_native.cu) (1.71x ✓)
 - [ ] [packed-int-simd](demos/pack/packed_int_simd.cu) (2.56x ✓)
 - [ ] [packed-int-dot](demos/pack/packed_int_dot.cu) (1.29x ✓)
+- [ ] [packed-data-movement](demos/pack/packed_data_movement.cu) (2.19x ✓)
 - [ ] [packed-sub](demos/pack/packed_sub.cu) (1.44x ✓)
 - [ ] [packed-mul](demos/pack/packed_mul.cu) (1.43x ✓)
 - [ ] [packed-fma](demos/pack/packed_fma.cu) (1.59x ✓)
@@ -58,7 +65,6 @@
 - [ ] [packed-exp2](demos/pack/packed_exp2.cu) (1.23x ✓)
 - [ ] [packed-comparison](demos/pack/packed_comparison.cu) (1.71x ✓)
 - [ ] [packed-int-convert](demos/pack/packed_int_convert.cu) (1.69x ✓)
-- [ ] [packed-data-movement](demos/pack/packed_data_movement.cu) (2.19x ✓)
 - [ ] [packed-atomic](demos/pack/packed_atomic.cu) (1.97x ✓)
 - [ ] [packed-math-api](demos/pack/packed_math_api.cu) (1.54x ✓)
 - [ ] [packed-fp32-arithmetic](demos/pack/packed_fp32_arithmetic.cu) (待对应GPU)
@@ -177,16 +183,21 @@
 - [ ] [packed-rs-fp8-e4m3-x4](demos/pack/packed_stochastic_rounding.cu) (待对应GPU)
 - [ ] [packed-rs-fp8-e5m2-x4](demos/pack/packed_stochastic_rounding.cu) (待对应GPU)
 - [ ] [packed-fp4-software-decode](demos/pack/packed_fp4_software_decode.cu) (2.62x ✓)
+- [ ] [packed-fp4-transpose](demos/pack/packed_fp4_transpose.cu) (2.86x ✓)
 
 </details>
 
-<details><summary>并行分工与计算重用 0/24</summary>
+<details><summary>并行分工与计算重用 0/29</summary>
 
 - [ ] [kernel-fusion](demos/parallel/kernel_fusion.cu) (1.90x ✓)
 - [ ] [warp-reduction](demos/parallel/warp_reduction.cu) (2.48x ✓)
 - [ ] [hierarchical-reduction](demos/parallel/hierarchical_reduction.cu) (4.98x ✓)
-- [ ] [thread-coarsening](demos/parallel/thread_coarsening.cu) (1.36x ✓)
+- [ ] [atomic-contention](demos/parallel/atomic_contention.cu) (67.49x ✓)
+- [ ] [contiguous-range-reservation](demos/parallel/contiguous_range_reservation.cu) (47.51x ✓)
+- [ ] [parallel-prefix-scan](demos/parallel/parallel_prefix_scan.cu) (30.39x ✓)
 - [ ] [cta-tiling](demos/parallel/cta_tiling.cu) (3.54x ✓)
+- [ ] [sparse-tile-elision](demos/parallel/sparse_tile_elision.cu) (2.25x ✓)
+- [ ] [thread-coarsening](demos/parallel/thread_coarsening.cu) (1.36x ✓)
 - [ ] [thread-tiling](demos/parallel/thread_tiling.cu) (1.83x ✓)
 - [ ] [warp-mma-tiling](demos/parallel/warp_mma_tiling.cu) (1.62x ✓)
 - [ ] [warp-swizzle](demos/parallel/warp_swizzle.cu) (1.05x ✓)
@@ -194,44 +205,49 @@
 - [ ] [work-partition](demos/parallel/work_partition.cu) (2.47x ✓)
 - [ ] [fine-grained-tiling](demos/parallel/fine_grained_tiling.cu) (1.17x ✓)
 - [ ] [online-reduction](demos/parallel/online_reduction.cu) (1.30x ✓)
-- [ ] [atomic-contention](demos/parallel/atomic_contention.cu) (67.49x ✓)
 - [ ] [runtime-task-balancing](demos/parallel/runtime_task_balancing.cu) (12.50x ✓)
-- [ ] [sparse-tile-elision](demos/parallel/sparse_tile_elision.cu) (2.25x ✓)
-- [ ] [contiguous-range-reservation](demos/parallel/contiguous_range_reservation.cu) (47.51x ✓)
 - [ ] [last-cta-finalization](demos/parallel/last_cta_finalization.cu) (1.13x ✓)
 - [ ] [parallel-prefix-lookup](demos/parallel/parallel_prefix_lookup.cu) (1.41x ✓)
 - [ ] [sample-verified-topk](demos/parallel/sample_verified_topk.cu) (1.28x ✓)
 - [ ] [hierarchical-topk-merge](demos/parallel/hierarchical_topk_merge.cu) (1.21x ✓)
 - [ ] [radix-histogram-select](demos/parallel/radix_histogram_select.cu) (1.16x ✓)
-- [ ] [parallel-prefix-scan](demos/parallel/parallel_prefix_scan.cu) (30.39x ✓)
 - [ ] [warp-integer-reduction](demos/parallel/warp_integer_reduction.cu) (2.26x ✓)
 - [ ] [warp-ballot-rank](demos/parallel/warp_ballot_rank.cu) (1.70x ✓)
+- [ ] [symmetric-tile-pruning](demos/parallel/symmetric_tile_pruning.cu) (1.92x ✓)
+- [ ] [wave-aware-tiling](demos/parallel/wave_aware_tiling.cu) (1.28x ✓)
+- [ ] [warp-window-group-lookup](demos/parallel/warp_window_group_lookup.cu) (4.41x ✓)
+- [ ] [resident-grid-barrier](demos/parallel/resident_grid_barrier.cu) (1.57x ✓)
+- [ ] [reduction-locality-layout](demos/parallel/reduction_locality_layout.cu) (1.06x ✓)
 
 </details>
 
-<details><summary>流水线与调度 0/12</summary>
+<details><summary>流水线与调度 0/16</summary>
 
-- [ ] [persistent-scheduling](demos/pipeline/persistent_scheduling.cu) (3.44x ✓)
 - [ ] [software-prefetch](demos/pipeline/software_prefetch.cu) (1.20x ✓)
+- [ ] [persistent-scheduling](demos/pipeline/persistent_scheduling.cu) (3.44x ✓)
+- [ ] [selective-synchronization](demos/pipeline/selective_synchronization.cu) (1.66x ✓)
 - [ ] [smem-double-buffer](demos/pipeline/smem_double_buffer.cu) (1.07x ✓)
 - [ ] [register-double-buffer](demos/pipeline/register_double_buffer.cu) (1.07x ✓)
 - [ ] [async-copy](demos/pipeline/async_copy.cu) (1.47x ✓)
 - [ ] [multistage-pipeline](demos/pipeline/multistage_pipeline.cu) (1.10x ✓)
 - [ ] [async-granularity](demos/pipeline/async_granularity.cu) (1.46x ✓)
 - [ ] [warp-specialization](demos/pipeline/warp_specialization.cu) (1.27x ✓)
-- [ ] [selective-synchronization](demos/pipeline/selective_synchronization.cu) (1.66x ✓)
 - [ ] [register-budget](demos/pipeline/register_budget.cu) (1.15x ✓)
 - [ ] [runtime-grid-trimming](demos/pipeline/runtime_grid_trimming.cu) (1.89x ✓)
 - [ ] [programmatic-dependent-launch](demos/pipeline/programmatic_dependent_launch.cu) (1.94x ✓)
+- [ ] [tma-store-overlap](demos/pipeline/tma_store_overlap.cu) (1.31x ✓)
+- [ ] [persistent-query-reuse](demos/pipeline/persistent_query_reuse.cu) (2.94x ✓)
+- [ ] [global-activation-ring](demos/pipeline/global_activation_ring.cu) (1.28x ✓)
+- [ ] [peer-compute-overlap](demos/pipeline/peer_compute_overlap.cu) (待多卡拓扑)
 
 </details>
 
-<details><summary>架构专用优化 0/14</summary>
+<details><summary>架构专用优化 0/20</summary>
 
 - [ ] [tensor-core-dispatch](demos/architecture/tensor_core_dispatch.cu) (13.41x ✓)
 - [ ] [tma-load](demos/architecture/tma_load.cu) (1.15x ✓)
-- [ ] [matrix-fragment-load](demos/architecture/matrix_fragment_load.cu) (1.35x ✓)
 - [ ] [tma-store](demos/architecture/tma_store.cu) (1.05x ✓)
+- [ ] [matrix-fragment-load](demos/architecture/matrix_fragment_load.cu) (1.35x ✓)
 - [ ] [wgmma-operand-placement](demos/architecture/wgmma_operand_placement.cu) (1.07x ✓)
 - [ ] [wgmma-async-overlap](demos/architecture/wgmma_async_overlap.cu) (1.33x ✓)
 - [ ] [block-scaled-mma](demos/architecture/block_scaled_mma.cu) (待对应GPU)
@@ -242,5 +258,11 @@
 - [ ] [nvlink-multimem-reduce](demos/architecture/nvlink_multimem_reduce.cu) (待多卡拓扑)
 - [ ] [nvlink-two-shot-allreduce](demos/architecture/nvlink_two_shot_allreduce.cu) (待多卡拓扑)
 - [ ] [lamport-data-readiness](demos/architecture/lamport_data_readiness.cu) (待多卡拓扑)
+- [ ] [tma-reduce-add](demos/architecture/tma_reduce_add.cu) (1.43x ✓)
+- [ ] [matrix-fragment-store](demos/architecture/matrix_fragment_store.cu) (1.24x ✓)
+- [ ] [tma-cluster-multicast](demos/architecture/tma_cluster_multicast.cu) (0.99x 待分析)
+- [ ] [tma-descriptor-prefetch](demos/architecture/tma_descriptor_prefetch.cu) (1.15x ✓)
+- [ ] [relaxed-cluster-barrier](demos/architecture/relaxed_cluster_barrier.cu) (5.93x ✓)
+- [ ] [tf32-tensor-core-dispatch](demos/architecture/tf32_tensor_core_dispatch.cu) (2.99x ✓)
 
 </details>

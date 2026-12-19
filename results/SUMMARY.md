@@ -1,6 +1,6 @@
 # H20 实验结果
 
-正确性通过并实测 190 个实验，其中 190 个达到预测。
+正确性通过并实测 211 个实验，其中 209 个达到预测。
 耗时来自 CUDA Event 的独立 A/B 测量，NCU 指标来自单独的 profiling run。
 指标、SASS 指令与全部迭代保存在 [结构化结果](experiments.json)，[交互报告](report.html) 可查看细节。
 
@@ -217,3 +217,25 @@
 | [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) | 1.20x | - | - | - | 等待多卡拓扑 | - | 2 |
 | [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) | 1.10x | - | - | - | 等待多卡拓扑 | - | 2 |
 | [peer-indexed-load](../demos/memory/peer_indexed_load.cu) | 1.05x | - | - | - | 等待多卡拓扑 | - | 2 |
+| [tma-reduce-add](../demos/architecture/tma_reduce_add.cu) | 1.30x | 35.092 | 24.607 | 1.426x | 达到预测 | ✓ | 2 |
+| [matrix-fragment-store](../demos/architecture/matrix_fragment_store.cu) | 1.15x | 7.735 | 6.230 | 1.242x | 达到预测 | ✓ | 1 |
+| [symmetric-tile-pruning](../demos/parallel/symmetric_tile_pruning.cu) | 1.25x | 68.178 | 35.515 | 1.920x | 达到预测 | ✓ | 1 |
+| [wave-aware-tiling](../demos/parallel/wave_aware_tiling.cu) | 1.15x | 226.073 | 176.416 | 1.281x | 达到预测 | ✓ | 1 |
+| [full-rate-relu](../demos/instruction/full_rate_relu.cu) | 1.05x | 84.021 | 72.703 | 1.156x | 达到预测 | ✓ | 2 |
+| [power-of-two-scale-selection](../demos/instruction/power_of_two_scale_selection.cu) | 1.12x | 5.845 | 3.788 | 1.543x | 达到预测 | ✓ | 1 |
+| [tma-cluster-multicast](../demos/architecture/tma_cluster_multicast.cu) | 1.10x | 99.634 | 100.289 | 0.993x | 待分析 | ✓ | 3 |
+| [tma-store-overlap](../demos/pipeline/tma_store_overlap.cu) | 1.10x | 19.387 | 14.799 | 1.310x | 达到预测 | ✓ | 1 |
+| [tma-descriptor-prefetch](../demos/architecture/tma_descriptor_prefetch.cu) | 1.05x | 87.346 | 75.835 | 1.152x | 达到预测 | ✓ | 1 |
+| [warp-window-group-lookup](../demos/parallel/warp_window_group_lookup.cu) | 1.30x | 58.301 | 13.211 | 4.413x | 达到预测 | ✓ | 1 |
+| [warp-metadata-cache](../demos/memory/warp_metadata_cache.cu) | 1.10x | 68.636 | 50.060 | 1.371x | 达到预测 | ✓ | 2 |
+| [persistent-query-reuse](../demos/pipeline/persistent_query_reuse.cu) | 1.05x | 89.340 | 30.406 | 2.938x | 达到预测 | ✓ | 2 |
+| [packed-fp4-transpose](../demos/pack/packed_fp4_transpose.cu) | 1.30x | 40.228 | 14.068 | 2.860x | 达到预测 | ✓ | 1 |
+| [compact-grouped-layout](../demos/memory/compact_grouped_layout.cu) | 1.50x | 68.047 | 4.570 | 14.891x | 达到预测 | ✓ | 1 |
+| [global-activation-ring](../demos/pipeline/global_activation_ring.cu) | 1.15x | 1025.802 | 804.365 | 1.275x | 达到预测 | ✓ | 1 |
+| [resident-grid-barrier](../demos/parallel/resident_grid_barrier.cu) | 1.30x | 33.307 | 21.279 | 1.565x | 达到预测 | ✓ | 1 |
+| [reduction-locality-layout](../demos/parallel/reduction_locality_layout.cu) | 1.05x | 5.633 | 5.319 | 1.059x | 达到预测 | ✓ | 1 |
+| [warp-uniform-registers](../demos/instruction/warp_uniform_registers.cu) | 1.05x | 10.422 | 10.413 | 1.001x | 待分析 | ✓ | 1 |
+| [relaxed-cluster-barrier](../demos/architecture/relaxed_cluster_barrier.cu) | 1.05x | 30.398 | 5.129 | 5.927x | 达到预测 | ✓ | 1 |
+| [tf32-tensor-core-dispatch](../demos/architecture/tf32_tensor_core_dispatch.cu) | 1.30x | 85.118 | 28.513 | 2.985x | 达到预测 | ✓ | 1 |
+| [ragged-output-compaction](../demos/memory/ragged_output_compaction.cu) | 1.20x | 7.667 | 4.240 | 1.808x | 达到预测 | ✓ | 1 |
+| [peer-compute-overlap](../demos/pipeline/peer_compute_overlap.cu) | 1.15x | - | - | - | 等待多卡拓扑 | - | 1 |

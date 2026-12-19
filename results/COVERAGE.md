@@ -1,17 +1,18 @@
 # 课程覆盖审计
 
-原始策略 52 个，Pack 子项 22 个，hpc-ops 扩展实验 26 个。独立 CUDA 源文件 110 个，共 211 个实验配置。
+原始策略 52 个，Pack 子项 22 个，hpc-ops 扩展实验 26 个，DeepGEMM 扩展实验 22 个。独立 CUDA 源文件 132 个，共 233 个实验配置。
 
 | 范围 | 总数 | 达到预测 | 等待架构 | 等待多卡 | 其余待验证 |
 |---|---:|---:|---:|---:|---:|
 | 原始策略 | 52 | 51 | 1 | 0 | 0 |
 | Pack 子项 | 22 | 20 | 2 | 0 | 0 |
 | hpc-ops 扩展 | 26 | 22 | 0 | 4 | 0 |
-| 所有独立实验 | 211 | 190 | 17 | 4 | 0 |
-| Hopper 单卡实验 | 190 | 190 | 0 | 0 | 0 |
-| Hopper 多卡实验 | 4 | 0 | 0 | 4 | 0 |
+| DeepGEMM 扩展 | 22 | 19 | 0 | 1 | 2 |
+| 所有独立实验 | 233 | 209 | 17 | 5 | 2 |
+| Hopper 单卡实验 | 211 | 209 | 0 | 0 | 2 |
+| Hopper 多卡实验 | 5 | 0 | 0 | 5 | 0 |
 
-Hopper 单卡已具备双份源级 NCU 数据：190/190。
+Hopper 单卡已具备双份源级 NCU 数据：211/211。
 
 ## 硬件与验证未决项
 
@@ -36,6 +37,9 @@ Hopper 单卡已具备双份源级 NCU 数据：190/190。
 - [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) — sm_90 × 4 GPU，等待多卡
 - [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) — sm_90 × 2 GPU，等待多卡
 - [peer-indexed-load](../demos/memory/peer_indexed_load.cu) — sm_90 × 2 GPU，等待多卡
+- [tma-cluster-multicast](../demos/architecture/tma_cluster_multicast.cu) — sm_90a，待分析
+- [warp-uniform-registers](../demos/instruction/warp_uniform_registers.cu) — sm_90，待分析
+- [peer-compute-overlap](../demos/pipeline/peer_compute_overlap.cu) — sm_90 × 2 GPU，等待多卡
 
 ## 初始策略逐项覆盖
 
@@ -141,3 +145,25 @@ Hopper 单卡已具备双份源级 NCU 数据：190/190。
 | [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) | 等待多卡 |
 | [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) | 等待多卡 |
 | [peer-indexed-load](../demos/memory/peer_indexed_load.cu) | 等待多卡 |
+| [tma-reduce-add](../demos/architecture/tma_reduce_add.cu) | 达到预测 |
+| [matrix-fragment-store](../demos/architecture/matrix_fragment_store.cu) | 达到预测 |
+| [symmetric-tile-pruning](../demos/parallel/symmetric_tile_pruning.cu) | 达到预测 |
+| [wave-aware-tiling](../demos/parallel/wave_aware_tiling.cu) | 达到预测 |
+| [full-rate-relu](../demos/instruction/full_rate_relu.cu) | 达到预测 |
+| [power-of-two-scale-selection](../demos/instruction/power_of_two_scale_selection.cu) | 达到预测 |
+| [tma-cluster-multicast](../demos/architecture/tma_cluster_multicast.cu) | 待分析 |
+| [tma-store-overlap](../demos/pipeline/tma_store_overlap.cu) | 达到预测 |
+| [tma-descriptor-prefetch](../demos/architecture/tma_descriptor_prefetch.cu) | 达到预测 |
+| [warp-window-group-lookup](../demos/parallel/warp_window_group_lookup.cu) | 达到预测 |
+| [warp-metadata-cache](../demos/memory/warp_metadata_cache.cu) | 达到预测 |
+| [persistent-query-reuse](../demos/pipeline/persistent_query_reuse.cu) | 达到预测 |
+| [packed-fp4-transpose](../demos/pack/packed_fp4_transpose.cu) | 达到预测 |
+| [compact-grouped-layout](../demos/memory/compact_grouped_layout.cu) | 达到预测 |
+| [global-activation-ring](../demos/pipeline/global_activation_ring.cu) | 达到预测 |
+| [resident-grid-barrier](../demos/parallel/resident_grid_barrier.cu) | 达到预测 |
+| [reduction-locality-layout](../demos/parallel/reduction_locality_layout.cu) | 达到预测 |
+| [warp-uniform-registers](../demos/instruction/warp_uniform_registers.cu) | 待分析 |
+| [relaxed-cluster-barrier](../demos/architecture/relaxed_cluster_barrier.cu) | 达到预测 |
+| [tf32-tensor-core-dispatch](../demos/architecture/tf32_tensor_core_dispatch.cu) | 达到预测 |
+| [ragged-output-compaction](../demos/memory/ragged_output_compaction.cu) | 达到预测 |
+| [peer-compute-overlap](../demos/pipeline/peer_compute_overlap.cu) | 等待多卡 |

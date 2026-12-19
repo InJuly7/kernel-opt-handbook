@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from catalog import ROOT, load, GROUPS
+from deepgemm_survey import verify_registry as verify_deepgemm_registry
 from hpc_ops_survey import verify_registry
 
 
@@ -29,8 +30,11 @@ def main():
     core,pack=original_ids()
     assert len(core)==52 and len(pack)==22, 'survey inventory changed'
     extension = [x['id'] for x in lessons if x.get('source') == 'Tencent/hpc-ops']
+    deepgemm = [x['id'] for x in lessons if x.get('source') == 'deepseek-ai/DeepGEMM']
     if extension:
         verify_registry()
+    if deepgemm:
+        verify_deepgemm_registry()
     if set(core+pack)-by_id.keys():
         raise SystemExit('missing strategy IDs: '+str(set(core+pack)-by_id.keys()))
     physical={x['path'] for x in lessons if x.get('path')}
@@ -70,9 +74,9 @@ def main():
     single_gpu=[x for x in compatible if x.get('required_gpus',1)==1]
     multi_gpu=[x for x in compatible if x.get('required_gpus',1)>1]
     profile_count=sum(bool(latest.get(x['id'],{}).get('source_metrics_available')) for x in single_gpu)
-    summary=['# 课程覆盖审计','',f'原始策略 {len(core)} 个，Pack 子项 {len(pack)} 个，hpc-ops 扩展实验 {len(extension)} 个。独立 CUDA 源文件 {len(physical)} 个，共 {len(runs)} 个实验配置。','',
+    summary=['# 课程覆盖审计','',f'原始策略 {len(core)} 个，Pack 子项 {len(pack)} 个，hpc-ops 扩展实验 {len(extension)} 个，DeepGEMM 扩展实验 {len(deepgemm)} 个。独立 CUDA 源文件 {len(physical)} 个，共 {len(runs)} 个实验配置。','',
              '| 范围 | 总数 | 达到预测 | 等待架构 | 等待多卡 | 其余待验证 |','|---|---:|---:|---:|---:|---:|']
-    ranges=[('原始策略',core),('Pack 子项',pack),('hpc-ops 扩展',extension),('所有独立实验',[x['id'] for x in runs]),
+    ranges=[('原始策略',core),('Pack 子项',pack),('hpc-ops 扩展',extension),('DeepGEMM 扩展',deepgemm),('所有独立实验',[x['id'] for x in runs]),
             ('Hopper 单卡实验',[x['id'] for x in single_gpu]),('Hopper 多卡实验',[x['id'] for x in multi_gpu])]
     for name,ids in ranges:
         c=Counter(results[k] for k in ids);summary.append(f'| {name} | {len(ids)} | {c["达到预测"]} | {c["等待架构"]} | {c["等待多卡"]} | {len(ids)-c["达到预测"]-c["等待架构"]-c["等待多卡"]} |')
@@ -83,7 +87,7 @@ def main():
             target=x['target'] if x.get('required_gpus',1)==1 else f'{x["target"]} × {x["required_gpus"]} GPU'
             summary.append(f'- [{x["id"]}](../{x["path"]}) — {target}，{results[x["id"]]}')
     summary.extend(['','## 初始策略逐项覆盖','','| 策略 ID | 状态 |','|---|---|'])
-    for key in core+pack+extension:
+    for key in core+pack+extension+deepgemm:
         x=by_id[key];link=f'../{x["path"]}' if x.get('path') else '../LEARNING_ORDER.md'
         summary.append(f'| [{key}]({link}) | {results[key]} |')
     (ROOT/'results/COVERAGE.md').write_text('\n'.join(summary)+'\n')
