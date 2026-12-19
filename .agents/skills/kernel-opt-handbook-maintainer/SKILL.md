@@ -8,3 +8,5 @@ description: 设计和维护 kernel-opt-handbook 的 GPU 性能优化策略实�
 3. 运行 `python3 tools/h20.py --run --profile --id ID`。仅使用 `song-ncu` 容器内空闲 GPU 和匹配架构。实际计时用 CUDA Event，NCU 另行测量。保留初次预测、每次耗时、PTX/SASS、源级 PC sampling 与硬件指标。未达预测时检查瓶颈、指令是否被编译器合并、数据工作集及基线可比性；调整实验，保留失败记录于 `results/ANALYSIS.md`。没有支持的 GPU 时记录编译验证状态。
 4. 更新 `results/` 和学习目录，运行 `python3 tools/report.py`、`python3 tools/catalog.py index`、`python3 tools/catalog.py check`、`python3 tools/audit.py`。已有 demo 新增学习内容后用 `python3 tools/catalog.py reset ID`；编辑学习勾选后用 `progress` 合并。分析脚本、编译产物、原始报告放 `codex-output/`。
 5. 交付实际正确性、预测与实测收益、关键指标变化及未验证范围。用户明确要求时才提交 PR。
+
+追踪 hpc-ops 时先核对 `surveys/hpc-ops/` 已登记的 kernel 和 PR，按机制去重，开放 PR 作为设计来源。多 GPU 策略声明 `required_gpus`，在匹配且空闲的拓扑验证。

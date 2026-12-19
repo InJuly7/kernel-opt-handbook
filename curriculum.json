@@ -3076,6 +3076,431 @@
       "flags": [
         "-DPACK_FORMAT=4"
       ]
+    },
+    {
+      "id": "runtime-task-balancing",
+      "group": "parallel",
+      "description": "把不等长请求的等粒度 tile 重新均匀分配给 CTA，缩短长尾",
+      "operator": "动态 Decode Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "work-partition",
+        "persistent-scheduling"
+      ],
+      "path": "demos/parallel/runtime_task_balancing.cu",
+      "prediction": "同样128 CTA和相同 tile 归约，计入设备端 task map 构建，预期显著消除偏斜负载尾部。",
+      "expected_speedup": 1.5,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "sparse-tile-elision",
+      "group": "parallel",
+      "description": "利用块级掩码直接跳过无效 tile 的全部读和算",
+      "operator": "Block-sparse Attention",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "cta-tiling",
+        "vector-tail-predication"
+      ],
+      "path": "demos/parallel/sparse_tile_elision.cu",
+      "prediction": "相同掩码和输出，约1/8有效tile，跳过无效点积与访存，预期至少2倍。",
+      "expected_speedup": 2.0,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "indirect-tile-load",
+      "group": "memory",
+      "description": "消费者按 routing/page 索引直接加载原始 tile，省去物化 Gather",
+      "operator": "MoE Gate-Up GEMM、paged KV",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "coalesced-access",
+        "kernel-fusion"
+      ],
+      "path": "demos/memory/indirect_tile_load.cu",
+      "prediction": "同样路由与点积，避免一轮中间 gather 写回/读回与 launch。",
+      "expected_speedup": 1.3,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "contiguous-range-reservation",
+      "group": "parallel",
+      "description": "CTA 私有计数、批量全局预留连续位置，再分配各 token 唯一 slot",
+      "operator": "MoE routing",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "atomic-contention"
+      ],
+      "path": "demos/parallel/contiguous_range_reservation.cu",
+      "prediction": "偏斜专家分布下每 CTA 每专家一次全局原子分配，替代每 token 原子分配。",
+      "expected_speedup": 1.3,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "last-cta-finalization",
+      "group": "parallel",
+      "description": "最后完成的 CTA 通过发布 partial 与原子计数无自旋地归并结果",
+      "operator": "Split-K、Top-K",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "work-partition",
+        "kernel-fusion"
+      ],
+      "path": "demos/parallel/last_cta_finalization.cu",
+      "prediction": "同一部分归约，最后 CTA 合并，减少一次独立 kernel 启动，计入原子及 fence。",
+      "expected_speedup": 1.1,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "runtime-grid-trimming",
+      "group": "pipeline",
+      "description": "利用主机已有的实际任务数缩减最大 grid 并补写 unused sentinel",
+      "operator": "Decode task assignment",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "vector-tail-predication",
+        "runtime-task-balancing"
+      ],
+      "path": "demos/pipeline/runtime_grid_trimming.cu",
+      "prediction": "相同任务表和 sentinel 范围，96 个 CTA 代替4096个 CTA，仅一个CTA补齐空槽。",
+      "expected_speedup": 1.5,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "programmatic-dependent-launch",
+      "group": "pipeline",
+      "description": "SM90 PDL 允许后续 kernel 提前执行独立阶段，在消费数据前等待依赖完成",
+      "operator": "Fused MoE、iHC、AllReduce",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "selective-synchronization",
+        "kernel-fusion"
+      ],
+      "path": "demos/pipeline/programmatic_dependent_launch.cu",
+      "prediction": "两个低占用CTA网格各有独立长计算，PDL可让后续网格在前序数据写回前开始独立工作。",
+      "expected_speedup": 1.25,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "parallel-prefix-lookup",
+      "group": "parallel",
+      "description": "CTA 并行检查多个不相交 prefix 区间，为多行查找请求 ID 和位置",
+      "operator": "RoPE ragged request lookup",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "subwarp-mapping",
+        "index-simplification"
+      ],
+      "path": "demos/parallel/parallel_prefix_lookup.cu",
+      "prediction": "小batch 96个请求，4行/CTA，fan-out并行加载对比逐warp leader二分的多级依赖。",
+      "expected_speedup": 1.05,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "cluster-distributed-reduction",
+      "group": "architecture",
+      "description": "SM90 thread-block cluster 通过 DSMEM 访问同簇 CTA 的 partial 并同步生命周期",
+      "operator": "Top-K histogram、iHC、RMSNorm",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "hierarchical-reduction",
+        "selective-synchronization"
+      ],
+      "path": "demos/architecture/cluster_distributed_reduction.cu",
+      "prediction": "同样4个CTA分片，DSMEM合并省去独立GMEM partial读取与归约launch。",
+      "expected_speedup": 1.1,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "compensated-bf16-gemm",
+      "group": "architecture",
+      "description": "拆分FP32权重为高BF16和缩放残差BF16，双Tensor Core乘积合并保持高精度",
+      "operator": "Router GEMM、iHC",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "mixed-precision",
+        "tensor-core-dispatch"
+      ],
+      "path": "demos/architecture/compensated_bf16_gemm.cu",
+      "prediction": "模型静态权重预分解并单次写回，双BF16 WMMA相比共享内存SIMT FP32权重GEMM，在接近FP32误差约束下预期更快。",
+      "expected_speedup": 1.5,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "device-tma-descriptor",
+      "group": "architecture",
+      "description": "用GPU驻留形状和指针修改 TMA descriptor 的地址/维度并执行 proxy fence",
+      "operator": "Ragged Attention、Grouped GEMM",
+      "target": "sm_90a",
+      "learned": false,
+      "prerequisites": [
+        "tma-load",
+        "selective-synchronization"
+      ],
+      "path": "demos/architecture/device_tma_descriptor.cu",
+      "prediction": "GPU驻留128组变长元数据，计入CPU回读/编码/上传 vs GPU patch descriptor；同样TMA读取含OOB补零。",
+      "expected_speedup": 2.0,
+      "source": "Tencent/hpc-ops",
+      "flags": [
+        "-lcuda"
+      ]
+    },
+    {
+      "id": "sample-verified-topk",
+      "group": "parallel",
+      "description": "采样预判阈值，扫描验证候选足够且容量允许，再精确选择，失败回退",
+      "operator": "Filtered Top-K",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "hierarchical-reduction",
+        "atomic-contention"
+      ],
+      "path": "demos/parallel/sample_verified_topk.cu",
+      "prediction": "多数均匀4096宽行只需排序少量候选，计入采样、扫描及两种对抗分布的fallback。 增加全相等与大量ties的候选溢出回退校验。",
+      "expected_speedup": 1.1,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "hierarchical-topk-merge",
+      "group": "parallel",
+      "description": "分段独立选取本地Top-K，合并至有界候选集后全局精确选取",
+      "operator": "Sampler、Top-K",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "work-partition",
+        "hierarchical-reduction"
+      ],
+      "path": "demos/parallel/hierarchical_topk_merge.cu",
+      "prediction": "小batch宽vocab，分段并行加有界候选合并，相比一CTA全量排序增加GPU并行度。",
+      "expected_speedup": 1.2,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "radix-histogram-select",
+      "group": "parallel",
+      "description": "按key高位至低位逐级缩小边界桶，精确求第K大阈值并收集候选",
+      "operator": "Filtered Top-K",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "atomic-contention",
+        "packed-data-movement"
+      ],
+      "path": "demos/parallel/radix_histogram_select.cu",
+      "prediction": "输出不要求排序、key唯一，直方图选择避免完整排序的多次重排。 增加PR #107等价tie边界校验：先收集大于阈值，再仅补足K个等于阈值的元素。",
+      "expected_speedup": 1.05,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "gumbel-max-sampling",
+      "group": "instruction",
+      "description": "对 logits 加同一Gumbel噪声后argmax，利用单调性消去softmax归一化",
+      "operator": "Sampler temperature fast path",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "special-function",
+        "hierarchical-reduction"
+      ],
+      "path": "demos/instruction/gumbel_max_sampling.cu",
+      "prediction": "相同 logits 和注入噪声，消去完整softmax、log及两次归约，保持精确token ID。",
+      "expected_speedup": 1.2,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "vectorized-philox-rng",
+      "group": "instruction",
+      "description": "以 Philox4x32 的四元素天然步长一次生成4个均匀随机数",
+      "operator": "Sampler RNG",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "thread-coarsening",
+        "vectorized-load-store"
+      ],
+      "path": "demos/instruction/vectorized_philox_rng.cu",
+      "prediction": "相同seed、sequence、offset与随机流，四次scalar API vs 一次uniform4，减少状态推进和分支。 修订：原四次scalar API已被编译器整组内联，指令几乎相同；改为逐元素串行消费与四元素批量生成后顺序消费，去掉大输出带宽。",
+      "expected_speedup": 1.08,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "packed-fp4-software-decode",
+      "group": "pack",
+      "description": "SM90 用字节LUT和PRMT把E2M1 packed权重直接转为E4M3，避免逐元素浮点转换",
+      "operator": "H20 W4A8 MoE",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-data-movement",
+        "packed-fp-convert",
+        "quantized-representation"
+      ],
+      "path": "demos/pack/packed_fp4_software_decode.cu",
+      "prediction": "每线程8个精确FP4值与同一合法2^scale，LUT/PRMT替代标量解码及FP8转换，包含有符号零。",
+      "expected_speedup": 1.2,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "grid-constant-parameters",
+      "group": "architecture",
+      "description": "__grid_constant__ 让按地址访问的大型只读 kernel 参数留在 grid 参数内存",
+      "operator": "TMA descriptor、Attention 参数结构",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "register-reuse",
+        "tma-load"
+      ],
+      "path": "demos/architecture/grid_constant_parameters.cu",
+      "prediction": "同一不可内联索引函数与参数查找，取普通参数地址可能产生每线程local复制，grid constant规避复制。",
+      "expected_speedup": 1.15,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "parallel-prefix-scan",
+      "group": "parallel",
+      "description": "并行 exclusive scan 将计数变为每组唯一连续 offset",
+      "operator": "MoE 路由索引、任务表",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "hierarchical-reduction",
+        "contiguous-range-reservation"
+      ],
+      "path": "demos/parallel/parallel_prefix_scan.cu",
+      "prediction": "每行1024个专家计数，CTA并行块scan取代一线程串行prefix。",
+      "expected_speedup": 1.3,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "warp-integer-reduction",
+      "group": "parallel",
+      "description": "SM80+原生整数warp redux 指令对比 shuffle 加法树",
+      "operator": "Top-K histogram rank",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "warp-reduction"
+      ],
+      "path": "demos/parallel/warp_integer_reduction.cu",
+      "prediction": "相同整数统计递推，原生REDUX替代5轮shuffle/add。",
+      "expected_speedup": 1.2,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "warp-ballot-rank",
+      "group": "parallel",
+      "description": "对小候选集合按目标key广播，用warp ballot及popcount直接算精确排名",
+      "operator": "Filtered Top-K 小边界",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-predicate",
+        "hierarchical-topk-merge"
+      ],
+      "path": "demos/parallel/warp_ballot_rank.cu",
+      "prediction": "低batch 64候选，分配多个warp按目标并行比较，减少串行rank比较链。 修订：64元素时rank基础版与vote接近，扩大到128候选，对照同语义CUB radix sort与专用ballot精确排名。",
+      "expected_speedup": 1.05,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "scale-hoisting",
+      "group": "instruction",
+      "description": "将归约组内不变的量化scale移到部分点积之后，减少逐元素缩放",
+      "operator": "Blockwise FP8 GEMM、W4A8 decode、RMSNorm",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "quantized-representation",
+        "fused-arithmetic",
+        "packed-int-dot"
+      ],
+      "path": "demos/instruction/scale_hoisting.cu",
+      "prediction": "同一K group 内等价的2的幂scale，逐乘积缩放与部分dot后缩放对照，预期减少浮点指令。 修订：初始FP32仅两项/thread且访存等待掩盖FMUL差异；用相同INT8 dp4a长group，比较每pack转FP32缩放与整个group整数累加后一次缩放。",
+      "expected_speedup": 1.05,
+      "source": "Tencent/hpc-ops"
+    },
+    {
+      "id": "nvlink-multimem-reduce",
+      "group": "architecture",
+      "description": "通过CUDA multicast地址与multimem.ld_reduce在NVSwitch内聚合多个设备的packed BF16数据",
+      "operator": "TP AllReduce + RMSNorm",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "packed-add-bf16",
+        "kernel-fusion"
+      ],
+      "path": "demos/architecture/nvlink_multimem_reduce.cu",
+      "prediction": "两个NVSwitch rank静态BF16输入，unicast逐rank读与packed add对比multimem硬件reduce。",
+      "expected_speedup": 1.1,
+      "source": "Tencent/hpc-ops",
+      "required_gpus": 2,
+      "flags": [
+        "-lcuda"
+      ]
+    },
+    {
+      "id": "nvlink-two-shot-allreduce",
+      "group": "architecture",
+      "description": "先reduce-scatter再all-gather，降低多rank重复远程读取和加法",
+      "operator": "TP AllReduce",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "work-partition",
+        "nvlink-multimem-reduce"
+      ],
+      "path": "demos/architecture/nvlink_two_shot_allreduce.cu",
+      "prediction": "四个rank上每rank直接读取其他三份全量输入对比two-shot，计入额外同步与launch；大消息通信量从3N降至1.5N。",
+      "expected_speedup": 1.2,
+      "source": "Tencent/hpc-ops",
+      "required_gpus": 4
+    },
+    {
+      "id": "lamport-data-readiness",
+      "group": "architecture",
+      "description": "把payload与epoch/readiness原子地联合发布，consumer直接读联合记录而无需独立flag后再读payload",
+      "operator": "Low-latency P2P AllReduce",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "selective-synchronization",
+        "programmatic-dependent-launch"
+      ],
+      "path": "demos/architecture/lamport_data_readiness.cu",
+      "prediction": "两GPU跨peer system-scope release/acquire，flag+payload对比64位联合记录；要求peer native atomic。",
+      "expected_speedup": 1.1,
+      "source": "Tencent/hpc-ops",
+      "required_gpus": 2
+    },
+    {
+      "id": "peer-indexed-load",
+      "group": "memory",
+      "description": "MoE消费方按route索引直接读远端peer的向量tile，减少本地物化中转",
+      "operator": "Expert parallel W13",
+      "target": "sm_90",
+      "learned": false,
+      "prerequisites": [
+        "indirect-tile-load"
+      ],
+      "path": "demos/memory/peer_indexed_load.cu",
+      "prediction": "相同NVLink peer地址和16B访存，直接消费对比先物化本地gather；预期少一轮本地写/读和launch。",
+      "expected_speedup": 1.05,
+      "source": "Tencent/hpc-ops",
+      "required_gpus": 2
     }
   ]
 }

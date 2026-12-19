@@ -1,0 +1,1786 @@
+{
+  "metadata": {
+    "repository": "Tencent/hpc-ops",
+    "commit": "9d3e7caf2cb1553eead7a93a50a1640a649ebb2f",
+    "source_files_scanned": 195,
+    "global_markers": 93,
+    "kernel_definitions": 93,
+    "definition_files": 37,
+    "unresolved_global_markers": [],
+    "vendored_cutlass_headers": 822,
+    "pr_count": 86,
+    "highest_pr": 120,
+    "new_strategy_ids": [
+      "cluster-distributed-reduction",
+      "compensated-bf16-gemm",
+      "contiguous-range-reservation",
+      "device-tma-descriptor",
+      "grid-constant-parameters",
+      "gumbel-max-sampling",
+      "hierarchical-topk-merge",
+      "indirect-tile-load",
+      "lamport-data-readiness",
+      "last-cta-finalization",
+      "nvlink-multimem-reduce",
+      "nvlink-two-shot-allreduce",
+      "packed-fp4-software-decode",
+      "parallel-prefix-lookup",
+      "parallel-prefix-scan",
+      "peer-indexed-load",
+      "programmatic-dependent-launch",
+      "radix-histogram-select",
+      "runtime-grid-trimming",
+      "runtime-task-balancing",
+      "sample-verified-topk",
+      "scale-hoisting",
+      "sparse-tile-elision",
+      "vectorized-philox-rng",
+      "warp-ballot-rank",
+      "warp-integer-reduction"
+    ]
+  },
+  "kernels": [
+    {
+      "index": 1,
+      "path": "src/activation/activation.cu",
+      "line": 20,
+      "end_line": 74,
+      "name": "act_mul_and_quant_kernel",
+      "target": "H20",
+      "description": "每 thread 8项 Gate×SiLU(up) 与 per-tensor FP8 转换融合，按 expert 映射、BF16 中间舍入可选，PDL 等待/发布。",
+      "strategy_ids": [
+        "thread-coarsening",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "special-function",
+        "mixed-precision",
+        "packed-fp-convert",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L20-L74"
+    },
+    {
+      "index": 2,
+      "path": "src/activation/activation.cu",
+      "line": 78,
+      "end_line": 136,
+      "name": "act_mul_and_quant_warp_per_row_kernel",
+      "target": "H20",
+      "description": "warp 按行分配，重复宽 load/store 多组列，复用 gate/up 和 scale，PDL。",
+      "strategy_ids": [
+        "subwarp-mapping",
+        "thread-coarsening",
+        "coalesced-access",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L78-L136"
+    },
+    {
+      "index": 3,
+      "path": "src/activation/activation.cu",
+      "line": 139,
+      "end_line": 201,
+      "name": "act_mul_and_blockwise_quant_kernel",
+      "target": "H20",
+      "description": "半 warp 覆盖128元素并求 absmax，寄存器保留激活后直接量化/写 scale。",
+      "strategy_ids": [
+        "subwarp-mapping",
+        "warp-reduction",
+        "quantized-representation",
+        "register-reuse",
+        "kernel-fusion",
+        "packed-fp-convert",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L139-L201"
+    },
+    {
+      "index": 4,
+      "path": "src/activation/activation.cu",
+      "line": 204,
+      "end_line": 264,
+      "name": "masked_act_mul_and_quant_kernel",
+      "target": "H20",
+      "description": "按每 expert 有效行数跳过 padding，宽访存、SiLU×up×scale 和 FP8 输出同 kernel。",
+      "strategy_ids": [
+        "vector-tail-predication",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "quantized-representation",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L204-L264"
+    },
+    {
+      "index": 5,
+      "path": "src/activation/activation.cu",
+      "line": 283,
+      "end_line": 356,
+      "name": "act_mul_and_blockwise_quant_fusemoe_kernel",
+      "target": "H20",
+      "description": "用紧凑 expert offset 定位行，半 warp absmax 量化、直接写下一 GEMM 布局、PDL。",
+      "strategy_ids": [
+        "index-simplification",
+        "subwarp-mapping",
+        "warp-reduction",
+        "layout-transform",
+        "kernel-fusion",
+        "quantized-representation",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L283-L356"
+    },
+    {
+      "index": 6,
+      "path": "src/activation/activation.cu",
+      "line": 358,
+      "end_line": 433,
+      "name": "masked_act_mul_and_blockwise_quant_kernel",
+      "target": "H20",
+      "description": "仅有效的 padded expert 行做宽向量激活，半 warp归约与FP8 block scale，避免中间数组。",
+      "strategy_ids": [
+        "vector-tail-predication",
+        "subwarp-mapping",
+        "warp-reduction",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "quantized-representation"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L358-L433"
+    },
+    {
+      "index": 7,
+      "path": "src/activation/activation.cu",
+      "line": 461,
+      "end_line": 517,
+      "name": "scaled_fp8_quant_kernel",
+      "target": "H20",
+      "description": "按输入类型选择4/8个元素的宽 load、乘 inv_scale、packed FP8 store，尾部标量处理。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "packed-fp-convert",
+        "vector-tail-predication",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/activation/activation.cu#L461-L517"
+    },
+    {
+      "index": 8,
+      "path": "src/allreduce/fuse_allreduce_rmsnorm_high_throughput.cu",
+      "line": 17,
+      "end_line": 100,
+      "name": "fused_allreduce_rmsnorm_kernel",
+      "target": "H20 multi-GPU",
+      "description": "multimem.ld_reduce 聚合远端 BF16、残差加、FP32 方差归约、归一化和远端同步融合。",
+      "strategy_ids": [
+        "nvlink-multimem-reduce",
+        "nvlink-two-shot-allreduce",
+        "kernel-fusion",
+        "vectorized-load-store",
+        "hierarchical-reduction",
+        "register-reuse",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/allreduce/fuse_allreduce_rmsnorm_high_throughput.cu#L17-L100"
+    },
+    {
+      "index": 9,
+      "path": "src/allreduce/fuse_allreduce_rmsnorm_low_latency.cu",
+      "line": 18,
+      "end_line": 141,
+      "name": "twoshotAllreduceKernel",
+      "target": "H20 multi-GPU",
+      "description": "按 rank scatter、poll Lamport payload、FP32 累加、broadcast；16B 向量化，后续 kernel 可消费而不在本 kernel 等待最后广播。",
+      "strategy_ids": [
+        "nvlink-two-shot-allreduce",
+        "lamport-data-readiness",
+        "vectorized-load-store",
+        "mixed-precision",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/allreduce/fuse_allreduce_rmsnorm_low_latency.cu#L18-L141"
+    },
+    {
+      "index": 10,
+      "path": "src/allreduce/fuse_allreduce_rmsnorm_low_latency.cu",
+      "line": 144,
+      "end_line": 298,
+      "name": "rmsNormLamport",
+      "target": "H20 multi-GPU / cluster",
+      "description": "cp.async 预取残差/权重，Lamport等数据，RMSNorm；cluster 分 hidden 并 DSMEM 汇总，B200/SM90路径区别由launch决定。",
+      "strategy_ids": [
+        "lamport-data-readiness",
+        "nvlink-two-shot-allreduce",
+        "async-copy",
+        "async-granularity",
+        "cluster-distributed-reduction",
+        "kernel-fusion",
+        "hierarchical-reduction",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/allreduce/fuse_allreduce_rmsnorm_low_latency.cu#L144-L298"
+    },
+    {
+      "index": 11,
+      "path": "src/attention/decode/sm90/assign_task.cu",
+      "line": 42,
+      "end_line": 329,
+      "name": "assign_attention_decode_task_kernel",
+      "target": "H20",
+      "description": "按运行时KV长度均匀切片为task，跳空请求，CTA各自快速定位起点，跨CTA因果边界协议、task terminator。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "parallel-prefix-lookup",
+        "work-partition",
+        "packed-data-movement",
+        "atomic-contention",
+        "selective-synchronization"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/assign_task.cu#L42-L329"
+    },
+    {
+      "index": 12,
+      "path": "src/attention/decode/sm90/dynamic/smallm_bf16_dim128_dynamic_splitk_kernels.cuh",
+      "line": 30,
+      "end_line": 332,
+      "name": "smallm_attention_decode_bf16_dynamic_splitk_kernel",
+      "target": "H20",
+      "description": "读取动态task map与paged KV，load warp/compute warpgroup分离，TMA 环形阶段，在线 softmax 与 splitY写回。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "indirect-tile-load",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "async-granularity",
+        "online-reduction",
+        "work-partition",
+        "tensor-core-dispatch",
+        "smem-swizzle",
+        "selective-synchronization"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/dynamic/smallm_bf16_dim128_dynamic_splitk_kernels.cuh#L30-L332"
+    },
+    {
+      "index": 13,
+      "path": "src/attention/decode/sm90/dynamic/smallm_fp8_qkpertoken_perhead_vperhead_dim128_dynamic_splitk_kernels.cuh",
+      "line": 30,
+      "end_line": 464,
+      "name": "smallm_attention_decode_fp8_qkpertoken_perhead_vperhead_dynamic_splitk_kernel",
+      "target": "H20",
+      "description": "动态任务+Q/K per-token scale，V布局重排，FP8 WGMMA、独立PV临时累加后FP32 O合并、TMA scale 与KV流水。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "indirect-tile-load",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "layout-transform",
+        "smem-swizzle",
+        "warp-specialization",
+        "multistage-pipeline",
+        "wgmma-operand-placement",
+        "wgmma-async-overlap",
+        "online-reduction",
+        "work-partition",
+        "quantized-representation",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/dynamic/smallm_fp8_qkpertoken_perhead_vperhead_dim128_dynamic_splitk_kernels.cuh#L30-L464"
+    },
+    {
+      "index": 14,
+      "path": "src/attention/decode/sm90/dynamic/smallm_fp8_qpertoken_perhead_kvpertensor_dim128_dynamic_splitk_kernels.cuh",
+      "line": 30,
+      "end_line": 438,
+      "name": "smallm_attention_decode_fp8_qpertoken_perhead_kvpertensor_dynamic_splitk_kernel",
+      "target": "H20",
+      "description": "动态task，Q per-token、KV per-tensor FP8，load/math分工，TMA barrier，在线softmax及fresh O的FP32重标定。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "indirect-tile-load",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "wgmma-async-overlap",
+        "online-reduction",
+        "quantized-representation",
+        "mixed-precision",
+        "work-partition"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/dynamic/smallm_fp8_qpertoken_perhead_kvpertensor_dim128_dynamic_splitk_kernels.cuh#L30-L438"
+    },
+    {
+      "index": 15,
+      "path": "src/attention/decode/sm90/splitk_combine_kernels.cuh",
+      "line": 142,
+      "end_line": 323,
+      "name": "attention_decode_dynamic_splitk_combine_kernel",
+      "target": "H20",
+      "description": "Light slot一warp、heavy slot CTA分条，按真实chunk数做LSE权重合并，预取8个chunk、共享权重。",
+      "strategy_ids": [
+        "subwarp-mapping",
+        "work-partition",
+        "runtime-task-balancing",
+        "hierarchical-reduction",
+        "online-reduction",
+        "software-prefetch",
+        "register-double-buffer",
+        "shared-memory-staging",
+        "selective-synchronization"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/splitk_combine_kernels.cuh#L142-L323"
+    },
+    {
+      "index": 16,
+      "path": "src/attention/decode/sm90/static/smallm_bf16_dim128_static_splitk_kernels.cuh",
+      "line": 30,
+      "end_line": 381,
+      "name": "smallm_attention_decode_bf16_static_splitk_kernel",
+      "target": "H20",
+      "description": "固定 split-K 但分配实际KV长度；warp生产、warpgroup计算，TMA读取paged KV与写Y/splitY，在线softmax。",
+      "strategy_ids": [
+        "work-partition",
+        "indirect-tile-load",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "online-reduction",
+        "tensor-core-dispatch",
+        "smem-swizzle"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/static/smallm_bf16_dim128_static_splitk_kernels.cuh#L30-L381"
+    },
+    {
+      "index": 17,
+      "path": "src/attention/decode/sm90/static/smallm_fp8_qkpertoken_perhead_vperhead_dim128_static_splitk_kernels.cuh",
+      "line": 30,
+      "end_line": 496,
+      "name": "smallm_attention_decode_fp8_qkpertoken_perhead_vperhead_static_splitk_kernel",
+      "target": "H20",
+      "description": "静态split-K FP8独立Q/K scale，paged地址、V转置、WGMMA fresh accumulator与softmax融合。",
+      "strategy_ids": [
+        "work-partition",
+        "indirect-tile-load",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "layout-transform",
+        "warp-specialization",
+        "multistage-pipeline",
+        "wgmma-async-overlap",
+        "online-reduction",
+        "quantized-representation",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/static/smallm_fp8_qkpertoken_perhead_vperhead_dim128_static_splitk_kernels.cuh#L30-L496"
+    },
+    {
+      "index": 18,
+      "path": "src/attention/decode/sm90/static/smallm_fp8_qpertoken_perhead_kvpertensor_dim128_static_splitk_kernels.cuh",
+      "line": 30,
+      "end_line": 472,
+      "name": "smallm_attention_decode_fp8_qpertoken_perhead_kvpertensor_static_splitk_kernel",
+      "target": "H20",
+      "description": "静态split-K FP8 per-token Q、per-tensor KV；TMA阶段、在线softmax、寄存器PV临时与输出合并。",
+      "strategy_ids": [
+        "work-partition",
+        "indirect-tile-load",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "wgmma-async-overlap",
+        "online-reduction",
+        "quantized-representation",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/decode/sm90/static/smallm_fp8_qpertoken_perhead_kvpertensor_dim128_static_splitk_kernels.cuh#L30-L472"
+    },
+    {
+      "index": 19,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 97,
+      "end_line": 168,
+      "name": "update_batched_tma",
+      "target": "H20",
+      "description": "warp共享TMA模板，按batch的设备resident指针与ragged shape更新Q/K/V/Y descriptors，commit/wait和proxy release。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "async-granularity",
+        "selective-synchronization"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L97-L168"
+    },
+    {
+      "index": 20,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 171,
+      "end_line": 216,
+      "name": "update_batched_tma_with_kvcache",
+      "target": "H20",
+      "description": "只重写ragged Q/Y tensor map，固定paged K/V不重复重建，发布descriptor给后续CTA。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "indirect-tile-load",
+        "register-reuse",
+        "selective-synchronization"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L171-L216"
+    },
+    {
+      "index": 21,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 219,
+      "end_line": 570,
+      "name": "attention_prefill_bf16_warp_specialization_kernel",
+      "target": "H20",
+      "description": "BF16 dense prefill由加载warp和math warpgroups分工，TMA读写，K/V多stage、WGMMA与softmax融合、CTA持久任务。",
+      "strategy_ids": [
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "smem-swizzle",
+        "online-reduction",
+        "tensor-core-dispatch",
+        "wgmma-async-overlap",
+        "persistent-scheduling",
+        "device-tma-descriptor",
+        "register-budget"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L219-L570"
+    },
+    {
+      "index": 22,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 573,
+      "end_line": 965,
+      "name": "attention_with_kvcache_prefill_bf16_warp_specialization_kernel",
+      "target": "H20",
+      "description": "沿page id读取KV，Q/Y per-batch TMA映射，BF16在线attention，生产者/消费者同步。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "smem-swizzle",
+        "online-reduction",
+        "wgmma-async-overlap",
+        "persistent-scheduling",
+        "register-budget"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L573-L965"
+    },
+    {
+      "index": 23,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 969,
+      "end_line": 1458,
+      "name": "attention_with_kvcache_qpertoken_perhead_kvpertensor_prefill_fp8_warp_specialization_kernel",
+      "target": "H20",
+      "description": "paged FP8 per-token Q/per-tensor KV，转换scale、V permute、WGMMA fresh O累加、独立Q/K/V阶段。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "layout-transform",
+        "smem-swizzle",
+        "online-reduction",
+        "wgmma-async-overlap",
+        "quantized-representation",
+        "mixed-precision",
+        "register-budget"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L969-L1458"
+    },
+    {
+      "index": 24,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 1462,
+      "end_line": 1975,
+      "name": "attention_with_kvcache_qkpertoken_perhead_vperhead_prefill_fp8_warp_specialization_kernel",
+      "target": "H20",
+      "description": "Q/K 独立per-token/head scale与V head scale，paged读取、FP8 PV fresh accumulator，SMEM布局转换与流水。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "layout-transform",
+        "smem-swizzle",
+        "online-reduction",
+        "wgmma-async-overlap",
+        "quantized-representation",
+        "mixed-precision",
+        "register-budget"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L1462-L1975"
+    },
+    {
+      "index": 25,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 1981,
+      "end_line": 2555,
+      "name": "attention_with_kvcache_blocksparse_qpertoken_perhead_kvpertensor_prefill_fp8_warp_specialization_kernel",
+      "target": "H20",
+      "description": "先由block mask建活动tile列表传给生产/消费warp，避免无效K/V读取与两次矩阵乘；FP8 per-tensor KV和在线归约。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "packed-predicate",
+        "parallel-prefix-scan",
+        "indirect-tile-load",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "online-reduction",
+        "wgmma-async-overlap",
+        "quantized-representation",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L1981-L2555"
+    },
+    {
+      "index": 26,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 2561,
+      "end_line": 3154,
+      "name": "attention_with_kvcache_blocksparse_qkpertoken_perhead_vperhead_prefill_fp8_warp_specialization_kernel",
+      "target": "H20",
+      "description": "活动tile列表针对per-token/head Q/K scale；加载warp专门跳空页，TMA流水和独立FP32输出累加。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "packed-predicate",
+        "parallel-prefix-scan",
+        "indirect-tile-load",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "online-reduction",
+        "wgmma-async-overlap",
+        "quantized-representation",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L2561-L3154"
+    },
+    {
+      "index": 27,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 3157,
+      "end_line": 3454,
+      "name": "attention_prefill_bf16_multi_stage_kernel",
+      "target": "H20",
+      "description": "不划出专用producer warp，单CTA多stage TMA、barrier流水，在线QK/PV和TMA写回。",
+      "strategy_ids": [
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "multistage-pipeline",
+        "async-granularity",
+        "warp-specialization",
+        "smem-swizzle",
+        "online-reduction",
+        "wgmma-async-overlap",
+        "device-tma-descriptor"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L3157-L3454"
+    },
+    {
+      "index": 28,
+      "path": "src/attention/prefill/sm90/kernels.cuh",
+      "line": 3457,
+      "end_line": 3793,
+      "name": "attention_with_kvcache_prefill_bf16_multi_stage_kernel",
+      "target": "H20",
+      "description": "无独立producer的paged BF16 attention，stage pipeline复用SMEM，按page索引TMA装载、在线softmax。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "multistage-pipeline",
+        "warp-specialization",
+        "smem-swizzle",
+        "online-reduction",
+        "wgmma-async-overlap"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/attention/prefill/sm90/kernels.cuh#L3457-L3793"
+    },
+    {
+      "index": 29,
+      "path": "src/fuse_moe/sm120/mxfp8/count_and_routing.cuh",
+      "line": 28,
+      "end_line": 175,
+      "name": "fused_count_scan_route_kernel",
+      "target": "SM120",
+      "description": "融合全局expert计数、scan、routing；Blackwell目录下的通用算法在H20已有SM90版本。",
+      "strategy_ids": [
+        "atomic-contention",
+        "parallel-prefix-scan",
+        "contiguous-range-reservation",
+        "kernel-fusion"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm120/mxfp8/count_and_routing.cuh#L28-L175"
+    },
+    {
+      "index": 30,
+      "path": "src/fuse_moe/sm120/mxfp8/down_fuse_reduce.cuh",
+      "line": 66,
+      "end_line": 460,
+      "name": "down_fuse_reduce_kernel",
+      "target": "SM120",
+      "description": "MXFP8 block-scaled MMA down与加权reduce融合；stage、LDSM、swizzle、寄存器fragment和scale解码。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "smem-swizzle",
+        "layout-transform",
+        "matrix-fragment-load",
+        "multistage-pipeline",
+        "kernel-fusion",
+        "quantized-representation"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm120/mxfp8/down_fuse_reduce.cuh#L66-L460"
+    },
+    {
+      "index": 31,
+      "path": "src/fuse_moe/sm120/mxfp8/gate_up_fuse_act_mul_quant.cuh",
+      "line": 61,
+      "end_line": 601,
+      "name": "gate_up_fuse_act_mul_quant_kernel",
+      "target": "SM120",
+      "description": "Gate/Up block-scaled MMA、激活乘、MXFP8量化及写回融合，LDSM swizzled布局与流水。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "smem-swizzle",
+        "matrix-fragment-load",
+        "multistage-pipeline",
+        "kernel-fusion",
+        "quantized-representation",
+        "packed-low-fp-extension"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm120/mxfp8/gate_up_fuse_act_mul_quant.cuh#L61-L601"
+    },
+    {
+      "index": 32,
+      "path": "src/fuse_moe/sm90/count_and_gather.cu",
+      "line": 21,
+      "end_line": 37,
+      "name": "count_seq_kernel",
+      "target": "H20",
+      "description": "直接global atomic数每expert token、过滤本rank expert，PDL依赖。是后续局部聚合的基线。",
+      "strategy_ids": [
+        "atomic-contention",
+        "vector-tail-predication",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather.cu#L21-L37"
+    },
+    {
+      "index": 33,
+      "path": "src/fuse_moe/sm90/count_and_gather.cu",
+      "line": 40,
+      "end_line": 94,
+      "name": "count_cuseq_kernel",
+      "target": "H20",
+      "description": "读取expert计数，CUB BlockScan计算token/tile前缀，原位清零复用计数buffer，PDL。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "smem-storage-reuse",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather.cu#L40-L94"
+    },
+    {
+      "index": 34,
+      "path": "src/fuse_moe/sm90/count_and_gather.cu",
+      "line": 97,
+      "end_line": 170,
+      "name": "count_seq_and_cuseq_kernel",
+      "target": "H20",
+      "description": "单CTA shared expert计数与prefix scan融合，避免全局每token atomic和额外kernel。",
+      "strategy_ids": [
+        "atomic-contention",
+        "parallel-prefix-scan",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather.cu#L97-L170"
+    },
+    {
+      "index": 35,
+      "path": "src/fuse_moe/sm90/count_and_gather.cu",
+      "line": 175,
+      "end_line": 351,
+      "name": "gather_kernel",
+      "target": "H20",
+      "description": "每warp获取expert position并广播，宽gather重排输入；融合构造Gate/Down task map和device TMA描述符。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "coalesced-access",
+        "layout-transform",
+        "contiguous-range-reservation",
+        "device-tma-descriptor",
+        "runtime-task-balancing",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather.cu#L175-L351"
+    },
+    {
+      "index": 36,
+      "path": "src/fuse_moe/sm90/count_and_gather_for_blockwise.cu",
+      "line": 21,
+      "end_line": 39,
+      "name": "blockwise_count_tokens_kernel",
+      "target": "H20",
+      "description": "blockwise组计数、过滤非本地expert；global atomic基线，PDL等待。",
+      "strategy_ids": [
+        "atomic-contention",
+        "vector-tail-predication",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather_for_blockwise.cu#L21-L39"
+    },
+    {
+      "index": 37,
+      "path": "src/fuse_moe/sm90/count_and_gather_for_blockwise.cu",
+      "line": 42,
+      "end_line": 101,
+      "name": "blockwise_count_cutokens_kernel",
+      "target": "H20",
+      "description": "CUB scan构造含blockwise对齐的token/tile offset，清零计数供后续散射。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "layout-transform",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather_for_blockwise.cu#L42-L101"
+    },
+    {
+      "index": 38,
+      "path": "src/fuse_moe/sm90/count_and_gather_for_blockwise.cu",
+      "line": 104,
+      "end_line": 179,
+      "name": "blockwise_count_kernel",
+      "target": "H20",
+      "description": "shared histogram与两种prefix scan同CTA完成blockwise expert计数、对齐offset。",
+      "strategy_ids": [
+        "atomic-contention",
+        "parallel-prefix-scan",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather_for_blockwise.cu#L104-L179"
+    },
+    {
+      "index": 39,
+      "path": "src/fuse_moe/sm90/count_and_gather_for_blockwise.cu",
+      "line": 183,
+      "end_line": 376,
+      "name": "blockwise_gather_kernel",
+      "target": "H20",
+      "description": "输入和scale按expert搬运，token position warp广播，GPU构造分组TMA map与任务表。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "layout-transform",
+        "contiguous-range-reservation",
+        "device-tma-descriptor",
+        "runtime-task-balancing",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/count_and_gather_for_blockwise.cu#L183-L376"
+    },
+    {
+      "index": 40,
+      "path": "src/fuse_moe/sm90/cp_async/count.cu",
+      "line": 17,
+      "end_line": 51,
+      "name": "count_seq_kernel",
+      "target": "H20",
+      "description": "每CTA在shared统计expert，再合并到global counts减少全局热点atomic。",
+      "strategy_ids": [
+        "atomic-contention",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/cp_async/count.cu#L17-L51"
+    },
+    {
+      "index": 41,
+      "path": "src/fuse_moe/sm90/cp_async/count.cu",
+      "line": 55,
+      "end_line": 109,
+      "name": "count_cuseq_kernel",
+      "target": "H20",
+      "description": "读expert count，BlockScan得到prefix和tile计数，PDL消费路径。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/cp_async/count.cu#L55-L109"
+    },
+    {
+      "index": 42,
+      "path": "src/fuse_moe/sm90/cp_async/count.cu",
+      "line": 113,
+      "end_line": 230,
+      "name": "build_indices_kernel",
+      "target": "H20",
+      "description": "先在block内atomic生成局部slot，每expert批量预留全局连续范围，构造反向scatter索引或任务表，并行填sentinel。",
+      "strategy_ids": [
+        "contiguous-range-reservation",
+        "atomic-contention",
+        "parallel-prefix-scan",
+        "runtime-task-balancing",
+        "runtime-grid-trimming",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/cp_async/count.cu#L113-L230"
+    },
+    {
+      "index": 43,
+      "path": "src/fuse_moe/sm90/cp_async/count.cu",
+      "line": 237,
+      "end_line": 335,
+      "name": "count_and_build_kernel",
+      "target": "H20",
+      "description": "小token场景用单CTA合并计数、两种前缀、重置计数和构造routing index；无中间global原子。",
+      "strategy_ids": [
+        "contiguous-range-reservation",
+        "atomic-contention",
+        "parallel-prefix-scan",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/cp_async/count.cu#L237-L335"
+    },
+    {
+      "index": 44,
+      "path": "src/fuse_moe/sm90/reduce.cu",
+      "line": 20,
+      "end_line": 82,
+      "name": "reduce_kernel",
+      "target": "H20",
+      "description": "共享top-k pos/scale，按路由索引直接读expert结果，FP32加权规约后宽写回，PDL。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "shared-memory-staging",
+        "vectorized-load-store",
+        "mixed-precision",
+        "thread-coarsening",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/fuse_moe/sm90/reduce.cu#L20-L82"
+    },
+    {
+      "index": 45,
+      "path": "src/gemm/sm100/gated_mla_gemm.cuh",
+      "line": 49,
+      "end_line": 513,
+      "name": "gated_mla_gemm_kernel",
+      "target": "SM100",
+      "description": "Gated MLA使用UMMA/TMEM流水、cluster/barrier、TMA descriptor；不扩SM100专属。",
+      "strategy_ids": [
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "smem-swizzle",
+        "cluster-distributed-reduction",
+        "tensor-core-dispatch",
+        "kernel-fusion"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/gemm/sm100/gated_mla_gemm.cuh#L49-L513"
+    },
+    {
+      "index": 46,
+      "path": "src/gemm/sm90/gemm.cu",
+      "line": 87,
+      "end_line": 407,
+      "name": "gemm_bf16xfp32_kernel",
+      "target": "H20",
+      "description": "FP32权重拆成BF16高项+残差项，共享A、两套WGMMA累加、合并一次写回；TMA、swizzle、split-K完成计数和后续CTA归并。",
+      "strategy_ids": [
+        "compensated-bf16-gemm",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "block-swizzle",
+        "work-partition",
+        "selective-synchronization",
+        "scale-hoisting",
+        "register-budget",
+        "wgmma-async-overlap"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/gemm/sm90/gemm.cu#L87-L407"
+    },
+    {
+      "index": 47,
+      "path": "src/group_gemm/sm90/cp_async/build_task_map.cu",
+      "line": 16,
+      "end_line": 39,
+      "name": "build_task_map_kernel",
+      "target": "H20",
+      "description": "prefix tile offset直接构建每group的二维tile任务映射，减少consumer定位开销、PDL。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "runtime-task-balancing",
+        "index-simplification",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/cp_async/build_task_map.cu#L16-L39"
+    },
+    {
+      "index": 48,
+      "path": "src/group_gemm/sm90/cp_async/build_task_map.cu",
+      "line": 43,
+      "end_line": 111,
+      "name": "build_two_task_maps_kernel",
+      "target": "H20",
+      "description": "一kernel同时生成Gate/Down task map，剩余CTA填无效sentinel，合并launch、PDL。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "runtime-grid-trimming",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/cp_async/build_task_map.cu#L43-L111"
+    },
+    {
+      "index": 49,
+      "path": "src/group_gemm/sm90/cp_async/group_gemm_fp8.cu",
+      "line": 21,
+      "end_line": 224,
+      "name": "group_gemm_fp8_multistage_kernel",
+      "target": "H20",
+      "description": "紧凑任务map或prefix查找group；同warpgroup执行cp.async与GMMA多stage（无独立producer），小M提升CTA驻留。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "parallel-prefix-lookup",
+        "async-copy",
+        "multistage-pipeline",
+        "warp-specialization",
+        "register-budget",
+        "smem-swizzle",
+        "tensor-core-dispatch",
+        "wgmma-async-overlap",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/cp_async/group_gemm_fp8.cu#L21-L224"
+    },
+    {
+      "index": 50,
+      "path": "src/group_gemm/sm90/cp_async/group_gemm_fp8_scatter.cu",
+      "line": 72,
+      "end_line": 302,
+      "name": "group_gemm_fp8_scatter_kernel",
+      "target": "H20",
+      "description": "直接按route rows发cp.async gather，去掉物化输入，兼顾尾部填零和scatter；stage、FP8 GEMM、PDL。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "vector-tail-predication",
+        "async-copy",
+        "multistage-pipeline",
+        "warp-specialization",
+        "tensor-core-dispatch",
+        "smem-swizzle",
+        "runtime-task-balancing",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/cp_async/group_gemm_fp8_scatter.cu#L72-L302"
+    },
+    {
+      "index": 51,
+      "path": "src/group_gemm/sm90/group_gemm_blockwise_fp8.cu",
+      "line": 21,
+      "end_line": 87,
+      "name": "reformat_x_scale_kernel",
+      "target": "H20",
+      "description": "scale tensor共享内存33 stride转置、归约有效行、packed输出供blockwise FP8 MMA消费。",
+      "strategy_ids": [
+        "smem-padding",
+        "shared-memory-staging",
+        "layout-transform",
+        "vectorized-load-store",
+        "hierarchical-reduction"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/group_gemm_blockwise_fp8.cu#L21-L87"
+    },
+    {
+      "index": 52,
+      "path": "src/group_gemm/sm90/kernels.cuh",
+      "line": 66,
+      "end_line": 214,
+      "name": "update_grouped_tma",
+      "target": "H20",
+      "description": "CUB scan分配group task map，按设备group指针及shape修改两份TMA模板并发布，PDL。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "runtime-task-balancing",
+        "device-tma-descriptor",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/kernels.cuh#L66-L214"
+    },
+    {
+      "index": 53,
+      "path": "src/group_gemm/sm90/kernels.cuh",
+      "line": 218,
+      "end_line": 531,
+      "name": "group_gemm_fp8_kernel",
+      "target": "H20",
+      "description": "动态group/持久任务循环，TMA per-group descriptor acquire，warp-specialization、WGMMA和scale epilogue、多stage。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "persistent-scheduling",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-budget",
+        "smem-swizzle",
+        "wgmma-async-overlap",
+        "quantized-representation",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/kernels.cuh#L218-L531"
+    },
+    {
+      "index": 54,
+      "path": "src/group_gemm/sm90/kernels.cuh",
+      "line": 535,
+      "end_line": 893,
+      "name": "group_gemm_blockwise_fp8_kernel",
+      "target": "H20",
+      "description": "blockwise FP8分组GEMM，per-K tile临时累加再按scale组合，TMA descriptor、warp-specialization、persistent调度。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "persistent-scheduling",
+        "device-tma-descriptor",
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-budget",
+        "wgmma-async-overlap",
+        "quantized-representation",
+        "mixed-precision",
+        "scale-hoisting",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/group_gemm/sm90/kernels.cuh#L535-L893"
+    },
+    {
+      "index": 55,
+      "path": "src/iHC/iHC.cu",
+      "line": 727,
+      "end_line": 907,
+      "name": "fuse_ihc_pre_or_head_kernel",
+      "target": "H20",
+      "description": "多token/CTA复用投影权重；寄存器独立projection，warp/CTA归约；融合iHC gate、mix和可选RMSNorm。",
+      "strategy_ids": [
+        "thread-tiling",
+        "thread-coarsening",
+        "vectorized-load-store",
+        "hierarchical-reduction",
+        "register-reuse",
+        "instruction-level-parallelism",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L727-L907"
+    },
+    {
+      "index": 56,
+      "path": "src/iHC/iHC.cu",
+      "line": 911,
+      "end_line": 951,
+      "name": "fuse_ihc_post_kernel",
+      "target": "H20",
+      "description": "head/channel混合向量化读写，无列尾检查的精确tile；SM90 scalar FMA fallback，PDL。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "thread-coarsening",
+        "vector-tail-predication",
+        "fused-arithmetic",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L911-L951"
+    },
+    {
+      "index": 57,
+      "path": "src/iHC/iHC.cu",
+      "line": 961,
+      "end_line": 986,
+      "name": "fuse_ihc_post_pre_sm90_kernel",
+      "target": "H20",
+      "description": "SM90 wrapper根据编译期path选择cluster、retained/reload、共享post-output或多行复用，融合post-pre及norm。",
+      "strategy_ids": [
+        "cluster-distributed-reduction",
+        "register-reuse",
+        "register-budget",
+        "smem-storage-reuse",
+        "thread-tiling",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L961-L986"
+    },
+    {
+      "index": 58,
+      "path": "src/iHC/iHC.cu",
+      "line": 991,
+      "end_line": 1005,
+      "name": "fuse_ihc_post_pre_kernel",
+      "target": "SM10x wrapper",
+      "description": "#else分支调用rows device helper，32-byte weight load受SM100宏保护；融合post/pre、多行权重复用可由H20 wrapper复用。",
+      "strategy_ids": [
+        "thread-tiling",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "register-reuse",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L991-L1005"
+    },
+    {
+      "index": 59,
+      "path": "src/iHC/iHC.cu",
+      "line": 1011,
+      "end_line": 1027,
+      "name": "fuse_ihc_post_pre_cluster_kernel",
+      "target": "SM90-capable / wrapper",
+      "description": "按cluster device helper划分hidden，DSMEM聚合projection/RMS统计并本地写epilogue；SM90实际由57 dispatch。",
+      "strategy_ids": [
+        "cluster-distributed-reduction",
+        "work-partition",
+        "hierarchical-reduction",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L1011-L1027"
+    },
+    {
+      "index": 60,
+      "path": "src/iHC/iHC.cu",
+      "line": 1032,
+      "end_line": 1046,
+      "name": "fuse_ihc_post_pre_retained_kernel",
+      "target": "SM90-capable / wrapper",
+      "description": "单行保存post中间量寄存器（retained），避免重读，控制launch bounds防止溢出；SM90实际由57 dispatch。",
+      "strategy_ids": [
+        "register-reuse",
+        "register-budget",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L1032-L1046"
+    },
+    {
+      "index": 61,
+      "path": "src/iHC/iHC.cu",
+      "line": 1080,
+      "end_line": 1384,
+      "name": "fuse_ihc_post_pre_umma_kernel",
+      "target": "SM100",
+      "description": "UMMA/TMEM双slot、BF16残差双项分解、cluster归约、FP32x2受SM100能力控制；SM100专属不扩。",
+      "strategy_ids": [
+        "compensated-bf16-gemm",
+        "smem-double-buffer",
+        "cluster-distributed-reduction",
+        "kernel-fusion",
+        "packed-fp32-arithmetic"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L1080-L1384"
+    },
+    {
+      "index": 62,
+      "path": "src/iHC/iHC.cu",
+      "line": 1404,
+      "end_line": 1526,
+      "name": "fuse_ihc_post_pre_warpgroup_pipeline_kernel",
+      "target": "SM10x dispatch",
+      "description": "三 warpgroup 分post、projection和后续epilogue，各slot协同、named barrier；SM90可迁移机制已覆盖。",
+      "strategy_ids": [
+        "warp-specialization",
+        "selective-synchronization",
+        "shared-memory-staging",
+        "kernel-fusion",
+        "instruction-level-parallelism",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC.cu#L1404-L1526"
+    },
+    {
+      "index": 63,
+      "path": "src/iHC/iHC_splitk.cu",
+      "line": 28,
+      "end_line": 128,
+      "name": "ihc_pre_or_head_stage1_splitk_kernel",
+      "target": "H20",
+      "description": "小batch按hidden split-K，stage1同时算projection和RMS平方和，输出每split partial，无全局原子。",
+      "strategy_ids": [
+        "work-partition",
+        "hierarchical-reduction",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC_splitk.cu#L28-L128"
+    },
+    {
+      "index": 64,
+      "path": "src/iHC/iHC_splitk.cu",
+      "line": 133,
+      "end_line": 266,
+      "name": "ihc_pre_or_head_stage2_splitk_kernel",
+      "target": "H20",
+      "description": "stage2 merge split partial、门控混合、可选RMS；分片只一份写post gate，寄存器暂存epilogue。",
+      "strategy_ids": [
+        "hierarchical-reduction",
+        "work-partition",
+        "register-reuse",
+        "kernel-fusion",
+        "mixed-precision",
+        "programmatic-dependent-launch"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/iHC/iHC_splitk.cu#L133-L266"
+    },
+    {
+      "index": 65,
+      "path": "src/normalization/fused_rmsnorm_with_scale.cu",
+      "line": 16,
+      "end_line": 138,
+      "name": "fused_rmsnorm_with_scale",
+      "target": "H20",
+      "description": "按行/warp归约平方和，一次载入寄存器并norm/scale/FP8量化，可选多种scale输出，避免中间HBM。",
+      "strategy_ids": [
+        "scale-hoisting",
+        "warp-reduction",
+        "hierarchical-reduction",
+        "vectorized-load-store",
+        "register-reuse",
+        "kernel-fusion",
+        "mixed-precision",
+        "packed-fp-convert",
+        "quantized-representation"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/normalization/fused_rmsnorm_with_scale.cu#L16-L138"
+    },
+    {
+      "index": 66,
+      "path": "src/rope/rope.cu",
+      "line": 100,
+      "end_line": 417,
+      "name": "rope_norm_store_kv_kernel",
+      "target": "H20",
+      "description": "grid.y按KV head分工，CTA fan-out lookup ragged q_index；Q/K向量staging、norm/RoPE、paged KV直接写；padding清零。",
+      "strategy_ids": [
+        "work-partition",
+        "parallel-prefix-lookup",
+        "shared-memory-staging",
+        "vectorized-load-store",
+        "indirect-tile-load",
+        "warp-reduction",
+        "kernel-fusion",
+        "vector-tail-predication",
+        "index-simplification"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/rope/rope.cu#L100-L417"
+    },
+    {
+      "index": 67,
+      "path": "src/rope/rope.cu",
+      "line": 421,
+      "end_line": 769,
+      "name": "rope_norm_store_kv_fp8_kernel",
+      "target": "H20",
+      "description": "同BF16路径，额外动态Q absmax scale，FP8 K/V per-tensor打包，写入paged cache并产出scale与split标记。",
+      "strategy_ids": [
+        "work-partition",
+        "parallel-prefix-lookup",
+        "shared-memory-staging",
+        "vectorized-load-store",
+        "indirect-tile-load",
+        "warp-reduction",
+        "kernel-fusion",
+        "quantized-representation",
+        "packed-fp-convert",
+        "vector-tail-predication"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/rope/rope.cu#L421-L769"
+    },
+    {
+      "index": 68,
+      "path": "src/sampler/fused_sampler.cu",
+      "line": 162,
+      "end_line": 289,
+      "name": "fused_scan_topk_kernel",
+      "target": "H20",
+      "description": "vocab分段，宽load并融合penalty/temperature，在线max/sum，CUB局部BlockRadixSort取topK。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "work-partition",
+        "hierarchical-topk-merge",
+        "online-reduction",
+        "kernel-fusion",
+        "packed-predicate"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/sampler/fused_sampler.cu#L162-L289"
+    },
+    {
+      "index": 69,
+      "path": "src/sampler/fused_sampler.cu",
+      "line": 297,
+      "end_line": 580,
+      "name": "stage2_kernel",
+      "target": "H20",
+      "description": "归并各segment topK，softmax策略、warp prefix Top-P，Gumbel-max、Philox或外部噪声、argmax及penalty bit写回融合。",
+      "strategy_ids": [
+        "hierarchical-topk-merge",
+        "parallel-prefix-scan",
+        "online-reduction",
+        "gumbel-max-sampling",
+        "vectorized-philox-rng",
+        "kernel-fusion",
+        "packed-predicate",
+        "warp-reduction"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/sampler/fused_sampler.cu#L297-L580"
+    },
+    {
+      "index": 70,
+      "path": "src/sampler/fused_sampler_temperature.cu",
+      "line": 84,
+      "end_line": 326,
+      "name": "fused_sampler_temperature_kernel",
+      "target": "H20",
+      "description": "仅temperature路径直接logit+Gumbel，vocab多CTA扫描，Philox uniform4，warp/CTA argmax，最后CTA无自旋归并。",
+      "strategy_ids": [
+        "gumbel-max-sampling",
+        "vectorized-philox-rng",
+        "vectorized-load-store",
+        "hierarchical-reduction",
+        "last-cta-finalization",
+        "kernel-fusion",
+        "work-partition"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/sampler/fused_sampler_temperature.cu#L84-L326"
+    },
+    {
+      "index": 71,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 34,
+      "end_line": 162,
+      "name": "stem_prep_paged_kv_qpertoken_perhead_kvpertensor_kernel",
+      "target": "H20",
+      "description": "按paged KV id获取向量，在线tile归约V/K平均/scale并量化，写OAM输入布局。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "vectorized-load-store",
+        "hierarchical-reduction",
+        "layout-transform",
+        "quantized-representation",
+        "kernel-fusion",
+        "subwarp-mapping"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L34-L162"
+    },
+    {
+      "index": 72,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 171,
+      "end_line": 324,
+      "name": "stem_prep_paged_kv_qkpertoken_perhead_vperhead_kernel",
+      "target": "H20",
+      "description": "paged K/V按per-token/head scale消费，tile统计和量化融合，寄存器/warp归约、宽写。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "vectorized-load-store",
+        "hierarchical-reduction",
+        "layout-transform",
+        "quantized-representation",
+        "kernel-fusion",
+        "subwarp-mapping"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L171-L324"
+    },
+    {
+      "index": 73,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 331,
+      "end_line": 465,
+      "name": "stem_prep_varlen_kv_kernel",
+      "target": "H20",
+      "description": "varlen KV按照请求长度和有效token做tile统计、量化、bias，避免无效块。",
+      "strategy_ids": [
+        "vector-tail-predication",
+        "subwarp-mapping",
+        "warp-reduction",
+        "quantized-representation",
+        "kernel-fusion",
+        "layout-transform"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L331-L465"
+    },
+    {
+      "index": 74,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 493,
+      "end_line": 552,
+      "name": "vbias_reduce_kernel",
+      "target": "H20",
+      "description": "对VBias分区结果作归约，warp/CTA级共享中转及宽向量访问。",
+      "strategy_ids": [
+        "hierarchical-reduction",
+        "vectorized-load-store",
+        "work-partition"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L493-L552"
+    },
+    {
+      "index": 75,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 562,
+      "end_line": 672,
+      "name": "stem_prep_varlen_q_kernel",
+      "target": "H20",
+      "description": "varlen Q tile统计、scale、量化与输出layout转换融合；lane分组复用输入。",
+      "strategy_ids": [
+        "vector-tail-predication",
+        "subwarp-mapping",
+        "vectorized-load-store",
+        "warp-reduction",
+        "quantized-representation",
+        "kernel-fusion",
+        "layout-transform"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L562-L672"
+    },
+    {
+      "index": 76,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 701,
+      "end_line": 1014,
+      "name": "stem_oam_gemm_kernel",
+      "target": "H20",
+      "description": "OAM score GEMM用TMA和WGMMA，warpgroup分工和多stage，量化scale、causal tile skip、block swizzle。",
+      "strategy_ids": [
+        "grid-constant-parameters",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "wgmma-async-overlap",
+        "sparse-tile-elision",
+        "quantized-representation",
+        "block-swizzle",
+        "kernel-fusion"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L701-L1014"
+    },
+    {
+      "index": 77,
+      "path": "src/stem/sm90/stem_kernels.cuh",
+      "line": 1134,
+      "end_line": 1240,
+      "name": "stem_tpd_kernel",
+      "target": "H20",
+      "description": "TPD依据budget进行逐bit radix阈值选择并叠加diag/window mask；warp分工、向量访问、归约、budget覆盖全部时跳过radix。",
+      "strategy_ids": [
+        "radix-histogram-select",
+        "sparse-tile-elision",
+        "vector-tail-predication",
+        "subwarp-mapping",
+        "hierarchical-reduction",
+        "vectorized-load-store",
+        "kernel-fusion"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/stem/sm90/stem_kernels.cuh#L1134-L1240"
+    },
+    {
+      "index": 78,
+      "path": "src/topk/topk_filtered.cu",
+      "line": 277,
+      "end_line": 859,
+      "name": "topk_filtered_kernel",
+      "target": "H20",
+      "description": "persistent row work queue；sample阈值经rank验证，FP16粗桶/FP32细radix histogram，候选溢出fallback，last CTA退出计数。",
+      "strategy_ids": [
+        "sample-verified-topk",
+        "radix-histogram-select",
+        "persistent-scheduling",
+        "atomic-contention",
+        "parallel-prefix-scan",
+        "vectorized-load-store",
+        "warp-integer-reduction",
+        "warp-ballot-rank"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/topk/topk_filtered.cu#L277-L859"
+    },
+    {
+      "index": 79,
+      "path": "src/topk/topk_filtered.cu",
+      "line": 1495,
+      "end_line": 1654,
+      "name": "topk_filtered_row_local_register_kernel",
+      "target": "H20",
+      "description": "短行register-resident path，粗hist、候选局部rank/refine、warp ballot rank、row queue，避免反复HBM。",
+      "strategy_ids": [
+        "radix-histogram-select",
+        "warp-ballot-rank",
+        "register-reuse",
+        "register-budget",
+        "persistent-scheduling",
+        "atomic-contention",
+        "vectorized-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/topk/topk_filtered.cu#L1495-L1654"
+    },
+    {
+      "index": 80,
+      "path": "src/topk/topk_filtered.cu",
+      "line": 1657,
+      "end_line": 1733,
+      "name": "topk_filtered_row_local_streaming_kernel",
+      "target": "H20",
+      "description": "row-local streaming对长一点的行，在SMEM有界候选和fallback，共用row work queue和exact refinement。",
+      "strategy_ids": [
+        "radix-histogram-select",
+        "warp-ballot-rank",
+        "persistent-scheduling",
+        "register-reuse",
+        "vectorized-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/topk/topk_filtered.cu#L1657-L1733"
+    },
+    {
+      "index": 81,
+      "path": "src/topk/topk_filtered.cu",
+      "line": 1787,
+      "end_line": 2044,
+      "name": "topk_filtered_split_kernel",
+      "target": "H20",
+      "description": "每行多个segments采样同阈值，写局部候选及hist后原子arrive，最后CTA精确细化、复用scratch。",
+      "strategy_ids": [
+        "sample-verified-topk",
+        "radix-histogram-select",
+        "work-partition",
+        "last-cta-finalization",
+        "contiguous-range-reservation",
+        "atomic-contention",
+        "smem-storage-reuse"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/topk/topk_filtered.cu#L1787-L2044"
+    },
+    {
+      "index": 82,
+      "path": "src/topk/topk_filtered.cu",
+      "line": 2276,
+      "end_line": 2591,
+      "name": "topk_filtered_cluster8_exact_kernel",
+      "target": "H20",
+      "description": "8 CTA cluster分段粗hist，DSMEM allreduce得到边界，候选经DSMEM汇集，精确边界refine及ties处理。",
+      "strategy_ids": [
+        "cluster-distributed-reduction",
+        "radix-histogram-select",
+        "work-partition",
+        "warp-ballot-rank",
+        "atomic-contention",
+        "vectorized-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/topk/topk_filtered.cu#L2276-L2591"
+    },
+    {
+      "index": 83,
+      "path": "src/utils/test_tma.cu",
+      "line": 13,
+      "end_line": 17,
+      "name": "set_value",
+      "target": "H20 test",
+      "description": "单线程初始化测试输入，功能辅助无独立性能策略。",
+      "strategy_ids": [],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_tma.cu#L13-L17"
+    },
+    {
+      "index": 84,
+      "path": "src/utils/test_tma.cu",
+      "line": 20,
+      "end_line": 39,
+      "name": "update_tma_desc",
+      "target": "H20 test",
+      "description": "在shared复制TMA模板，按设备ragged view更新shape/address，warp proxy release。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "grid-constant-parameters"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_tma.cu#L20-L39"
+    },
+    {
+      "index": 85,
+      "path": "src/utils/test_tma.cu",
+      "line": 42,
+      "end_line": 78,
+      "name": "copy_with_tma",
+      "target": "H20 test",
+      "description": "descriptor acquire、TMA读含OOB zero-fill的tile，mbarrier同步。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "tma-load",
+        "grid-constant-parameters",
+        "vector-tail-predication"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_tma.cu#L42-L78"
+    },
+    {
+      "index": 86,
+      "path": "src/utils/test_trans_0189.cu",
+      "line": 22,
+      "end_line": 70,
+      "name": "transpose_and_interleave_row0189",
+      "target": "H20 test",
+      "description": "CuTe transpose/interleave 的lane layout演示、重排数据供矩阵fragment消费。",
+      "strategy_ids": [
+        "layout-transform",
+        "collective-store",
+        "smem-swizzle"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_trans_0189.cu#L22-L70"
+    },
+    {
+      "index": 87,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 12,
+      "end_line": 19,
+      "name": "bfloat16_to_float",
+      "target": "H20 test",
+      "description": "BF16→float vector转换演示并打印。",
+      "strategy_ids": [
+        "packed-fp-convert",
+        "mixed-precision"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L12-L19"
+    },
+    {
+      "index": 88,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 21,
+      "end_line": 24,
+      "name": "floatx2",
+      "target": "H20 test",
+      "description": "float2宽load/store演示。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "packed-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L21-L24"
+    },
+    {
+      "index": 89,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 26,
+      "end_line": 30,
+      "name": "floatx4",
+      "target": "H20 test",
+      "description": "float4宽load/store演示。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "packed-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L26-L30"
+    },
+    {
+      "index": 90,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 32,
+      "end_line": 36,
+      "name": "bfloat16x4",
+      "target": "H20 test",
+      "description": "BF16x4宽访存演示。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "packed-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L32-L36"
+    },
+    {
+      "index": 91,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 38,
+      "end_line": 42,
+      "name": "bfloat16x8",
+      "target": "H20 test",
+      "description": "BF16x8 128-bit宽访存演示。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "packed-load-store"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L38-L42"
+    },
+    {
+      "index": 92,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 44,
+      "end_line": 56,
+      "name": "reshape",
+      "target": "H20 test",
+      "description": "vec_t reshape/reinterpret，寄存器内打包重排。",
+      "strategy_ids": [
+        "packed-data-movement",
+        "layout-transform"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L44-L56"
+    },
+    {
+      "index": 93,
+      "path": "src/utils/test_vec_t.cu",
+      "line": 58,
+      "end_line": 73,
+      "name": "reshape2",
+      "target": "H20 test",
+      "description": "不同vec_t reshape/stride布局，复用register数据形状。",
+      "strategy_ids": [
+        "packed-data-movement",
+        "layout-transform"
+      ],
+      "source_url": "https://github.com/Tencent/hpc-ops/blob/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f/src/utils/test_vec_t.cu#L58-L73"
+    }
+  ]
+}

@@ -40,3 +40,30 @@
 | Packed Add | 动态 warp 指令 1,990,656 → 995,328 | 每 pair 运算与线程映射减少动态 warp 指令数。 |
 
 这些记录保留初次失败，后续实验将初始假设和真正的硬件机制对应起来。实测加速不意味着所有输入或实际高性能算子都能获得相同收益。
+
+## Tencent/hpc-ops 扩展迭代（H20）
+
+初始预测保留，失败后基于实测和 SASS/NCU 重新设计。26 个新增实验中，22 个单卡实验全部达到预测。4 个多卡实验已经编译，但当前容器只可见一张 H20，尚无多卡性能与正确性证据。
+
+| 策略 | 首次结果和原因 | 修订后的对照 | 最新加速 |
+|---|---|---|---:|
+| `vectorized-philox-rng` | 0.972x；四次 scalar API 同组内联后，ptxas 已将生成状态按四元素优化，A/B 动态 warp 指令约 4.23M / 4.36M | 逐元素 RNG 循环对比统一生成四元素后顺序消费，输出一个统计值，CPU Philox4x32-10 参考保持相同序列 | 1.730x |
+| `warp-ballot-rank` | 1.029x；64候选的 scalar rank 用共享广播，额外 warp 投票组织并未形成足够差异 | 128候选小 batch，精确 CUB radix sort 与每warp按目标使用 ballot/popcount直接排名对比 | 1.700x |
+| `scale-hoisting` | 0.982x；原FP32 workload每组每thread仅两项，虽然 warp 指令少约6%，访存等待掩盖收益 | 两组都使用 signed dp4a，逐pack转换缩放 vs 长K-group累计整数点积，一次转换并缩放，完全可表示输入 | 1.114x |
+| `radix-histogram-select` | 唯一 key 的精确阈值 1.570x | 加入 #107 类似的 ties 边界，先写严格大于阈值的元素，再仅补足剩余 K 个 equal 元素；全相等、大量 ties 与普通输入皆验证 | 1.163x |
+| `sample-verified-topk` | 1.280x；两行分别使预测候选过少和过多 | 新增全相等与非常窄分布，验证候选溢出回退不丢失精确 Top-K | 1.278x |
+
+`gumbel-max-sampling` 首次编译缺少 `math_constants.h`，补齐 CUDA math constants 后核验同一外部 Gumbel 噪声的 token ID。Philox 的第一次 CPU 参考错误地使用了 `(x+1)/2^32`，查阅容器 cuRAND 实现后改为对应的 float `x*2^-32+2^-33`；随后通过正确性验证。所有修订前的记录仍由 `results/experiments.json` 保存。
+
+| 硬件证据 | 实测变化 |
+|---|---|
+| `contiguous-range-reservation` | 校验每个 expert 的 slot 都连续且无重复；动态全局 `ATOMG.E.ADD.STRONG.GPU` warp 指令 32,768 → 4,096，同时增加 32,768 个 shared `ATOMS.ADD` warp 指令。偏斜路由负载 47.509x。 |
+| `runtime-task-balancing` | 同样 128 个 worker CTA、相同 tile 计算，额外计入 task map kernel。动态 warp 指令总量略增，超长单请求的尾部并行后 180.127 μs → 14.410 μs，12.500x。 |
+| `grid-constant-parameters` | 普通大参数取地址时 `STL.64` 动态 warp 指令 2,097,152 → 0，寄存器 28 → 16，24.389x。 |
+| `warp-integer-reduction` | 5轮 `SHFL.BFLY`（1,310,720 次 warp 指令）变为 262,144 次 `REDUX.SUM.S32`，2.257x。 |
+| `scale-hoisting` | 两组 `IDP.4A.S8.S8` 都为 32,768 次 warp 指令，`I2FP.F32.S32` 32,768 → 1,024，1.114x。 |
+| `compensated-bf16-gemm` | CPU独立权重逼近的最大绝对输出误差，单BF16 0.084525 → 双BF16 0.000133；单BF16有63,248个输出超出验证容差，双BF16 Tensor Core两次乘积相对FP32 SIMT 1.672x，预分解静态权重不计入kernel耗时。 |
+| `device-tma-descriptor` | 两组TMA consumer的NCU指令总量接近；GPU patch避免CPU回读设备metadata、编码和上传descriptor，端到端CUDA Event 7.455x。重用同一descriptor地址并改变指针、shape后结果也一致。 |
+| `programmatic-dependent-launch` | 两个不饱和 CTA 网格拥有独立计算段，PDL缩短正常CUDA Event总耗时，1.936x；NCU独立replay只提供指令证据，不能替代并发timeline。 |
+
+四个多卡实验（`nvlink-multimem-reduce`、`nvlink-two-shot-allreduce`、`lamport-data-readiness`、`peer-indexed-load`）要求2或4张互连GPU。两阶段 allreduce CUDA Event 包含所有rank同步；Lamport数据即信号实验用64-bit payload+epoch 联合发布，NCU profile模式先完成发布再分析消费，避免replay等待的发布者未运行。未经多卡运行的预测保持待验证。

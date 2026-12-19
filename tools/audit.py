@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from catalog import ROOT, load, GROUPS
+from hpc_ops_survey import verify_registry
 
 
 def original_ids():
@@ -22,10 +23,14 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--require-profile',action='store_true')
     parser.add_argument('--all-architectures',action='store_true')
+    parser.add_argument('--require-multi-gpu',action='store_true')
     args=parser.parse_args()
     lessons,by_id=load()
     core,pack=original_ids()
     assert len(core)==52 and len(pack)==22, 'survey inventory changed'
+    extension = [x['id'] for x in lessons if x.get('source') == 'Tencent/hpc-ops']
+    if extension:
+        verify_registry()
     if set(core+pack)-by_id.keys():
         raise SystemExit('missing strategy IDs: '+str(set(core+pack)-by_id.keys()))
     physical={x['path'] for x in lessons if x.get('path')}
@@ -49,6 +54,8 @@ def main():
             state='达到预测'
         elif r.get('run_status')=='requires-matching-hardware':
             state='等待架构'
+        elif r.get('run_status')=='requires-matching-topology':
+            state='等待多卡'
         elif r.get('correct'):
             state='待分析'
         else:
@@ -60,25 +67,36 @@ def main():
             results[x['id']]='达到预测' if all(s=='达到预测' for s in children) else '待验证子项'
     runs=[x for x in lessons if x.get('path')]
     compatible=[x for x in runs if x['target'] in ('sm_90','sm_90a')]
-    profile_count=sum(bool(latest.get(x['id'],{}).get('source_metrics_available')) for x in compatible)
-    summary=['# 课程覆盖审计','',f'原始策略 {len(core)} 个，Pack 子项 {len(pack)} 个。独立 CUDA 源文件 {len(physical)} 个，共 {len(runs)} 个实验配置。','',
-             '| 范围 | 总数 | 达到预测 | 等待架构 | 其余待验证 |','|---|---:|---:|---:|---:|']
-    for name,ids in [('原始策略',core),('Pack 子项',pack),('所有独立实验',[x['id'] for x in runs]),('Hopper 实验',[x['id'] for x in compatible])]:
-        c=Counter(results[k] for k in ids);summary.append(f'| {name} | {len(ids)} | {c["达到预测"]} | {c["等待架构"]} | {len(ids)-c["达到预测"]-c["等待架构"]} |')
-    summary.extend(['',f'Hopper 已具备双份源级 NCU 数据：{profile_count}/{len(compatible)}。','',
+    single_gpu=[x for x in compatible if x.get('required_gpus',1)==1]
+    multi_gpu=[x for x in compatible if x.get('required_gpus',1)>1]
+    profile_count=sum(bool(latest.get(x['id'],{}).get('source_metrics_available')) for x in single_gpu)
+    summary=['# 课程覆盖审计','',f'原始策略 {len(core)} 个，Pack 子项 {len(pack)} 个，hpc-ops 扩展实验 {len(extension)} 个。独立 CUDA 源文件 {len(physical)} 个，共 {len(runs)} 个实验配置。','',
+             '| 范围 | 总数 | 达到预测 | 等待架构 | 等待多卡 | 其余待验证 |','|---|---:|---:|---:|---:|---:|']
+    ranges=[('原始策略',core),('Pack 子项',pack),('hpc-ops 扩展',extension),('所有独立实验',[x['id'] for x in runs]),
+            ('Hopper 单卡实验',[x['id'] for x in single_gpu]),('Hopper 多卡实验',[x['id'] for x in multi_gpu])]
+    for name,ids in ranges:
+        c=Counter(results[k] for k in ids);summary.append(f'| {name} | {len(ids)} | {c["达到预测"]} | {c["等待架构"]} | {c["等待多卡"]} | {len(ids)-c["达到预测"]-c["等待架构"]-c["等待多卡"]} |')
+    summary.extend(['',f'Hopper 单卡已具备双份源级 NCU 数据：{profile_count}/{len(single_gpu)}。','',
                     '## 硬件与验证未决项',''])
     for x in runs:
         if results[x['id']]!='达到预测':
-            summary.append(f'- [{x["id"]}](../{x["path"]}) — {x["target"]}，{results[x["id"]]}')
+            target=x['target'] if x.get('required_gpus',1)==1 else f'{x["target"]} × {x["required_gpus"]} GPU'
+            summary.append(f'- [{x["id"]}](../{x["path"]}) — {target}，{results[x["id"]]}')
     summary.extend(['','## 初始策略逐项覆盖','','| 策略 ID | 状态 |','|---|---|'])
-    for key in core+pack:
+    for key in core+pack+extension:
         x=by_id[key];link=f'../{x["path"]}' if x.get('path') else '../LEARNING_ORDER.md'
         summary.append(f'| [{key}]({link}) | {results[key]} |')
     (ROOT/'results/COVERAGE.md').write_text('\n'.join(summary)+'\n')
     print(f'{len(physical)} CUDA source files, {len(runs)} experiment configurations')
-    print(f'Hopper predicted gains: {sum(results[x["id"]]=="达到预测" for x in compatible)}/{len(compatible)}; source profiles: {profile_count}/{len(compatible)}')
+    print(f'Hopper single GPU predicted gains: {sum(results[x["id"]]=="达到预测" for x in single_gpu)}/{len(single_gpu)}; source profiles: {profile_count}/{len(single_gpu)}')
+    print(f'Hopper multi-GPU predicted gains: {sum(results[x["id"]]=="达到预测" for x in multi_gpu)}/{len(multi_gpu)}; waiting for topology: {sum(results[x["id"]]=="等待多卡" for x in multi_gpu)}')
     print(f'Other architectures: {sum(results[x["id"]]=="达到预测" for x in runs if x not in compatible)}/{len(runs)-len(compatible)} verified')
-    required=runs if args.all_architectures else compatible
+    if args.all_architectures:
+        required=runs
+    elif args.require_multi_gpu:
+        required=compatible
+    else:
+        required=single_gpu + [x for x in multi_gpu if results[x['id']] != '等待多卡']
     if any(results[x['id']]!='达到预测' for x in required):
         sys.exit(1)
     if args.require_profile:

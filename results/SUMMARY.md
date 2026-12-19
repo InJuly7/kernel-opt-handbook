@@ -1,6 +1,6 @@
 # H20 实验结果
 
-正确性通过并实测 168 个实验，其中 168 个达到预测。
+正确性通过并实测 190 个实验，其中 190 个达到预测。
 耗时来自 CUDA Event 的独立 A/B 测量，NCU 指标来自单独的 profiling run。
 指标、SASS 指令与全部迭代保存在 [结构化结果](experiments.json)，[交互报告](report.html) 可查看细节。
 
@@ -191,3 +191,29 @@
 | [packed-rs-fp6-e3m2-x4](../demos/pack/packed_stochastic_rounding.cu) | 1.05x | - | - | - | 等待匹配 GPU | - | 1 |
 | [packed-rs-fp8-e4m3-x4](../demos/pack/packed_stochastic_rounding.cu) | 1.05x | - | - | - | 等待匹配 GPU | - | 1 |
 | [packed-rs-fp8-e5m2-x4](../demos/pack/packed_stochastic_rounding.cu) | 1.05x | - | - | - | 等待匹配 GPU | - | 1 |
+| [runtime-task-balancing](../demos/parallel/runtime_task_balancing.cu) | 1.50x | 180.127 | 14.410 | 12.500x | 达到预测 | ✓ | 1 |
+| [sparse-tile-elision](../demos/parallel/sparse_tile_elision.cu) | 2.00x | 27.215 | 12.070 | 2.255x | 达到预测 | ✓ | 1 |
+| [indirect-tile-load](../demos/memory/indirect_tile_load.cu) | 1.30x | 29.388 | 13.858 | 2.121x | 达到预测 | ✓ | 1 |
+| [contiguous-range-reservation](../demos/parallel/contiguous_range_reservation.cu) | 1.30x | 624.735 | 13.150 | 47.509x | 达到预测 | ✓ | 1 |
+| [last-cta-finalization](../demos/parallel/last_cta_finalization.cu) | 1.10x | 5.170 | 4.560 | 1.134x | 达到预测 | ✓ | 1 |
+| [runtime-grid-trimming](../demos/pipeline/runtime_grid_trimming.cu) | 1.50x | 4.309 | 2.278 | 1.891x | 达到预测 | ✓ | 1 |
+| [programmatic-dependent-launch](../demos/pipeline/programmatic_dependent_launch.cu) | 1.25x | 117.857 | 60.892 | 1.936x | 达到预测 | ✓ | 1 |
+| [parallel-prefix-lookup](../demos/parallel/parallel_prefix_lookup.cu) | 1.05x | 16.724 | 11.875 | 1.408x | 达到预测 | ✓ | 1 |
+| [cluster-distributed-reduction](../demos/architecture/cluster_distributed_reduction.cu) | 1.10x | 4.525 | 3.249 | 1.393x | 达到预测 | ✓ | 1 |
+| [compensated-bf16-gemm](../demos/architecture/compensated_bf16_gemm.cu) | 1.50x | 80.771 | 48.299 | 1.672x | 达到预测 | ✓ | 2 |
+| [device-tma-descriptor](../demos/architecture/device_tma_descriptor.cu) | 2.00x | 42.743 | 5.733 | 7.455x | 达到预测 | ✓ | 2 |
+| [sample-verified-topk](../demos/parallel/sample_verified_topk.cu) | 1.10x | 32.770 | 25.634 | 1.278x | 达到预测 | ✓ | 2 |
+| [hierarchical-topk-merge](../demos/parallel/hierarchical_topk_merge.cu) | 1.20x | 18.613 | 15.377 | 1.210x | 达到预测 | ✓ | 1 |
+| [radix-histogram-select](../demos/parallel/radix_histogram_select.cu) | 1.05x | 33.238 | 28.592 | 1.163x | 达到预测 | ✓ | 2 |
+| [gumbel-max-sampling](../demos/instruction/gumbel_max_sampling.cu) | 1.20x | 12.870 | 5.243 | 2.455x | 达到预测 | ✓ | 2 |
+| [vectorized-philox-rng](../demos/instruction/vectorized_philox_rng.cu) | 1.08x | 15.569 | 9.002 | 1.730x | 达到预测 | ✓ | 3 |
+| [packed-fp4-software-decode](../demos/pack/packed_fp4_software_decode.cu) | 1.20x | 14.122 | 5.382 | 2.624x | 达到预测 | ✓ | 1 |
+| [grid-constant-parameters](../demos/architecture/grid_constant_parameters.cu) | 1.15x | 233.670 | 9.581 | 24.389x | 达到预测 | ✓ | 1 |
+| [parallel-prefix-scan](../demos/parallel/parallel_prefix_scan.cu) | 1.30x | 113.435 | 3.732 | 30.393x | 达到预测 | ✓ | 1 |
+| [warp-integer-reduction](../demos/parallel/warp_integer_reduction.cu) | 1.20x | 23.661 | 10.482 | 2.257x | 达到预测 | ✓ | 1 |
+| [warp-ballot-rank](../demos/parallel/warp_ballot_rank.cu) | 1.05x | 4.669 | 2.747 | 1.700x | 达到预测 | ✓ | 2 |
+| [scale-hoisting](../demos/instruction/scale_hoisting.cu) | 1.05x | 9.472 | 8.501 | 1.114x | 达到预测 | ✓ | 2 |
+| [nvlink-multimem-reduce](../demos/architecture/nvlink_multimem_reduce.cu) | 1.10x | - | - | - | 等待多卡拓扑 | - | 2 |
+| [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) | 1.20x | - | - | - | 等待多卡拓扑 | - | 2 |
+| [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) | 1.10x | - | - | - | 等待多卡拓扑 | - | 2 |
+| [peer-indexed-load](../demos/memory/peer_indexed_load.cu) | 1.05x | - | - | - | 等待多卡拓扑 | - | 2 |

@@ -9,6 +9,7 @@
 - [性能结果](results/SUMMARY.md) 和 [覆盖审计](results/COVERAGE.md) — 每个实验的 A/B 耗时、加速比及验证状态。
 - [交互式实验报告](results/report.html) — 搜索策略，查看性能对照、SASS 静态统计、NCU 指标及历次实验记录。
 - [失败实验与修订](results/ANALYSIS.md) — 为什么初始预测未成立，以及最终如何重新设计实验。
+- [Tencent/hpc-ops 调查](surveys/hpc-ops/README.md) — 93 个 kernel、86 个 PR 的策略映射，含 H20 新增课程及来源。
 
 ## 单个实验
 
@@ -42,6 +43,8 @@ python3 tools/catalog.py index
 
 H20 是 Hopper 架构。Blackwell 的 `f32x2`、FP4/FP6 packed conversion 和 block-scaled MMA 使用相应目标编译，并等待匹配 GPU 的正确性和性能验证。
 
+hpc-ops 扩展包括运行时任务均衡、PDL、GPU 端 TMA descriptor 更新、精确 Top-K、H20 软件 FP4→FP8 解码等。多 GPU 通信实验的 `required_gpus` 字段指定所需同架构 GPU 数量；只有对应 GPU 均空闲时才运行。NVLink peer、multicast 与 native peer atomic 能力还需由实际实验检查。单卡容器中这些实验会记录等待多卡拓扑。
+
 ## 课程维护
 
 ```sh
@@ -49,6 +52,8 @@ python3 tools/catalog.py check
 python3 tools/catalog.py find packed-add
 python3 tools/report.py
 python3 tools/catalog.py index
+python3 tools/hpc_ops_survey.py --source ../hpc-ops
+python3 tools/audit.py --require-profile
 ```
 
 学习状态通过 `LEARNING.md` 勾选或 `curriculum.json` 的 `learned` 字段维护，运行 `python3 tools/catalog.py progress` 合并；`python3 tools/catalog.py reset <id>` 重置。实验数据由实际运行产生，原始日志保存在本地，`results/experiments.json` 保存结构化性能记录。请参照 [AGENTS.md](AGENTS.md) 和 [维护 Skill](.agents/skills/kernel-opt-handbook-maintainer/SKILL.md)。
