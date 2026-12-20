@@ -1,0 +1,3162 @@
+{
+  "repository": "deepseek-ai/DeepGEMM",
+  "commit": "09e7d8e7edfb12b84042526bff814844b2c1dbbf",
+  "files": [
+    {
+      "path": "csrc/apis/attention.hpp",
+      "blob": "6207562083af03031eafc66f7af8fedc63999415",
+      "line_count": 478,
+      "kind": "host API",
+      "description": "区分contiguous/paged/sparse MQA，验证Q/KV与SF shape、输出stride、context长度，生成metadata后按SM代际dispatch；稀疏清理与KV格式条件影响写回。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "ragged-output-compaction",
+        "paired-query-kv-union"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_paged_mqa_logits_metadata",
+          "line": 136
+        },
+        {
+          "symbol": "fp8_fp4_paged_mqa_logits",
+          "line": 174
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/config.hpp",
+      "blob": "aed91068289be07163c8546f40e1622a36243c9e",
+      "line_count": 50,
+      "kind": "host API",
+      "description": "暴露SM数、Tensor Core利用率及heuristic runtime配置，控制参与SM与shape特化范围。",
+      "strategy_ids": [
+        "wave-aware-tiling",
+        "runtime-grid-trimming"
+      ],
+      "anchors": [
+        {
+          "symbol": "register_apis",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/einsum.hpp",
+      "blob": "0ac675dab2ad1c1d4910f3fc3b024f5acb6a492c",
+      "line_count": 311,
+      "kind": "host API",
+      "description": "按einsum表达式映射GEMM/batched reduce，重排stride及累加形状，处理精度和C/D alias契约。",
+      "strategy_ids": [
+        "tensor-core-dispatch",
+        "tma-reduce-add",
+        "layout-transform"
+      ],
+      "anchors": [
+        {
+          "symbol": "bmk_bnk_mn",
+          "line": 14
+        },
+        {
+          "symbol": "fp8_bmm",
+          "line": 183
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/epilogue_class.hpp",
+      "blob": "833ab130848fe0c7dfa985841b0a766ea2ba35cf",
+      "line_count": 36,
+      "kind": "host API",
+      "description": "Python端epilogue可选bias、alpha、FP8 cast与随机舍入，分发类型模板减少运行时分支。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "quantized-representation",
+        "runtime-fragment-specialization"
+      ],
+      "anchors": [
+        {
+          "symbol": "register_apis",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/experimental.hpp",
+      "blob": "6adef70d1eac1a0376058608880831ca1ff62274",
+      "line_count": 51,
+      "kind": "host API",
+      "description": "注册实验性的SM100融合projection、add-norm、SwiGLU及Newton-Schulz入口；实际kernel见experimental目录。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "symmetric-tile-pruning"
+      ],
+      "anchors": [
+        {
+          "symbol": "register_apis",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/gemm.hpp",
+      "blob": "49b97471021247d857ac31c538c1c6b3ff61c644",
+      "line_count": 1002,
+      "kind": "host API",
+      "description": "空维/累加早返回，FP8/FP4/BF16普通、M/K grouped、masked及batched dispatch；SF布局适配和compact psum契约。",
+      "strategy_ids": [
+        "compact-grouped-layout",
+        "sparse-tile-elision",
+        "layout-transform",
+        "wave-aware-tiling"
+      ],
+      "anchors": [
+        {
+          "symbol": "early_return",
+          "line": 17
+        },
+        {
+          "symbol": "fp8_fp4_gemm_nt",
+          "line": 79
+        },
+        {
+          "symbol": "check_k_grouped_args",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/hyperconnection.hpp",
+      "blob": "f697a27f199d296885143f3fb3dae96d10e3de93",
+      "line_count": 65,
+      "kind": "host API",
+      "description": "HC prenorm按设备和shape选择TF32 GEMM，输出平方归约与矩阵乘积融合。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "kernel-fusion"
+      ],
+      "anchors": [
+        {
+          "symbol": "tf32_hc_prenorm_gemm",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/layout.hpp",
+      "blob": "814ebdec5aa48bcc142f01833951dfabfcc1e1fe",
+      "line_count": 144,
+      "kind": "host API",
+      "description": "SF是否已满足recipe、granularity和对齐时选择转换；按K-group构造TMA对齐/packed SF布局。",
+      "strategy_ids": [
+        "layout-transform",
+        "quantized-representation"
+      ],
+      "anchors": [
+        {
+          "symbol": "transform_sf_into_required_layout",
+          "line": 11
+        },
+        {
+          "symbol": "transform_k_grouped_sf_into_required_layout",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/locality_domain.hpp",
+      "blob": "e4b778e67afe1e33d8983b122c27d08b2178c7f4",
+      "line_count": 162,
+      "kind": "host API",
+      "description": "SM100 locality-domain分配和局部释放，暴露域内内存；H20无该设备分区契约。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_num_locality_domains",
+          "line": 17
+        },
+        {
+          "symbol": "empty_per_domain",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/mega_gate.hpp",
+      "blob": "78616d11a85eaa45dd34bd70e0c23693d7b95873",
+      "line_count": 196,
+      "kind": "host API",
+      "description": "按stream复用score barrier，选shared experts、split-K、top-k和可选score输出；CUDA Graph相关生命周期由API维护。",
+      "strategy_ids": [
+        "resident-grid-barrier",
+        "hierarchical-topk-merge"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_score_barriers",
+          "line": 13
+        },
+        {
+          "symbol": "register_apis",
+          "line": 178
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/mega_mhc_inference.hpp",
+      "blob": "6c5a6cc3714e4415861b5fe57bab164377d21ee3",
+      "line_count": 258,
+      "kind": "host API",
+      "description": "HC融合推理选择post/pre、split/whole-token路径，全SM cooperative grid保证split barrier进度。",
+      "strategy_ids": [
+        "resident-grid-barrier",
+        "kernel-fusion",
+        "runtime-task-balancing"
+      ],
+      "anchors": [
+        {
+          "symbol": "mega_mhc",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "path": "csrc/apis/mega_moe_inference.hpp",
+      "blob": "5cfe58d6bcc368c7a24068f738fba8a400f24823",
+      "line_count": 436,
+      "kind": "host API",
+      "description": "建立symmetric workspace与expert布局，按token估计tile及ring容量，校验MoE输入/输出和rank映射。",
+      "strategy_ids": [
+        "global-activation-ring",
+        "peer-indexed-load",
+        "wave-aware-tiling"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_block_m_for_mega_moe_inference",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "path": "csrc/experimental/sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.hpp",
+      "blob": "162d371055d11ce5a2de6231baa63a8b8b7d24d2",
+      "line_count": 336,
+      "kind": "host experimental JIT",
+      "description": "固定N1024/K2816 shape按M和工作量选择small/whole-row/pingpong/cluster kernel，设置CTA、TMA和norm scratch。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "wave-aware-tiling",
+        "tcgen05-two-cta-umma"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/experimental/sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024.hpp",
+      "blob": "0bea026545e93e38d310c0ceed0bb532f9e251c8",
+      "line_count": 14,
+      "kind": "host experimental JIT",
+      "description": "固定bias add norm shape选择small/main/whole-row入口，处理bias/residual的layout和TMA参数。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "wave-aware-tiling"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/experimental/sm100_bf16_gemm_nt_with_swiglu_n5632_k1024.hpp",
+      "blob": "718c5bcf896d13711e979c95baec7a88177926a1",
+      "line_count": 190,
+      "kind": "host experimental JIT",
+      "description": "固定SwiGLU shape按M选择tile，设置TMA map与输出activation shape，匹配N-fastest traversal。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "block-swizzle",
+        "wave-aware-tiling"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/experimental/sm100_bf16_newton_schulz.hpp",
+      "blob": "967ecd09abc172c90d00eee403323389305903be",
+      "line_count": 168,
+      "kind": "host experimental JIT",
+      "description": "按矩阵shape确定三角tile和row wave，分派polynomial/Gram迭代入口。",
+      "strategy_ids": [
+        "symmetric-tile-pruning",
+        "wave-aware-tiling"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/experimental/sm100_fp8_gemm_nt_segmented_k256.hpp",
+      "blob": "d16fd8c7433726bbb4b7ed9c4755835003da0edc",
+      "line_count": 92,
+      "kind": "host experimental JIT",
+      "description": "K256 segment与SF recipe选择，SMEM/TMEM stage预算及overlap store配置。",
+      "strategy_ids": [
+        "quantized-representation",
+        "tmem-wide-load",
+        "scale-hoisting"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/experimental/v41f_qkv_lora.hpp",
+      "blob": "1cc9960200f1d2bbba2980f0ca495b548fb885a1",
+      "line_count": 160,
+      "kind": "host experimental JIT",
+      "description": "V4.1 Q/KV LoRA projection融合和splitK分派，按M/row-warp bucket预热，控制图捕获工作区。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "work-partition",
+        "atomic-counter-isolation"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/experimental/v41f_wv_o_proj.hpp",
+      "blob": "24bdd0e976d4c458269f5158ddbf2aecc4f040d8",
+      "line_count": 117,
+      "kind": "host experimental JIT",
+      "description": "WV/O projection shape和output dtype配置，2CTA、BF16→FP8 epilogue与TMA map。",
+      "strategy_ids": [
+        "tcgen05-two-cta-umma",
+        "bf16-domain-quantization"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/indexing/main.cu",
+      "blob": "b6f17d909d8b27fbb58324cc6b2182f571f9699c",
+      "line_count": 38,
+      "kind": "索引/构建",
+      "description": "包含各kernel header供IDE/JIT indexing，main仅返回0；无重复device entry。",
+      "strategy_ids": [],
+      "anchors": [
+        {
+          "symbol": "int main",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/common.hpp",
+      "blob": "ad9f6a35b3ec6fb7c0ec4c7236f96c0a3c9b8e81",
+      "line_count": 58,
+      "kind": "host heuristic",
+      "description": "统一枚举layout候选，构造storage/pipeline/launch配置并按wave、利用率比较；配置打印缓存只影响host路径。",
+      "strategy_ids": [
+        "wave-aware-tiling",
+        "cta-tiling",
+        "multistage-pipeline"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_best_config",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/config.hpp",
+      "blob": "d4ceaa41cee4142fe7668049ccf2aeecbc05d07b",
+      "line_count": 191,
+      "kind": "host heuristic",
+      "description": "GemmDesc记录实际/预期shape与dtype、group；Layout/Storage/Pipeline/Launch结构将合法tile及SMEM预算传入JIT。",
+      "strategy_ids": [
+        "cta-tiling",
+        "wave-aware-tiling"
+      ],
+      "anchors": [
+        {
+          "symbol": "GemmDesc",
+          "line": 12
+        },
+        {
+          "symbol": "Layout",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/mega_gate.hpp",
+      "blob": "1fbe19f6ff3da6ca7b861342494b95ddaa9479da",
+      "line_count": 191,
+      "kind": "host heuristic",
+      "description": "路由GEMM按expert group选splitK、CTA group及top-k worker数，平衡M小shape和尾wave。",
+      "strategy_ids": [
+        "work-partition",
+        "wave-aware-tiling",
+        "hierarchical-topk-merge"
+      ],
+      "anchors": [
+        {
+          "symbol": "MegaGateConfig",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/mega_moe.hpp",
+      "blob": "d3a3ab7fb3e23fa2293e3310938f15248d704f1e",
+      "line_count": 38,
+      "kind": "host heuristic",
+      "description": "根据hidden bytes及对齐选择peer pull分块与每批token数，匹配TMA连续搬运与dispatch load幅度。",
+      "strategy_ids": [
+        "peer-compute-overlap",
+        "async-granularity"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_pull_config",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/mega_moe_inference.hpp",
+      "blob": "843ca7ffca27583c720bf2ab7024fa06b7df2480",
+      "line_count": 261,
+      "kind": "host heuristic",
+      "description": "按expected token加一sigma路由margin选block M，结合专家数控制波次；SMEM stage、ring容量及locality domain共同约束。",
+      "strategy_ids": [
+        "wave-aware-tiling",
+        "global-activation-ring",
+        "l2-streaming-eviction-hint"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_block_config_for_mega_moe_inference",
+          "line": 92
+        },
+        {
+          "symbol": "get_pipeline_config_for_mega_moe_inference",
+          "line": 130
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/runtime.hpp",
+      "blob": "417c6124218e2bc6a680cd6fa0546984f2f3e4fa",
+      "line_count": 69,
+      "kind": "host heuristic",
+      "description": "保存编译维度、deterministic算法及M/N/K alignment配置，限定合法候选；不凭空引入新的device指令。",
+      "strategy_ids": [
+        "wave-aware-tiling",
+        "vector-tail-predication"
+      ],
+      "anchors": [
+        {
+          "symbol": "HeuristicsRuntime",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/sm100.hpp",
+      "blob": "3dfdeae2f288d1d2c63ebacb5a8fdaeec21e12ad",
+      "line_count": 314,
+      "kind": "host heuristic",
+      "description": "分枚举swapAB、2CTA、TMEM列容量及SF对齐；单store buffer释放SMEM给input staging，长K和多wave才考虑。",
+      "strategy_ids": [
+        "wgmma-swap-ab-skinny",
+        "tcgen05-two-cta-umma",
+        "smem-storage-reuse",
+        "multistage-pipeline",
+        "wave-aware-tiling"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_num_tma_store_stages",
+          "line": 193
+        },
+        {
+          "symbol": "get_storage_config",
+          "line": 138
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/sm90.hpp",
+      "blob": "144bfd19e344d453d23b4307ecfff6a42f4ac55c",
+      "line_count": 247,
+      "kind": "host heuristic",
+      "description": "Hopper按swizzle/寄存器/至少3或4 stage筛tile，估计L1/L2字节与wave效率；单wave禁用multicast，分组边界另有device guard。",
+      "strategy_ids": [
+        "wave-aware-tiling",
+        "tma-cluster-multicast",
+        "cta-tiling",
+        "smem-swizzle",
+        "multistage-pipeline"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_layout_candidates",
+          "line": 16
+        },
+        {
+          "symbol": "get_pipeline_config",
+          "line": 106
+        },
+        {
+          "symbol": "get_layout_info",
+          "line": 202
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/heuristics/utils.hpp",
+      "blob": "fc643880c117ea846ee75cb98c364a96551838e3",
+      "line_count": 32,
+      "kind": "host heuristic",
+      "description": "dtype元素位宽及swizzle选择，packed FP4按逻辑元素与物理字节分别计算。",
+      "strategy_ids": [
+        "smem-swizzle",
+        "quantized-representation"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_num_element_bits",
+          "line": 12
+        },
+        {
+          "symbol": "get_swizzle_mode",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/impls/epilogue_class.hpp",
+      "blob": "73d9d0640eb6d7337a9e4ea7325ceef48cc6a5b5",
+      "line_count": 220,
+      "kind": "host JIT",
+      "description": "将epilogue选择转换为JIT模板参数、dtype/shape与args约束，保持设备热路径静态分派。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "runtime-fragment-specialization"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/runtime_utils.hpp",
+      "blob": "c8dffd2910b7d7881a67ab4355bd0e36c30bfd4b",
+      "line_count": 410,
+      "kind": "host JIT",
+      "description": "通用TMA descriptor/launch/JIT shape辅助函数，按stride与元素大小生成合法2D/3D tensor map。",
+      "strategy_ids": [
+        "tma-load",
+        "grid-constant-parameters",
+        "device-tma-descriptor"
+      ],
+      "anchors": [
+        {
+          "symbol": "make_tma_2d_desc",
+          "line": 119
+        },
+        {
+          "symbol": "make_tma_3d_desc",
+          "line": 161
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_bf16_gemm.hpp",
+      "blob": "1117533d6ad6ae4a7224a0183850298742ae22c7",
+      "line_count": 439,
+      "kind": "host JIT",
+      "description": "生成SM100 BF16 GEMM模板参数，配置swapAB、cluster、SMEM/TMEM、TMA C/D与epilogue类别。",
+      "strategy_ids": [
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "cta-tiling",
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_bf16_mega_gate.hpp",
+      "blob": "38d5ab03227af4049aa2fead38a68c31bb66f873",
+      "line_count": 92,
+      "kind": "host JIT",
+      "description": "生成MegaGate BF16 routing/splitK kernel和score/topk workspace参数。",
+      "strategy_ids": [
+        "hierarchical-topk-merge",
+        "warp-fp32-native-max",
+        "work-partition"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_bf16_mega_moe_inference.hpp",
+      "blob": "25ba6702d2d0aec94c0c6e327a2bfd809487ba6a",
+      "line_count": 162,
+      "kind": "host JIT",
+      "description": "BF16 MegaMoE tile/warp/cluster及symmetric buffer descriptors映射，调用persistent fused kernel。",
+      "strategy_ids": [
+        "global-activation-ring",
+        "tcgen05-two-cta-umma",
+        "peer-compute-overlap",
+        "nvlink-alternating-barrier"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_bmk_bnk_mn.hpp",
+      "blob": "e9a14c20f11a83560a2b459e0e05dfe8ca6e4bf0",
+      "line_count": 104,
+      "kind": "host JIT",
+      "description": "SM100 batched reduction GEMM launch配置及TMA输入/output descriptor。",
+      "strategy_ids": [
+        "tma-reduce-add",
+        "tcgen05-two-cta-umma"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_fp8_fp4_gemm_1d1d.hpp",
+      "blob": "8c8a55ccc3924598bf106b86b278954bf3c54542",
+      "line_count": 563,
+      "kind": "host JIT",
+      "description": "FP8/FP4及UE8M0 SF granularity、packed布局和block-scale UMMA，传入epilogue与cluster config。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "quantized-representation"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_fp8_fp4_mega_moe_inference.hpp",
+      "blob": "0edf4bd434b0a4a0e7173e03f6a0257ce03ed75d",
+      "line_count": 259,
+      "kind": "host JIT",
+      "description": "MXFP8/FP4 expert配置和scale/output workspace，2CTA MoE fused dispatch、计算与combine。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "global-activation-ring",
+        "cached-readiness-mask",
+        "peer-compute-overlap"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_locality_domain.hpp",
+      "blob": "6a8df6160ecf91b7038e4d2c8534efeafc681988",
+      "line_count": 41,
+      "kind": "host JIT",
+      "description": "locality-domain pointer chase probe生成/执行配置，结合设备内存域探测结果。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_mega_mhc_inference.hpp",
+      "blob": "db45fd28409dc974be867fe2bf9e749a00dbe995",
+      "line_count": 227,
+      "kind": "host JIT",
+      "description": "SM100 mHC fused pre/post及mix策略按shape生成各种stage、cooperative CTA与workspace配置。",
+      "strategy_ids": [
+        "resident-grid-barrier",
+        "ring-phase-tracking",
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_mqa_logits.hpp",
+      "blob": "5e95d142f609a60cf86b00345cada3b04da33434",
+      "line_count": 383,
+      "kind": "host JIT",
+      "description": "contiguous/paged MQA Q/KV/SF tensor maps、page尺寸与num heads，gather4使用SF二维box为page_kv×1。",
+      "strategy_ids": [
+        "tma-gather4",
+        "persistent-query-reuse",
+        "tmem-wide-load",
+        "warp-counted-mbarrier"
+      ],
+      "anchors": [
+        {
+          "symbol": "make_tma_2d_desc",
+          "line": 198
+        }
+      ]
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_sparse_mqa_logits.hpp",
+      "blob": "68c9138eb41df6bb31b68d94137c481c2ef9cb08",
+      "line_count": 202,
+      "kind": "host JIT",
+      "description": "sparse metadata/workspace容量、K split、page/unaligned KS条件，决定contiguous fastpath与generic gather。",
+      "strategy_ids": [
+        "parallel-merge-path",
+        "paired-query-kv-union",
+        "contiguous-kv-fastpath",
+        "async-copy-zero-fill"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm100_tf32_hc_prenorm_gemm.hpp",
+      "blob": "c39063cf6ab8a304aa075ad469a62212f157be57",
+      "line_count": 114,
+      "kind": "host JIT",
+      "description": "SM100 prenorm GEMM选择TF32/TMEM、split K和平方归约输出形状。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm90_bf16_gemm.hpp",
+      "blob": "7a90579138d5d994adf6b98381f00d47511fb937",
+      "line_count": 440,
+      "kind": "host JIT",
+      "description": "SM90 BF16 WGMMA shape、TMA swizzle/cluster/累加与grouped配置。",
+      "strategy_ids": [
+        "tma-cluster-multicast",
+        "matrix-fragment-store",
+        "tma-reduce-add"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm90_bmk_bnk_mn.hpp",
+      "blob": "2bda372666966a552244ba93d648543f257bb038",
+      "line_count": 100,
+      "kind": "host JIT",
+      "description": "SM90 batched reduce WGMMA、TMA descriptors与输出FP32累加路径。",
+      "strategy_ids": [
+        "work-partition",
+        "packed-atomic"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm90_fp8_gemm_1d1d.hpp",
+      "blob": "29f516c6d62f89b107b5b18fe3aa32c82e3ff7ff",
+      "line_count": 228,
+      "kind": "host JIT",
+      "description": "SM90双1D FP8 scale、K-group动态tensor map scratch以及TMA reduce-add写回选择。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "scale-hoisting",
+        "tma-reduce-add"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm90_fp8_gemm_1d2d.hpp",
+      "blob": "26b9a633d06eaf91c3e828b7b0b786768e878101",
+      "line_count": 354,
+      "kind": "host JIT",
+      "description": "SM90 1D/2D SF布局、tile config和WGMMA输出shape；有限scale分界由device模板分派。",
+      "strategy_ids": [
+        "runtime-fragment-specialization",
+        "scale-hoisting",
+        "wave-aware-tiling"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm90_fp8_mqa_logits.hpp",
+      "blob": "f8603138537456535ab8a4774ac98a3e8ad218ae",
+      "line_count": 238,
+      "kind": "host JIT",
+      "description": "SM90 MQA contiguous/paged、heads/nextN和blockKV shape，Q/KV独立TMA descriptor、metadata launch。",
+      "strategy_ids": [
+        "persistent-query-reuse",
+        "warp-metadata-cache",
+        "ragged-output-compaction"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/sm90_tf32_hc_prenorm_gemm.hpp",
+      "blob": "2dcee9a0e3b0343ec01eaf4073a7143fd356b3a7",
+      "line_count": 116,
+      "kind": "host JIT",
+      "description": "Hopper TF32 HC prenorm配置、splitK和独立平方和输出。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "work-partition"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/smxx_cublaslt.hpp",
+      "blob": "377ebc647bc6c6445456a6e4f5de5591d38c4e08",
+      "line_count": 237,
+      "kind": "host fallback",
+      "description": "cuBLASLt descriptor、handle/workspace与算法调用，对应无自定义kernel的fallback；外部benchmark须保持相同scale和输出。",
+      "strategy_ids": [
+        "tensor-core-dispatch"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/jit_kernels/impls/smxx_layout.hpp",
+      "blob": "61ea77d3e7f28e57d8359f00689dfd13ee4e4316",
+      "line_count": 319,
+      "kind": "host JIT",
+      "description": "选择FP32 transpose或UE8M0 pack路径，检查shape、stride、对齐与K-group布局。",
+      "strategy_ids": [
+        "layout-transform",
+        "packed-data-movement",
+        "vector-tail-predication"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/python_api.cpp",
+      "blob": "b9fb83adc1f54495b338b9f6e6bf4f052642d851",
+      "line_count": 53,
+      "kind": "host binding",
+      "description": "绑定模块初始化及API注册，无独立设备算术。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "csrc/runtime/jit.hpp",
+      "blob": "0a394de2bb010c06a9d1629d7cfdbbb038f8f0fc",
+      "line_count": 34,
+      "kind": "host runtime",
+      "description": "DeepJIT runtime lazy init及编译缓存入口；submodule实现不纳入first-party kernel清单。",
+      "strategy_ids": [],
+      "anchors": [
+        {
+          "symbol": "init_jit",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "path": "csrc/runtime/locality_domain.hpp",
+      "blob": "c68bf444b8c2709b1c624cc5f48d36a982a7082c",
+      "line_count": 110,
+      "kind": "host runtime",
+      "description": "SM100 locality-domain内存映射、粒度、分配与释放及探测；依赖硬件域支持及外部MLOPart服务。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": [
+        {
+          "symbol": "LocalityDomainAllocator",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "path": "csrc/runtime/mlopart.hpp",
+      "blob": "11d675fb71887e10fb8591ab56b430c81b679c1b",
+      "line_count": 41,
+      "kind": "host runtime",
+      "description": "MLOPart Python module桥接UUID、memory handle创建与release；不是CUDA kernel。",
+      "strategy_ids": [],
+      "anchors": [
+        {
+          "symbol": "create_memory",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "path": "csrc/runtime/runtime.hpp",
+      "blob": "2073c8f9d5f3b5850cd86f84232e887ef7f2aa86",
+      "line_count": 106,
+      "kind": "host runtime",
+      "description": "SM数与TC utilization配置、cuBLASLt stream workspace选择、locality domain信息与初始化生命周期。",
+      "strategy_ids": [
+        "wave-aware-tiling"
+      ],
+      "anchors": [
+        {
+          "symbol": "Runtime",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "csrc/utils/compatibility.hpp",
+      "blob": "a327753200bf80b98cec9700fd3de7a354f51ad3",
+      "line_count": 12,
+      "kind": "host util",
+      "description": "PyTorch/CUDA API版本兼容封装，减少版本差异对调用的影响。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "csrc/utils/exception.hpp",
+      "blob": "8b5eb0b7956e3c4fc2b9fc4072aaf52941854ddf",
+      "line_count": 67,
+      "kind": "host util",
+      "description": "异常和host断言，无设备优化机制。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "csrc/utils/layout.hpp",
+      "blob": "de2b9ecc02ea98ca54396789cc568016df5a2ff4",
+      "line_count": 172,
+      "kind": "host util",
+      "description": "检查tensor major/stride、contiguity、TMA address/stride对齐及SF物理布局约束。",
+      "strategy_ids": [
+        "layout-transform",
+        "vector-tail-predication"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "csrc/utils/math.hpp",
+      "blob": "19a86c3890d85b43c6b0c5e14b5900e757b24e1c",
+      "line_count": 29,
+      "kind": "host util",
+      "description": "host ceil-div/align、整数和shape辅助计算，生成kernel合法参数。",
+      "strategy_ids": [
+        "index-simplification"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/__init__.py",
+      "blob": "e1a2dc57c54225c0508faf41c3039729f1bc8cc3",
+      "line_count": 132,
+      "kind": "Python API",
+      "description": "导入JIT绑定及公开入口、按环境初始化runtime；host启动与设备kernel分离。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/comm/barrier.cuh",
+      "blob": "73c117c8fd802d3c1cd7448d71450039e9a9eab8",
+      "line_count": 96,
+      "kind": "device helper",
+      "description": "grid高位tag循环barrier、NVLink两个signal槽与交替正负计数，release/acquire排序；cluster relaxed arrival只用于有独立排序保障场景。",
+      "strategy_ids": [
+        "resident-grid-barrier",
+        "nvlink-alternating-barrier",
+        "relaxed-cluster-barrier"
+      ],
+      "anchors": [
+        {
+          "symbol": "grid_sync",
+          "line": 33
+        },
+        {
+          "symbol": "nvlink_barrier",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/compile.cuh",
+      "blob": "e93c43fb77049ef91ca34490657db28bc132783b",
+      "line_count": 18,
+      "kind": "编译 helper",
+      "description": "按CUDA编译环境开放设备实现与host兼容路径；无独立性能机制。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/cute_tie.cuh",
+      "blob": "a3a8b62a2823835d14fbbfc26dd603680f2c5a02",
+      "line_count": 50,
+      "kind": "编译 helper",
+      "description": "CuTe tuple解构和编译器版本兼容包装，辅助JIT模板代码。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/exception.cuh",
+      "blob": "78acf74755f9f1293b50198fbd74d96873354bc3",
+      "line_count": 43,
+      "kind": "编译 helper",
+      "description": "静态、设备debug和trap断言控制；release与debug性能不可直接相比。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/math.cuh",
+      "blob": "e38cedef01998eca160120434cf077202e4228bb",
+      "line_count": 285,
+      "kind": "device helper",
+      "description": "BF16x2 abs/max树、power-of-two reciprocal的bit构造、精确BF16域scale与FP8 packed conversion；warp/CTA scan、float fmax lowering、quartet hash。",
+      "strategy_ids": [
+        "bf16-domain-quantization",
+        "power-of-two-scale-selection",
+        "packed-max-bf16",
+        "packed-mul-bf16",
+        "parallel-prefix-scan",
+        "warp-reduction",
+        "special-function",
+        "packed-rs-fp8-e4m3-x4",
+        "quartet-hash-reduction"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_packed_bf16_amax",
+          "line": 112
+        },
+        {
+          "symbol": "scale_bf16x2_into_fp8x4",
+          "line": 129
+        },
+        {
+          "symbol": "get_ue8m0_sf_exp",
+          "line": 140
+        },
+        {
+          "symbol": "partial_hash",
+          "line": 177
+        },
+        {
+          "symbol": "cta_exclusive_sum",
+          "line": 212
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/packing.cuh",
+      "blob": "6f54674eb228dfac4d24f28e0534d380bc3258ac",
+      "line_count": 14,
+      "kind": "device helper",
+      "description": "FP4两个逻辑元素共享1 byte的SMEM pack factor，索引与byte stride显式区分。",
+      "strategy_ids": [
+        "quantized-representation",
+        "packed-data-movement"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_smem_pack_factor",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/ring_pipeline.cuh",
+      "blob": "3836a27cf4c27f7d68f06c9b1d261de3560ce67b",
+      "line_count": 40,
+      "kind": "device helper",
+      "description": "维护stage/phase，有界step最多绕环一次，2幂用位运算，其余用条件减法与phase toggle。",
+      "strategy_ids": [
+        "ring-phase-tracking",
+        "multistage-pipeline"
+      ],
+      "anchors": [
+        {
+          "symbol": "RingPipeline",
+          "line": 14
+        },
+        {
+          "symbol": "advance",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/tma_copy.cuh",
+      "blob": "286bf6470d97c6b1771a25a1735f5a56255c869f",
+      "line_count": 106,
+      "kind": "device helper",
+      "description": "2–5D TMA dispatch按swizzle atom切分; SM90 rank0 multicast，SM100 2SM TMA；packed sub-byte逻辑地址与物理尺寸分离，cache hint模板化。",
+      "strategy_ids": [
+        "tma-load",
+        "tma-cluster-multicast",
+        "tcgen05-two-cta-umma",
+        "smem-swizzle",
+        "l2-streaming-eviction-hint"
+      ],
+      "anchors": [
+        {
+          "symbol": "copy_nd",
+          "line": 46
+        },
+        {
+          "symbol": "get_inner_block_atom_size",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/types.cuh",
+      "blob": "506755020771d4aa294b41a56aecdd749ed8a214",
+      "line_count": 60,
+      "kind": "编译 helper",
+      "description": "GEMM类型、精度recipe、epilogue args与设备locality domain常数，支撑编译期选择。",
+      "strategy_ids": [
+        "compact-grouped-layout",
+        "quantized-representation"
+      ],
+      "anchors": [
+        {
+          "symbol": "EpilogueOperatorArgs",
+          "line": 47
+        },
+        {
+          "symbol": "GemmType",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/common/utils.cuh",
+      "blob": "08402888a2c47100185427234174e28eb65b5bb2",
+      "line_count": 52,
+      "kind": "device helper",
+      "description": "Vectorized选择4/8/16B宽度，TMEM column allocation按32–512二次幂对齐；PatternVisitor封装地址映射。",
+      "strategy_ids": [
+        "vectorized-load-store",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "Vectorized",
+          "line": 25
+        },
+        {
+          "symbol": "get_num_aligned_tmem_cols",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/epilogue/operators.cuh",
+      "blob": "a11078814146115563af10279b875effe2210a43",
+      "line_count": 431,
+      "kind": "device helper",
+      "description": "bias双寄存器预取、alpha packed FP32、动态FP8 clamp/计数，BF16x2 packed mask累加、max后clamp，grid tag初始化、SF四字节合并；quartet hash保证随机舍入的布局对应关系。",
+      "strategy_ids": [
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "bf16-domain-quantization",
+        "packed-min-xorsign-bf16",
+        "packed-data-movement",
+        "software-prefetch",
+        "register-double-buffer",
+        "packed-rs-fp8-e4m3-x4",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
+      ],
+      "anchors": [
+        {
+          "symbol": "CastToFP8WithClamp",
+          "line": 247
+        },
+        {
+          "symbol": "prepare_fp8",
+          "line": 273
+        },
+        {
+          "symbol": "AddBias",
+          "line": 58
+        },
+        {
+          "symbol": "StochasticRoundToFP8",
+          "line": 336
+        },
+        {
+          "symbol": "StochasticRoundToBF16",
+          "line": 180
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/epilogue/sm100_mega_gate.cuh",
+      "blob": "64f9cbe8b047f7ef919c8436f8ba3aa882d52445",
+      "line_count": 255,
+      "kind": "device helper",
+      "description": "sqrt-softplus向量独立exp/log，splitK partial合并后激活，native float redux max与top-k选expert；score TMEM到寄存器。",
+      "strategy_ids": [
+        "warp-fp32-native-max",
+        "hierarchical-topk-merge",
+        "special-function",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sqrt_softplus",
+          "line": 19
+        },
+        {
+          "symbol": "reduce_max_sync",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/epilogue/sm100_mega_mhc_forward.cuh",
+      "blob": "345da7b9675c7785692364c437ef533e50330aa4",
+      "line_count": 345,
+      "kind": "device helper",
+      "description": "fused RMSNorm、mix activation、BF16域FP8量化与vectorized L2 eviction读；平方直接累加在对应impl中。",
+      "strategy_ids": [
+        "bf16-domain-quantization",
+        "l2-streaming-eviction-hint",
+        "kernel-fusion",
+        "hierarchical-reduction"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_packed_bf16_amax",
+          "line": 274
+        },
+        {
+          "symbol": "ld_evict_first",
+          "line": 196
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/epilogue/sm100_store_cd.cuh",
+      "blob": "9e08201f01a573939e54820405deb5cd3a8dabbd",
+      "line_count": 193,
+      "kind": "device helper",
+      "description": "TMEM宽load、反向store顺序先读重叠列，早发overlap/full-empty barrier; fuse bias/alpha/FP8 cast和SF word，分stage TMA写回。",
+      "strategy_ids": [
+        "tmem-wide-load",
+        "tma-store-overlap",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "packed-data-movement"
+      ],
+      "anchors": [
+        {
+          "symbol": "kNumOverlapLoads",
+          "line": 89
+        },
+        {
+          "symbol": "reverse_store_order",
+          "line": 29
+        },
+        {
+          "symbol": "tmem_overlap_barrier",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/epilogue/sm100_store_cd_swap_ab.cuh",
+      "blob": "067ae36b034ece9fac813b8ed3bd1258eafcc811",
+      "line_count": 221,
+      "kind": "device helper",
+      "description": "swapAB输出fragment重排, TMEM逆序读取重叠列；每组scale跨lane归约、STMatrix/shared store及TMA输出。",
+      "strategy_ids": [
+        "wgmma-swap-ab-skinny",
+        "tmem-wide-load",
+        "matrix-fragment-store",
+        "bf16-domain-quantization",
+        "tma-store-overlap"
+      ],
+      "anchors": [
+        {
+          "symbol": "reverse_store_order",
+          "line": 30
+        },
+        {
+          "symbol": "tmem_overlap_barrier",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.cuh",
+      "blob": "c05e9abfb9830d993459d906ec889a60a731977e",
+      "line_count": 1852,
+      "kind": "kernel 定义",
+      "description": "小M的单CTA weight-stationary、细N tile与split-K，通过device helper融合GEMM、残差、RMSNorm及partial计数；UMMA专属。 复查：共用add/norm epilogue用mixed BF16累加与平方和，WS UMMA小M与普通UMMA的专属形状由helper分派。 2-CTA N分片pipeline，raw-add和norm阶段、可选TMA残差写回与独立B stage；共享helper。 复查：peer CTA sumsq用st.async DSM transaction，完整局部ready后归并；2CTA与TMEM读回是独立机制。 Direct-TMEM epilogue pingpong与双CD buffer，交错残差与norm处理。 复查：CD pingpong复用与packed BF16残差/平方归约，TMEM宽load依输出fragment。 whole-row路径由同一工作组持有完整行、复用A与残差pages，独立A/B ring stages，省跨行中间写回。 复查：直接BF16输入FP32累加与norm统计，whole-row保持完整row生命周期。",
+      "strategy_ids": [
+        "cta-tiling",
+        "work-partition",
+        "register-reuse",
+        "last-cta-finalization",
+        "kernel-fusion",
+        "tma-load",
+        "tma-store",
+        "bf16-direct-fp32-accumulate",
+        "tmem-wide-load",
+        "multistage-pipeline",
+        "warp-specialization",
+        "smem-storage-reuse",
+        "cluster-distributed-reduction",
+        "tma-store-overlap",
+        "async-cluster-store",
+        "tcgen05-two-cta-umma",
+        "smem-double-buffer",
+        "register-double-buffer",
+        "thread-tiling",
+        "global-activation-ring"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_small_impl",
+          "line": 1778
+        },
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_impl",
+          "line": 1797
+        },
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_pingpong_impl",
+          "line": 1816
+        },
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_add_norm_n1024_k2816_whole_row_impl",
+          "line": 1835
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024.cuh",
+      "blob": "6f6b6dd841f060ac4fd97272ffe60151dce1ff44",
+      "line_count": 66,
+      "kind": "kernel 定义",
+      "description": "小M add-norm helper增加bias参数；split-K、weight-stationary与融合bias/residual/norm。 复查：bias/res用shared helper，BF16 cast/add/norm保持FP32累加。 2-CTA pipeline同共享helper，GEMM+bias+残差+RMSNorm融合，TMA写回和多stage。 复查：2CTA GEMM与add/norm helper的独立stage输出。 whole-row融合bias及norm，A/B独立stage、CD pages循环利用。 复查：whole-row bias与norm共享辅助路径。",
+      "strategy_ids": [
+        "work-partition",
+        "cta-tiling",
+        "kernel-fusion",
+        "register-reuse",
+        "tmem-wide-load",
+        "bf16-direct-fp32-accumulate",
+        "multistage-pipeline",
+        "warp-specialization",
+        "tma-store-overlap",
+        "tcgen05-two-cta-umma",
+        "thread-tiling",
+        "smem-storage-reuse"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024_small_impl",
+          "line": 8
+        },
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024_impl",
+          "line": 28
+        },
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024_whole_row_impl",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_gemm_nt_with_swiglu_n5632_k1024.cuh",
+      "blob": "e76fdec6dcffcb51b7d8dc68bfec60a68108a5a3",
+      "line_count": 887,
+      "kind": "kernel 定义",
+      "description": "小M/大M形状分派，N-fastest tile遍历复用A，UMMA/TMEM 2-CTA，SwiGLU与TMA写回融合。 复查：N-fastest tile减少A strip L2重复读，UMMA/TMEM专属。",
+      "strategy_ids": [
+        "block-swizzle",
+        "wave-aware-tiling",
+        "warp-specialization",
+        "smem-double-buffer",
+        "kernel-fusion",
+        "tma-store-overlap",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bf16_gemm_nt_with_swiglu_n5632_k1024_impl",
+          "line": 110
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_bf16_newton_schulz.cuh",
+      "blob": "f98176c119e8bed800c720e5057ff3f8baff12ae",
+      "line_count": 713,
+      "kind": "kernel 定义",
+      "description": "Newton-Schulz polynomial elementwise融合系数与矩阵tile操作，利用对称性；UMMA/TMEM路径在另一个入口。 两套TMEM accumulator及输出slot、固定K次序、三角对称tile、跨CTA TMA/UMMA主循环与独立epilogue。 复查：scheduler st.async task分发；两套accumulator和输出slot分别跟踪其完成。",
+      "strategy_ids": [
+        "symmetric-tile-pruning",
+        "fused-arithmetic",
+        "vectorized-load-store",
+        "kernel-fusion",
+        "smem-double-buffer",
+        "register-double-buffer",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tma-store-overlap",
+        "async-cluster-store",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "bf16_newton_schulz_polynomial_impl",
+          "line": 245
+        },
+        {
+          "symbol": "sm100_bf16_newton_schulz_impl",
+          "line": 290
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_fp8_gemm_nt_segmented_k256.cuh",
+      "blob": "d8dc6a2626094288270d5efd9a83a599ee9df433",
+      "line_count": 413,
+      "kind": "kernel 定义",
+      "description": "分段K256 FP8 per-32 UE8M0 scale、shared SF transpose后UTCCP，双TMEM accumulator与TMA输出pipeline。 复查：TMEM accumulator列与SF TMEM存在有界overlap，epilogue逆序先读overlap列；共享epilogue operator支持动态FP8 cast等。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "packed-low-fp-extension",
+        "layout-transform",
+        "smem-double-buffer",
+        "multistage-pipeline",
+        "tma-store-overlap",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_fp8_gemm_nt_segmented_k256_impl",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_v41f_qkv_lora.cuh",
+      "blob": "82b0d812826f6d43ddd7aa0a77947952e2b70a10",
+      "line_count": 585,
+      "kind": "kernel 定义",
+      "description": "QKV LoRA projection splitK，TMA尾部补零，五Q warp+一KV warp融合输出epilogue及不同projection布局。 复查：checkpoint跨split readiness counter隔离cache line；Q/KV BF16域amax和FP8 pack及TMEM重叠列。",
+      "strategy_ids": [
+        "work-partition",
+        "vector-tail-predication",
+        "warp-specialization",
+        "kernel-fusion",
+        "layout-transform",
+        "atomic-counter-isolation",
+        "bf16-domain-quantization",
+        "tmem-wide-load",
+        "tcgen05-two-cta-umma"
+      ],
+      "anchors": [
+        {
+          "symbol": "v41f_qkv_lora_kernel",
+          "line": 511
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/experimental/sm100_v41f_wv_o_proj.cuh",
+      "blob": "fec9f8f3e20b3fd5ff9205b519f81265198bc3fe",
+      "line_count": 351,
+      "kind": "kernel 定义",
+      "description": "WV/O projection 2CTA UMMA，TMA搬运、局部融合输出与流水。 复查：Wv/O投影逐fragment BF16 pow2 scale量化、packed E4M3输出。",
+      "strategy_ids": [
+        "tensor-core-dispatch",
+        "multistage-pipeline",
+        "warp-specialization",
+        "kernel-fusion",
+        "tcgen05-two-cta-umma",
+        "bf16-domain-quantization",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "v41f_wv_o_proj_kernel",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bf16_gemm.cuh",
+      "blob": "237f5fd7b63d5217f3125584f40f118637247726",
+      "line_count": 436,
+      "kind": "kernel 定义",
+      "description": "普通/分组BF16 GEMM，TMA、UMMA/TMEM、warp分工、swapAB、epilogue类融合bias/alpha。 复查：单/双CTA UMMA形状，TMEM direct epilogue可选择bias/alpha/FP8 clamp和计数。",
+      "strategy_ids": [
+        "cta-tiling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tma-load",
+        "tma-store",
+        "kernel-fusion",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bf16_gemm_impl",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bf16_mega_gate.cuh",
+      "blob": "820ad623851b6fcdde4a7cd39743886f0c425b87",
+      "line_count": 447,
+      "kind": "kernel 定义",
+      "description": "Mega Gate融合routing GEMM、expert selection及gate输出，UMMA和独立epilogue pipeline。 复查：MegaGate score加载后使用native FP32 redux、sqrt-softplus和splitK合并；top-k在激活后处理。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "hierarchical-topk-merge",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tensor-core-dispatch",
+        "warp-fp32-native-max",
+        "tmem-wide-load",
+        "tcgen05-two-cta-umma"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bf16_mega_gate_impl",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bf16_mega_moe_inference.cuh",
+      "blob": "a7af847bf3ff9f9e3bbfb1ba635e0ae6c69cea99",
+      "line_count": 1409,
+      "kind": "kernel 定义",
+      "description": "BF16 MegaMoE把dispatch、L1、SwiGLU、L2和combine融成persistent task pipeline，NVLink barrier与symmetric缓冲、direct peer索引。 复查：dispatch SMEM bulk init及descriptor-free bulk pull，L2 readiness XOR generation缓存，跨rank双signal slot/barrier，BF16 combine直接累加FP32。",
+      "strategy_ids": [
+        "peer-indexed-load",
+        "nvlink-two-shot-allreduce",
+        "global-activation-ring",
+        "resident-grid-barrier",
+        "runtime-task-balancing",
+        "kernel-fusion",
+        "warp-specialization",
+        "peer-compute-overlap",
+        "cached-readiness-mask",
+        "shared-bulk-zero",
+        "async-cluster-store",
+        "nvlink-alternating-barrier",
+        "bf16-direct-fp32-accumulate",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bf16_mega_moe_inference_impl",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_bmk_bnk_mn.cuh",
+      "blob": "13bb087232772ac1e9d65997f733164ed5827c49",
+      "line_count": 271,
+      "kind": "kernel 定义",
+      "description": "batched bmk×bnk归并，UMMA/TMEM和TMA输出；同类H20用WGMMA与atomic累加。 复查：UMMA/TMEM和STSM/TMA分swizzle atom的流水。",
+      "strategy_ids": [
+        "work-partition",
+        "tensor-core-dispatch",
+        "warp-specialization",
+        "multistage-pipeline",
+        "tma-reduce-add",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_bmn_bnk_mn_gemm_impl",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_fp8_fp4_gemm_1d1d.cuh",
+      "blob": "014ee3887d0331c173b64e3726b2c1aa4fa2b73a",
+      "line_count": 584,
+      "kind": "kernel 定义",
+      "description": "FP8/FP4 block-scaled MMA、packed UE8M0、动态swapAB、TMA ring与TMEM epilogue。 复查：SF先TMA以覆盖A/B搬运；overlap列的epilogue早释放与逆序读取，输出可选择packed FP8 clamp/stochastic。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "packed-low-fp-extension",
+        "layout-transform",
+        "warp-specialization",
+        "multistage-pipeline",
+        "quantized-representation",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_fp8_fp4_gemm_1d1d_impl",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_fp8_fp4_mega_moe_inference.cuh",
+      "blob": "2f2d3345b28f2bfce5cfbab003b65257cdc61f06",
+      "line_count": 1629,
+      "kind": "kernel 定义",
+      "description": "FP8/FP4 MegaMoE，symmetric rank映射、dispatch与L1/L2 interleave、scale/activation fused epilogue、NVLink combine。 复查：L1→L2 readiness XOR与pending cache；bulk pull/zero init、异步DSM task、L2 evict-first combine写、BF16 combine转FP32累加及交替NVLink barrier。",
+      "strategy_ids": [
+        "block-scaled-mma",
+        "peer-indexed-load",
+        "peer-compute-overlap",
+        "global-activation-ring",
+        "resident-grid-barrier",
+        "runtime-task-balancing",
+        "kernel-fusion",
+        "power-of-two-scale-selection",
+        "cached-readiness-mask",
+        "shared-bulk-zero",
+        "async-cluster-store",
+        "nvlink-alternating-barrier",
+        "bf16-direct-fp32-accumulate",
+        "l2-streaming-eviction-hint",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_fp8_fp4_mega_moe_inference_impl",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_locality_domain.cuh",
+      "blob": "02713a3726727fdd4c11c3e1a23c0f16193556f6",
+      "line_count": 26,
+      "kind": "kernel 定义",
+      "description": "SM100 locality domain指针chase测局部内存延迟，服务MLOPart/域感知调度；H20无该域机制扩展。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": [
+        {
+          "symbol": "locality_domain_probe_chase",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_mega_mhc_inference.cuh",
+      "blob": "75d22924cb483f9a499d17be16e69b7e1cb381dc",
+      "line_count": 666,
+      "kind": "kernel 定义",
+      "description": "Mega mHC的post/pre、mix统计与RMSNorm融合，warp/cluster分工、TMEM与多stage处理。 复查：Fn/A/TMEM/coef/Post独立RingPipeline，BF16平方直接累加FP32、BF16域量化与evict-first输入读取。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "cluster-distributed-reduction",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-reuse",
+        "ring-phase-tracking",
+        "bf16-direct-fp32-accumulate",
+        "bf16-domain-quantization",
+        "l2-streaming-eviction-hint",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_mega_mhc_impl",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_mqa_logits.cuh",
+      "blob": "9ee7835ee462a5fed7d78e3b35143b39fd297cec",
+      "line_count": 609,
+      "kind": "kernel 定义",
+      "description": "非paged MQA wrapper调用共用device pipeline，TMA、UMMA、权重ReLU/归约，压缩范围输出。 复查：Q/KV/TMEM独立ring与counted Q release；TMEM最后load后早释放。 paged MQA wrapper，page table与Q/KV任务调度、独立Q/KV生命周期、压缩输出；2CTA/TMEM为专属。 复查：SF page四路gather4、剩余row回退普通TMA，Q/KV producer共享page处理与早释放TMEM。",
+      "strategy_ids": [
+        "warp-specialization",
+        "multistage-pipeline",
+        "quantized-representation",
+        "kernel-fusion",
+        "ragged-output-compaction",
+        "sparse-tile-elision",
+        "ring-phase-tracking",
+        "warp-counted-mbarrier",
+        "tmem-wide-load",
+        "indirect-tile-load",
+        "runtime-task-balancing",
+        "warp-metadata-cache",
+        "persistent-query-reuse",
+        "tma-gather4"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_mqa_logits",
+          "line": 546
+        },
+        {
+          "symbol": "sm100_paged_mqa_logits",
+          "line": 581
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_sparse_mqa_logits.cuh",
+      "blob": "664622da3628d899865dde5deaaee74354fff6d4",
+      "line_count": 688,
+      "kind": "kernel 定义",
+      "description": "稀疏非paged MQA wrapper，按选中KV index获取tile，hierarchical sparse元数据、异步搬运和归约。 复查：metadata header、SF copy、KV、TMEM各自生命周期；partial vector的cp.async zfill与contiguous split fastpath，两个Q共享KV union。 paged sparse MQA将逻辑KV索引映射到物理page，稀疏task map，UMMA归约和压缩输出。 复查：paged sparse索引映射physical页后判断连续split及partial tail，generic/copy fastpath共用barrier协议。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "indirect-tile-load",
+        "runtime-task-balancing",
+        "warp-specialization",
+        "multistage-pipeline",
+        "kernel-fusion",
+        "ring-phase-tracking",
+        "warp-counted-mbarrier",
+        "tmem-wide-load",
+        "async-copy-zero-fill",
+        "contiguous-kv-fastpath",
+        "paired-query-kv-union",
+        "warp-metadata-cache",
+        "ragged-output-compaction"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_sparse_mqa_logits",
+          "line": 650
+        },
+        {
+          "symbol": "sm100_paged_sparse_mqa_logits",
+          "line": 670
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm100_tf32_hc_prenorm_gemm.cuh",
+      "blob": "810644f5d0c8ff9fcbf8a4d478504cb0e07030e8",
+      "line_count": 376,
+      "kind": "kernel 定义",
+      "description": "TF32 HC prenorm GEMM融合平方和、projection及TMA epilogue，TMEM路径架构专属；TF32语义同Hopper。 复查：TMEM读取与平方和/投影输出路径，架构专属TMEM。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "kernel-fusion",
+        "hierarchical-reduction",
+        "multistage-pipeline",
+        "tma-store",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_tf32_hc_prenorm_gemm_impl",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_bf16_gemm.cuh",
+      "blob": "7d7785874b1a2e6ce3998080a9c688ebf9095c11",
+      "line_count": 399,
+      "kind": "kernel 定义",
+      "description": "BF16 WGMMA：prefetch tensor map、persistent swizzled scheduler、条件cluster TMA multicast、环形barrier、warpgroup register配额、适应M尾、合并K stages；STMatrix BF16与TMA reduce-add/store，延迟store wait。 复查：full/empty barrier只初始化一次，stage与phase循环；descriptor broadcast已在实际WGMMA demo验证。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "tma-cluster-multicast",
+        "relaxed-cluster-barrier",
+        "warp-uniform-registers",
+        "persistent-scheduling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "async-granularity",
+        "vector-tail-predication",
+        "smem-swizzle",
+        "matrix-fragment-store",
+        "tma-reduce-add",
+        "tma-store-overlap",
+        "tensor-core-dispatch",
+        "programmatic-dependent-launch",
+        "ring-phase-tracking"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_bf16_gemm_impl",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_bmk_bnk_mn.cuh",
+      "blob": "11977cd30477d02f511e6b5d02d081b879076c38",
+      "line_count": 182,
+      "kind": "kernel 定义",
+      "description": "batched bmk,bnk->mn WGMMA，TMA descriptor预取、producer/consumer warpgroup、逐K stage，float2原子合并batch结果。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "tensor-core-dispatch",
+        "work-partition",
+        "packed-atomic",
+        "programmatic-dependent-launch"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_bmn_bnk_mn_gemm_impl",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_gemm_1d1d.cuh",
+      "blob": "087931a8dba70efd41a459c846841113c487305e",
+      "line_count": 362,
+      "kind": "kernel 定义",
+      "description": "FP8双1D scale GEMM，K-grouped动态address/shape tensor map，等in-flight drain再proxy release/acquire；多stage WGMMA partial加scale、TMA reduce-add输出/延迟wait。 复查：descriptor更新前drain旧stage，支持phase边界与K-group SF独立offset。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "tma-descriptor-prefetch",
+        "tma-cluster-multicast",
+        "relaxed-cluster-barrier",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "persistent-scheduling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "scale-hoisting",
+        "mixed-precision",
+        "tma-reduce-add",
+        "tma-store-overlap",
+        "selective-synchronization",
+        "quantized-representation",
+        "programmatic-dependent-launch",
+        "ring-phase-tracking"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_fp8_gemm_1d1d_impl",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_gemm_1d2d.cuh",
+      "blob": "5851b6dad1d18b25dedf12afc23aa89ec668e373",
+      "line_count": 452,
+      "kind": "kernel 定义",
+      "description": "FP8 1D×2D scale，B scale预读和有限case编译期dispatch；每阶段WGMMA fresh partial再CUDA-core scale promotion，最后STMatrix及TMA store。 复查：B scale预载并用dispatch_num_former_iters把有限N边界变为编译期常量，减少热循环FSEL。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "tma-cluster-multicast",
+        "relaxed-cluster-barrier",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "warp-specialization",
+        "register-budget",
+        "multistage-pipeline",
+        "persistent-scheduling",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "software-prefetch",
+        "loop-unroll",
+        "scale-hoisting",
+        "mixed-precision",
+        "matrix-fragment-store",
+        "tma-store-overlap",
+        "programmatic-dependent-launch",
+        "runtime-fragment-specialization",
+        "ring-phase-tracking"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_fp8_gemm_1d2d_impl",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_mqa_logits.cuh",
+      "blob": "f7db26be7db92225a85c852eaccdb18890845d9d",
+      "line_count": 324,
+      "kind": "kernel 定义",
+      "description": "非paged FP8 MQA：Q/weight按query tile一次load，对KV独立stage，WGMMA后做ReLU/head reduction/scale，逻辑有效KV span直接写压缩logits。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "persistent-query-reuse",
+        "persistent-scheduling",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-budget",
+        "quantized-representation",
+        "scale-hoisting",
+        "warp-reduction",
+        "subwarp-mapping",
+        "kernel-fusion",
+        "ragged-output-compaction",
+        "sparse-tile-elision",
+        "programmatic-dependent-launch"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_fp8_mqa_logits",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_fp8_paged_mqa_logits.cuh",
+      "blob": "f388b9808e85efd9d730c37713a8224c81cc07d9",
+      "line_count": 334,
+      "kind": "kernel 定义",
+      "description": "paged FP8 MQA，按Q变化刷新缓存，warp预取page table索引并shuffle广播，Q/KV独立barrier；math WG各自负责KV group，FP8 WGMMA+head归约压缩输出。",
+      "strategy_ids": [
+        "tma-descriptor-prefetch",
+        "warp-metadata-cache",
+        "persistent-query-reuse",
+        "warp-uniform-registers",
+        "grid-constant-parameters",
+        "indirect-tile-load",
+        "runtime-task-balancing",
+        "warp-specialization",
+        "multistage-pipeline",
+        "register-budget",
+        "scale-hoisting",
+        "warp-reduction",
+        "kernel-fusion",
+        "ragged-output-compaction",
+        "programmatic-dependent-launch"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_fp8_paged_mqa_logits",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/sm90_tf32_hc_prenorm_gemm.cuh",
+      "blob": "894b2211a8d18bf55267db316f08dff36395ebf1",
+      "line_count": 295,
+      "kind": "kernel 定义",
+      "description": "TF32 HC prenorm：BF16 A fragment LDSM转FP32寄存器，转置后WGMMA RS，融合平方和归约、splitK、TMA store；避免中间norm写回。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "matrix-fragment-load",
+        "wgmma-operand-placement",
+        "wgmma-async-overlap",
+        "layout-transform",
+        "tma-load",
+        "tma-store",
+        "warp-specialization",
+        "multistage-pipeline",
+        "hierarchical-reduction",
+        "kernel-fusion",
+        "work-partition",
+        "programmatic-dependent-launch"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_tf32_hc_prenorm_gemm_impl",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/impls/smxx_layout.cuh",
+      "blob": "57b11f34ced940b6f68936d8cd362f761db1fe63",
+      "line_count": 295,
+      "kind": "kernel 定义",
+      "description": "FP32 scale factor转为TMA对齐的MN-major布局，宽读、shared padding转置，按尺寸选择小tile和边界路径。 FP32 scale转置+提取指数打包一次完成，PSUM valid范围、TMA对齐、shared padding和宽载入，尾部补零。 按K group实际offset与SF宽度取指数并pack，避免先展开转换；mask空组、尾及向量化输入。",
+      "strategy_ids": [
+        "layout-transform",
+        "vectorized-load-store",
+        "smem-padding",
+        "shared-memory-staging",
+        "vector-tail-predication",
+        "grid-constant-parameters",
+        "programmatic-dependent-launch",
+        "packed-data-movement",
+        "kernel-fusion",
+        "power-of-two-scale-selection",
+        "compact-grouped-layout"
+      ],
+      "anchors": [
+        {
+          "symbol": "transpose_fp32",
+          "line": 12
+        },
+        {
+          "symbol": "transpose_and_pack_fp32_into_ue8m0",
+          "line": 78
+        },
+        {
+          "symbol": "pack_fp32_into_ue8m0",
+          "line": 195
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/barrier.cuh",
+      "blob": "fb21f257313f52f31e5e463aba5e649b3ad6cad0",
+      "line_count": 36,
+      "kind": "device layout",
+      "description": "固定多grid计数器与两个NVLink信号槽；四态+1/-1协议由comm/barrier消费。",
+      "strategy_ids": [
+        "nvlink-alternating-barrier",
+        "resident-grid-barrier"
+      ],
+      "anchors": [
+        {
+          "symbol": "BarrierSignals",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/gemm.cuh",
+      "blob": "7cb36611ae306d56a683868496b9469673e61d3d",
+      "line_count": 67,
+      "kind": "device layout",
+      "description": "按A/B/SF、CD、barrier分配对齐stage；TMEM full/empty及overlap barrier与输出buffer资源预算。",
+      "strategy_ids": [
+        "smem-storage-reuse",
+        "multistage-pipeline",
+        "tmem-wide-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "SharedStorage",
+          "line": 15
+        },
+        {
+          "symbol": "tmem_overlap_barriers",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/mega_gate.cuh",
+      "blob": "1044a11d582048972e1afc033b308d6a423ef926",
+      "line_count": 110,
+      "kind": "device layout",
+      "description": "MegaGate score及topk scratch和barrier布局，按expert组与split配置分配。",
+      "strategy_ids": [
+        "hierarchical-topk-merge",
+        "work-partition"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/mega_mhc.cuh",
+      "blob": "cd33943540cecfdd3b38fb6178ea6bebe677ed5c",
+      "line_count": 186,
+      "kind": "device layout",
+      "description": "mix/partial/split scratch及Fn/A/TMEM/Post独立stage和barrier，控制合并归约生命周期。",
+      "strategy_ids": [
+        "multistage-pipeline",
+        "resident-grid-barrier",
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/mega_moe_inference.cuh",
+      "blob": "b656be083769838286b12834649c5a1f718910ae",
+      "line_count": 462,
+      "kind": "device layout",
+      "description": "symmetric缓冲、dispatch/combine元数据、activation和SF ring容量、task readiness及对齐，依赖generation parity。",
+      "strategy_ids": [
+        "global-activation-ring",
+        "cached-readiness-mask",
+        "peer-indexed-load",
+        "contiguous-range-reservation"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/mqa_logits.cuh",
+      "blob": "78beb5b99ac5f2db158b4f9a6013a1e5ebe2c297",
+      "line_count": 67,
+      "kind": "device layout",
+      "description": "Q/KV/SF/weights及TMEM分别组织stage，padding alignment和producer/consumer barrier组合。",
+      "strategy_ids": [
+        "persistent-query-reuse",
+        "multistage-pipeline",
+        "smem-padding"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/sparse_mqa_logits.cuh",
+      "blob": "f9293cc5118a28247d7cc13bbb509f0f90efa2ef",
+      "line_count": 156,
+      "kind": "device layout",
+      "description": "KVBlockInfo同时pack两Q slot，header标记contiguous和partial尾；workspace独立128B counter cache line。",
+      "strategy_ids": [
+        "paired-query-kv-union",
+        "contiguous-kv-fastpath",
+        "atomic-counter-isolation",
+        "packed-data-movement"
+      ],
+      "anchors": [
+        {
+          "symbol": "KVBlockInfo",
+          "line": 63
+        },
+        {
+          "symbol": "KVSplitHeader",
+          "line": 31
+        },
+        {
+          "symbol": "WorkspaceState",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/layout/sym_buffer.cuh",
+      "blob": "bc9dc61c8ce0b00158207b3650ae3efe88b4131e",
+      "line_count": 44,
+      "kind": "device layout",
+      "description": "symmetric rank地址偏移保存，device按rank映射同一逻辑地址，单rank编译期直接返回。",
+      "strategy_ids": [
+        "peer-indexed-load",
+        "nvlink-alternating-barrier"
+      ],
+      "anchors": [
+        {
+          "symbol": "SymBuffer",
+          "line": 10
+        },
+        {
+          "symbol": "map",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/mma/sm100.cuh",
+      "blob": "f21a09eb7c09b4e99bb17c292f899b935f769e20",
+      "line_count": 160,
+      "kind": "device helper",
+      "description": "UMMA descriptor编码与low word增量，2CTA/SM100 scale UTCCP/packed FP4 addressing；TMEM指令见ptx/tcgen05。",
+      "strategy_ids": [
+        "tcgen05-two-cta-umma",
+        "block-scaled-mma",
+        "smem-swizzle",
+        "warp-uniform-registers"
+      ],
+      "anchors": [
+        {
+          "symbol": "make_umma_desc",
+          "line": 101
+        },
+        {
+          "symbol": "advance_umma_desc_lo",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/mma/sm90.cuh",
+      "blob": "2c061940deef5a25849173c6d052eed4f0d24130",
+      "line_count": 293,
+      "kind": "device helper",
+      "description": "N形状选择WGMMA variant，SMEM descriptor layout和stride、低位offset增量及K/MN major约束。",
+      "strategy_ids": [
+        "wgmma-swap-ab-skinny",
+        "warp-uniform-registers",
+        "wgmma-operand-placement",
+        "smem-swizzle"
+      ],
+      "anchors": [
+        {
+          "symbol": "make_smem_desc",
+          "line": 197
+        },
+        {
+          "symbol": "get_gmma_desc_stride_k",
+          "line": 218
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/ptx/ld_st.cuh",
+      "blob": "8ad8ab325eb9e0225fc54a10f033154e4a12eb9d",
+      "line_count": 452,
+      "kind": "device PTX",
+      "description": "LDSM/STSM、16B cp.async prefetch-width及src-size zfill、mapa+st.async DSM transaction、st.bulk清零、L1 no_allocate/L2 evict、release/acquire与非返回red指令。",
+      "strategy_ids": [
+        "async-copy-zero-fill",
+        "async-cluster-store",
+        "shared-bulk-zero",
+        "l2-streaming-eviction-hint",
+        "matrix-fragment-store",
+        "matrix-fragment-load",
+        "cached-readiness-mask",
+        "nvlink-alternating-barrier"
+      ],
+      "anchors": [
+        {
+          "symbol": "cp_async_cg_zfill",
+          "line": 193
+        },
+        {
+          "symbol": "st_async_cluster",
+          "line": 217
+        },
+        {
+          "symbol": "st_shared_bulk",
+          "line": 236
+        },
+        {
+          "symbol": "ld_global_no_allocate",
+          "line": 246
+        },
+        {
+          "symbol": "red_xor_rel",
+          "line": 373
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/ptx/math.cuh",
+      "blob": "775a7668635ef737f31703d521c6b3cbf5d6f177",
+      "line_count": 110,
+      "kind": "device PTX",
+      "description": "BF16x2转FP32位操作、fp32/bf16x2对称clamp、SM100 float redux及mixed BF16→FP32 add/fma、packed stochastic cast。",
+      "strategy_ids": [
+        "symmetric-clamp-f32",
+        "warp-fp32-native-max",
+        "bf16-direct-fp32-accumulate",
+        "packed-min-xorsign-bf16",
+        "packed-rs-fp8-e4m3-x4",
+        "packed-rs-bf16-x2"
+      ],
+      "anchors": [
+        {
+          "symbol": "clamp_fp32",
+          "line": 45
+        },
+        {
+          "symbol": "reduce_max_sync",
+          "line": 70
+        },
+        {
+          "symbol": "accumulate_square",
+          "line": 97
+        },
+        {
+          "symbol": "cvt_bf16x2_to_fp32x2",
+          "line": 12
+        },
+        {
+          "symbol": "cvt_rs_bf16x2_f32",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/ptx/tcgen05.cuh",
+      "blob": "48426dd9da91c8199abbda35202bd46de7bf8229",
+      "line_count": 219,
+      "kind": "device PTX",
+      "description": "SM100 single/2CTA UMMA、MXFP4 scaled、weight-stationary WS variant、32dp32b x4–x128 TMEM loads、completion barrier与async TC fence。",
+      "strategy_ids": [
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "block-scaled-mma"
+      ],
+      "anchors": [
+        {
+          "symbol": "SM100_MMA_F16BF16_2x1SM_SS",
+          "line": 29
+        },
+        {
+          "symbol": "SM100_MMA_F16BF16_WS_SS",
+          "line": 172
+        },
+        {
+          "symbol": "tmem_load_32dp32b",
+          "line": 191
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/ptx/tma.cuh",
+      "blob": "af04b66beca743e508a7e1a2257249edb316f10d",
+      "line_count": 155,
+      "kind": "device PTX",
+      "description": "tensor map替换与proxy fence、counted/predicated mbarrier arrival、wait flip parity、descriptor-free linear bulk load/store与TMA gather4。",
+      "strategy_ids": [
+        "device-tma-descriptor",
+        "warp-counted-mbarrier",
+        "ring-phase-tracking",
+        "tma-gather4",
+        "contiguous-kv-fastpath"
+      ],
+      "anchors": [
+        {
+          "symbol": "mbarrier_arrive_count",
+          "line": 41
+        },
+        {
+          "symbol": "mbarrier_wait_and_flip_phase",
+          "line": 64
+        },
+        {
+          "symbol": "tma_load_1d",
+          "line": 80
+        },
+        {
+          "symbol": "tma_gather4",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/ptx/utils.cuh",
+      "blob": "8cc3ca94a00debb1e5da08b4fb693b80e2295c9c",
+      "line_count": 55,
+      "kind": "device PTX",
+      "description": "lane/SM/grid ID特殊寄存器、named aligned/unaligned barriers与按word warp exchange。",
+      "strategy_ids": [
+        "grid-tag-counter-reset",
+        "selective-synchronization",
+        "warp-uniform-registers"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_grid_idx",
+          "line": 24
+        },
+        {
+          "symbol": "sync_aligned",
+          "line": 30
+        },
+        {
+          "symbol": "exchange",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/ptx/wgmma.cuh",
+      "blob": "8912a15766790db8a6fe8ba5a132df61a4958e39",
+      "line_count": 25,
+      "kind": "device PTX",
+      "description": "warpgroup fence operand与wait group封装，控制异步WGMMA完成及编译器寄存器生命周期。",
+      "strategy_ids": [
+        "wgmma-async-overlap",
+        "wgmma-scaled-accumulator-pipeline"
+      ],
+      "anchors": [
+        {
+          "symbol": "warpgroup_fence_operand",
+          "line": 15
+        },
+        {
+          "symbol": "warpgroup_wait",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/gemm.cuh",
+      "blob": "617b746c8e174dcd6eaaee9095f461fa93326659",
+      "line_count": 327,
+      "kind": "device scheduler",
+      "description": "按A/B共享方向的L2成本选8/16 tile group、persistent CTA遍历；SM90 odd multicast修正、peer存活/group有效性与K/SF psum独立偏移。",
+      "strategy_ids": [
+        "block-swizzle",
+        "wave-aware-tiling",
+        "tma-cluster-multicast",
+        "compact-grouped-layout",
+        "sparse-tile-elision"
+      ],
+      "anchors": [
+        {
+          "symbol": "get_num_1d_blocks_per_group",
+          "line": 15
+        },
+        {
+          "symbol": "get_swizzled_block_idx",
+          "line": 110
+        },
+        {
+          "symbol": "is_tma_multicast_valid",
+          "line": 286
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/mega_gate.cuh",
+      "blob": "7bb692c966f59475c9c21a1d5f04f134c8c7d24d",
+      "line_count": 41,
+      "kind": "device scheduler",
+      "description": "score split任务完成后以release counter通知top-k，按CTA定位expert/token工作。",
+      "strategy_ids": [
+        "last-cta-finalization",
+        "hierarchical-topk-merge"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/mega_mhc_inference.cuh",
+      "blob": "7b826a847e38b20ba6425a27edfd9c6cec5d6135",
+      "line_count": 56,
+      "kind": "device scheduler",
+      "description": "跨split部分结果的ready计数与phase分发，SM100 async red通知；每token归并完成后复用workspace。",
+      "strategy_ids": [
+        "last-cta-finalization",
+        "resident-grid-barrier"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/mega_moe/inference.cuh",
+      "blob": "71df4f1018a7cc6fdb6f7b6f6a67a6c1e9c19830",
+      "line_count": 509,
+      "kind": "device scheduler",
+      "description": "每lane缓存expert token数，warp选择task；L1/L2共享shape动态任务，双CTA通过st.async发送task；L2 K readiness使用64-bit XOR generation与cached pending mask。",
+      "strategy_ids": [
+        "cached-readiness-mask",
+        "async-cluster-store",
+        "global-activation-ring",
+        "warp-metadata-cache",
+        "runtime-task-balancing"
+      ],
+      "anchors": [
+        {
+          "symbol": "L2KBlockDependency",
+          "line": 151
+        },
+        {
+          "symbol": "wait",
+          "line": 169
+        },
+        {
+          "symbol": "st_async_cluster",
+          "line": 440
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm100_mqa_logits.cuh",
+      "blob": "fe941d0564ff228f10ca33122ceea97b7c1f710f",
+      "line_count": 273,
+      "kind": "kernel 定义",
+      "description": "非paged MQA metadata预计算有效task范围，按prefix/调度算出每SM工作切片。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "parallel-prefix-scan",
+        "parallel-prefix-lookup"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_mqa_logits_metadata",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm100_paged_mqa_logits.cuh",
+      "blob": "a544eee69505d1645d35e199bab13fa45e8245df",
+      "line_count": 283,
+      "kind": "kernel 定义",
+      "description": "paged MQA metadata将ragged上下文切为接近均等KV段并映射q/kv任务，处理空请求。",
+      "strategy_ids": [
+        "runtime-task-balancing",
+        "parallel-prefix-scan",
+        "parallel-prefix-lookup",
+        "indirect-tile-load"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_paged_mqa_logits_metadata",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm100_sparse_mqa_logits_metadata.cuh",
+      "blob": "524913512379cc2f32569ebf5da46b09cf666c49",
+      "line_count": 475,
+      "kind": "kernel 定义",
+      "description": "稀疏 indexer metadata：有效indices/page筛选、局部prefix和task schedule，避免扫描无效块。 复查：两有序Q列表merge-path对角划分、跨partition去重、CTA prefix compact并保留两侧slot；标记连续和partial split，独立cache-line计数器。",
+      "strategy_ids": [
+        "sparse-tile-elision",
+        "parallel-prefix-scan",
+        "runtime-task-balancing",
+        "packed-predicate",
+        "indirect-tile-load",
+        "parallel-merge-path",
+        "paired-query-kv-union",
+        "contiguous-kv-fastpath",
+        "atomic-counter-isolation",
+        "l2-streaming-eviction-hint"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm100_sparse_mqa_logits_metadata",
+          "line": 167
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/include/deep_gemm/scheduler/sm90_paged_mqa_logits.cuh",
+      "blob": "4ef3e3110d21bf2c0ce301feec1ac08d13eb2cc8",
+      "line_count": 248,
+      "kind": "kernel 定义",
+      "description": "一warp处理ragged KV长度，warp inclusive scan、二分定位均匀segment边界；相邻query atom配对、反向分配余数和终止sentinel。",
+      "strategy_ids": [
+        "parallel-prefix-scan",
+        "parallel-prefix-lookup",
+        "runtime-task-balancing",
+        "subwarp-mapping",
+        "warp-window-group-lookup"
+      ],
+      "anchors": [
+        {
+          "symbol": "sm90_paged_mqa_logits_metadata",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/jit_hooks/__init__.py",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "line_count": 0,
+      "kind": "host JIT",
+      "description": "JIT生成与编译hooks，控制缓存/诊断；kernel本体仍在first-party CUDA header。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/legacy/__init__.py",
+      "blob": "cce39ec7be8e80c6c99a4f9f10cba12c63f059ad",
+      "line_count": 5,
+      "kind": "Python API",
+      "description": "导出Triton legacy grouped GEMM入口；实际四个@triton.jit已单独登记。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/legacy/a_fused_k_grouped_gemm.py",
+      "blob": "7b42f152ac183ecbdf72aae4e121295af6504e11",
+      "line_count": 88,
+      "kind": "kernel 定义",
+      "description": "K-grouped BF16 A按k_indices gather，与B连续K配合；按expert k_start/k_end mask，tile计算及accumulation。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "compact-grouped-layout",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch",
+        "work-partition"
+      ],
+      "anchors": [
+        {
+          "symbol": "a_fused_k_grouped_bf16_gemm_contiguous_tl_impl",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/a_fused_m_grouped_gemm.py",
+      "blob": "41b35d539796c30bb7589b9f5b5f98bb5a4d468e",
+      "line_count": 92,
+      "kind": "kernel 定义",
+      "description": "按group的m_row_indices直接加载A，负index补零；grouped M swizzle、K尾mask、autotune tile。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "block-swizzle",
+        "wave-aware-tiling",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch"
+      ],
+      "anchors": [
+        {
+          "symbol": "a_fused_m_grouped_bf16_gemm_contiguous_tl_impl",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/b_fused_k_grouped_gemm.py",
+      "blob": "7df8741fa9b8d00498b5de61b609ef0980a3e873",
+      "line_count": 86,
+      "kind": "kernel 定义",
+      "description": "K-grouped B indexed gather，动态K窗口，masked tile与FP32 accumulate，可累加已有输出。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "compact-grouped-layout",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch"
+      ],
+      "anchors": [
+        {
+          "symbol": "b_fused_k_grouped_bf16_gemm_contiguous_tl_impl",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/m_grouped_gemm.py",
+      "blob": "d27d38933efc4b55ce6a48516f7537a0dd94ef5c",
+      "line_count": 84,
+      "kind": "kernel 定义",
+      "description": "M-grouped contiguous，每tile获取expert id，跳空组，M-group L2 swizzle、tile和K尾mask。",
+      "strategy_ids": [
+        "block-swizzle",
+        "sparse-tile-elision",
+        "cta-tiling",
+        "vector-tail-predication",
+        "tensor-core-dispatch"
+      ],
+      "anchors": [
+        {
+          "symbol": "m_grouped_bf16_gemm_contiguous_tl_impl",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/legacy/tune_options.py",
+      "blob": "ed6a7f77c05ccea324a0e99e12e1506cdea0a086",
+      "line_count": 28,
+      "kind": "host heuristic",
+      "description": "Triton tile/warp/num_stages候选和tune配置，改变grouped GEMM资源与尾波。",
+      "strategy_ids": [
+        "cta-tiling",
+        "multistage-pipeline",
+        "wave-aware-tiling"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/locality_domain.py",
+      "blob": "62a9d530ff516609141cce3f1191fd2e517f920a",
+      "line_count": 31,
+      "kind": "Python API",
+      "description": "SM100 locality domain wrapper，获取本地域与分配tensor；依赖对应硬件。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/mega_moe/__init__.py",
+      "blob": "4e7d51f02ff0d27e5a7e31c4ba60611d0b84cf5f",
+      "line_count": 9,
+      "kind": "Python API",
+      "description": "导出MegaMoE推理、symmetric buffer和辅助路径。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/mega_moe/compat.py",
+      "blob": "b3c73b01892bcf2ad80fdfaf54404c82fe213206",
+      "line_count": 8,
+      "kind": "Python API",
+      "description": "兼容层将MoE参数/布局转换为当前API契约，旧调用不能当作独立kernel。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/mega_moe/inference.py",
+      "blob": "e4150b4730be4b055b6a9eba8075cadfeedc71df",
+      "line_count": 201,
+      "kind": "Python API",
+      "description": "编排MegaMoE symmetric buffer、expert权重及inference调用，区分FP8/FP4/BF16模式。",
+      "strategy_ids": [
+        "global-activation-ring",
+        "peer-indexed-load",
+        "quantized-representation"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/mega_moe/symmetric_buffer.py",
+      "blob": "43998b86836a6f2372fff5ca1788d2c84b12fac1",
+      "line_count": 51,
+      "kind": "Python API",
+      "description": "symmetric peer buffer初始化与地址映射、销毁，对应跨rank device访问与生命周期。",
+      "strategy_ids": [
+        "peer-indexed-load",
+        "nvlink-alternating-barrier"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/mega_moe/utils.py",
+      "blob": "0a3c285589836fa9c07af334f9dcb12e3e2afa4d",
+      "line_count": 18,
+      "kind": "Python layout",
+      "description": "将已packed SF reshape/transpose为UTCCP所需的32×4排列，通过连续copy实现物理布局。",
+      "strategy_ids": [
+        "layout-transform",
+        "packed-data-movement"
+      ],
+      "anchors": [
+        {
+          "symbol": "_transpose_sf_for_utccp",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/testing/__init__.py",
+      "blob": "13a9d78dea58a6492183f9ddc50f1510a679cbe6",
+      "line_count": 4,
+      "kind": "测试 util",
+      "description": "导出benchmark、numeric及测试辅助函数，无独立kernel。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/testing/bench.py",
+      "blob": "df47b3161169977d1c001d21cd66dcc25d30004b",
+      "line_count": 157,
+      "kind": "测试 util",
+      "description": "正常CUDA Event/kineto基准与flush/warmup/graph执行方式，区分冷缓存和正常计时。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/testing/numeric.py",
+      "blob": "f53092bceedbfc2b78ff43bcdd6fd73932d52ac5",
+      "line_count": 55,
+      "kind": "测试 util",
+      "description": "数值误差、reference比较与随机舍入统计，保证不同precision path对比语义一致。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/testing/utils.py",
+      "blob": "746b8abba489890d7a64e1614ca29aa45e697f57",
+      "line_count": 40,
+      "kind": "测试 util",
+      "description": "设备能力、随机shape与可选环境测试helper；不将测试宏当作性能策略。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/utils/__init__.py",
+      "blob": "a0dc6f783bcd24c7be4d6afaec9fe5d12a6847d0",
+      "line_count": 4,
+      "kind": "Python util",
+      "description": "导出布局、量化、distributed辅助函数。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/utils/dist.py",
+      "blob": "426c39676f2f4374fa6e6c646cbcc0ca8b5a7b88",
+      "line_count": 74,
+      "kind": "Python util",
+      "description": "rank/进程组及distributed测试初始化、同步调用辅助，非设备通信kernel。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/utils/layout.py",
+      "blob": "d2eceae495a80557ac6dac93815b767af8acb768",
+      "line_count": 13,
+      "kind": "Python layout",
+      "description": "TMA aligned tensor/view布局处理、packed SF转置与legacy兼容，决定复制/对齐及stride。",
+      "strategy_ids": [
+        "layout-transform",
+        "vector-tail-predication"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "deep_gemm/utils/math.py",
+      "blob": "07ab72326d3d7e0b5f92c588e9a1151d3cbca19a",
+      "line_count": 176,
+      "kind": "Python quantization",
+      "description": "per-token/channel/block FP8与FP4量化、UE8M0位打包、packed FP4转置及反量化参考；当前per-token FP8仍物化padding，#526提出对齐输入elision。",
+      "strategy_ids": [
+        "aligned-input-copy-elision",
+        "power-of-two-scale-selection",
+        "packed-fp4-transpose",
+        "quantized-representation"
+      ],
+      "anchors": [
+        {
+          "symbol": "per_token_cast_to_fp8",
+          "line": 26
+        },
+        {
+          "symbol": "transpose_packed_fp4",
+          "line": 128
+        },
+        {
+          "symbol": "pack_ue8m0_to_int",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "path": "deep_gemm/utils/mlopart.py",
+      "blob": "8cc99535e410028c8ead84ff1d68d0b99f3e6b4a",
+      "line_count": 136,
+      "kind": "host runtime",
+      "description": "MLOPart IPC初始化、locality domain资源分配与请求生命周期，#495/497/499是host线程安全/等待治理。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "scripts/generate_pyi.py",
+      "blob": "df7490d4102c40383995a0c79b23af45d0753913",
+      "line_count": 890,
+      "kind": "开发工具",
+      "description": "从绑定及源码生成Python type stub，无设备计算热路径。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "scripts/quick_plot_pm.py",
+      "blob": "3aee8b865ed1a2da5696e886e98c02f46070de46",
+      "line_count": 448,
+      "kind": "开发工具",
+      "description": "生成性能测量可视化，数据图表不能作为本项目H20实测。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "setup.py",
+      "blob": "7b6deb1c51bbe1aad4b5b3894fb8b25a0b0dae13",
+      "line_count": 222,
+      "kind": "构建",
+      "description": "Python包、编译依赖和扩展构建配置，区别CUDA 12.x/13.x编译条件。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "tests/experimental/test_bf16_newton_schulz.py",
+      "blob": "06502a37975778582e7ca991a9c55b88b7c06d67",
+      "line_count": 71,
+      "kind": "实验测试",
+      "description": "Newton-Schulz polynomial/Gram数学reference及不同shape，验证对称tile与融合迭代输出。",
+      "strategy_ids": [
+        "symmetric-tile-pruning"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/experimental/test_sm100_bf16_gemm_nt_with_add_norm_n1024_k2816.py",
+      "blob": "dba85d32052b46c051260e1cc2c833e3ec3ebf47",
+      "line_count": 75,
+      "kind": "实验测试",
+      "description": "固定N1024/K2816 add+norm GEMM参考与形状覆盖。",
+      "strategy_ids": [
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/experimental/test_sm100_bf16_gemm_nt_with_bias_add_norm_n1024_k1024.py",
+      "blob": "7d9adc9a89e5d9f7ff4c2b84ed496ceb959b1e8b",
+      "line_count": 79,
+      "kind": "实验测试",
+      "description": "bias+add+norm融合路径与PyTorch参考比较。",
+      "strategy_ids": [
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/experimental/test_sm100_bf16_gemm_nt_with_swiglu_n5632_k1024.py",
+      "blob": "d5bcfc9bebb4bbc50d8776d8edcb7f8ea315dfc9",
+      "line_count": 58,
+      "kind": "实验测试",
+      "description": "固定shape GEMM+SwiGLU参考、性能与layout覆盖。",
+      "strategy_ids": [
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/experimental/test_sm100_fp8_gemm_nt_segmented_k256.py",
+      "blob": "f5661e796e7ad2528290646bc2f17d9fef6dcd67",
+      "line_count": 51,
+      "kind": "实验测试",
+      "description": "K256分段FP8 GEMM scale、输出与参考校验，隔离segment和shape。",
+      "strategy_ids": [
+        "quantized-representation",
+        "tmem-wide-load"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/experimental/test_v41_flash.py",
+      "blob": "9f79464de32bd9e28d0fe687797030bab94eb2d2",
+      "line_count": 313,
+      "kind": "kernel 定义",
+      "description": "row norm辅助内核，分块归约平方和、融合norm/scale写回。 融合norm、RoPE、Hadamard transform、量化与paged KV写入；片上数据复用和并行归约，依设备能力编译。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "hierarchical-reduction",
+        "register-reuse",
+        "vectorized-load-store",
+        "layout-transform",
+        "quantized-representation",
+        "indirect-tile-load",
+        "warp-reduction",
+        "shared-memory-staging"
+      ],
+      "anchors": [
+        {
+          "symbol": "_norm",
+          "line": 32
+        },
+        {
+          "symbol": "_fused_norm_rope_hadamard_cast_store_kvcache",
+          "line": 79
+        }
+      ]
+    },
+    {
+      "path": "tests/generators.py",
+      "blob": "539e13b8c71d49a3361053cde5a5b2efee3a14b7",
+      "line_count": 608,
+      "kind": "测试 util",
+      "description": "生成普通/M/K grouped、masked及量化tensor shape和reference inputs，供不同arch测试。",
+      "strategy_ids": [
+        "compact-grouped-layout",
+        "quantized-representation"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_attention.py",
+      "blob": "50a8e9f688ce8bc0a659f61634f91337c693df9b",
+      "line_count": 729,
+      "kind": "测试",
+      "description": "contiguous/paged/sparse MQA，变长、heads、dtype、page table、clean output及reference路径。",
+      "strategy_ids": [
+        "ragged-output-compaction",
+        "paired-query-kv-union",
+        "contiguous-kv-fastpath"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_bf16.py",
+      "blob": "841327dbfaa9aa9daed30c8856f88dfc32cdc600",
+      "line_count": 375,
+      "kind": "测试",
+      "description": "BF16普通、grouped及batched GEMM shape/dtype/reference与性能覆盖。",
+      "strategy_ids": [
+        "tensor-core-dispatch",
+        "compact-grouped-layout"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_einsum.py",
+      "blob": "343e52e5c47077e7edf0164c7cb4e016ba8cac49",
+      "line_count": 297,
+      "kind": "测试",
+      "description": "einsum矩阵乘/归约表达式、输出shape、累加与精度参考。",
+      "strategy_ids": [
+        "tma-reduce-add",
+        "tensor-core-dispatch"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_fp8_fp4.py",
+      "blob": "cab470134bf7c7c344780ba87ae366090a518045",
+      "line_count": 450,
+      "kind": "测试",
+      "description": "FP8/FP4 GEMM的scale granularity、grouped、packed布局及reference和shape覆盖。",
+      "strategy_ids": [
+        "quantized-representation",
+        "scale-hoisting"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_hyperconnection.py",
+      "blob": "aad02d2b5faa5136d96dcf565728eaaae981ed37",
+      "line_count": 60,
+      "kind": "测试",
+      "description": "prenorm TF32矩阵乘与平方归约参考，检查不同shape。",
+      "strategy_ids": [
+        "tf32-tensor-core-dispatch",
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_layout.py",
+      "blob": "d214f3accc3d76ae30de1359763fcbd02e7022df",
+      "line_count": 163,
+      "kind": "测试",
+      "description": "SF TMA alignment、packed UE8M0及layout transform的合法shape/参考。",
+      "strategy_ids": [
+        "layout-transform",
+        "packed-data-movement"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_lazy_init.py",
+      "blob": "22b4f75587e84bbe45313725da7a5078816d436a",
+      "line_count": 199,
+      "kind": "测试",
+      "description": "lazy initialization及runtime可见性，验证host初始化顺序。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_legacy.py",
+      "blob": "525f5579e2aa150d109b533756c5960258c6d0d5",
+      "line_count": 95,
+      "kind": "测试",
+      "description": "Triton legacy gather/grouped路径与reference比对。",
+      "strategy_ids": [
+        "indirect-tile-load",
+        "compact-grouped-layout"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_locality_domain.py",
+      "blob": "23e0dd5acbb63a6d46dae57711756dcba07cd34c",
+      "line_count": 167,
+      "kind": "测试",
+      "description": "locality domain分配及SM100拓扑访问验证；H20无匹配域。",
+      "strategy_ids": [
+        "cache-policy"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_mega_gate.py",
+      "blob": "63266954c63ad51cd8f4e5d7634e3c3258889c9d",
+      "line_count": 313,
+      "kind": "测试",
+      "description": "MegaGate splitK、score和expert topk输出验证。",
+      "strategy_ids": [
+        "hierarchical-topk-merge",
+        "warp-fp32-native-max"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_mega_mhc.py",
+      "blob": "d7195f87b333c8070a23801a5cca660eb77e0b53",
+      "line_count": 389,
+      "kind": "测试",
+      "description": "Mega mHC pre/post/mix与RMSNorm数学reference，涉及split workspace生命周期。",
+      "strategy_ids": [
+        "resident-grid-barrier",
+        "kernel-fusion"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_mega_moe_inference.py",
+      "blob": "28744b013608bb9c4442af2f0f542213e5324046",
+      "line_count": 544,
+      "kind": "测试",
+      "description": "多rank MoE dispatch/combine、FP8/FP4/BF16数值和benchmark，要求实际拓扑。",
+      "strategy_ids": [
+        "peer-compute-overlap",
+        "global-activation-ring",
+        "nvlink-alternating-barrier"
+      ],
+      "anchors": []
+    },
+    {
+      "path": "tests/test_sanitizer.py",
+      "blob": "cb4902a3c5d166232a6454717976778a8e274a2e",
+      "line_count": 82,
+      "kind": "测试",
+      "description": "辅助compute sanitizer运行及kernel shape/测试覆盖。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "tests/utils.py",
+      "blob": "16d9aa491b678f2685eaf134570426054142d08f",
+      "line_count": 179,
+      "kind": "测试 util",
+      "description": "测试参数、shape/benchmark辅助及数值校验包装。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "third-party/tilelang_ops/__init__.py",
+      "blob": "47f9665ec79e946cc87f71c2bc8ec278b9ddeecc",
+      "line_count": 1,
+      "kind": "可选 Python API",
+      "description": "可选TileLang helper入口，纳入first-party实际tracked文件，外部TileLang库不展开。",
+      "strategy_ids": [],
+      "anchors": []
+    },
+    {
+      "path": "third-party/tilelang_ops/swiglu_apply_weight_to_fp8.py",
+      "blob": "7dc1dfc30f739b14de56a396aab3558de62fb92b",
+      "line_count": 212,
+      "kind": "kernel 定义",
+      "description": "SwiGLU、topk weight、动态FP8 scale及BF16输出融合；persistent CTA跨token串行处理，PDL、layout/量化分组、向量写回。",
+      "strategy_ids": [
+        "kernel-fusion",
+        "persistent-scheduling",
+        "programmatic-dependent-launch",
+        "packed-fp-convert",
+        "quantized-representation",
+        "thread-coarsening",
+        "power-of-two-scale-selection"
+      ],
+      "anchors": [
+        {
+          "symbol": "_swiglu_apply_weight_to_fp8",
+          "line": 123
+        }
+      ]
+    },
+    {
+      "path": "third-party/tilelang_ops/utils.py",
+      "blob": "3f3ca46dbc86b2fa80b305192bcc53c44c1e9459",
+      "line_count": 47,
+      "kind": "可选 Python util",
+      "description": "TileLang辅助数学、dtype和布局工具，实际SwiGLU设备定义单列。",
+      "strategy_ids": [],
+      "anchors": []
+    }
+  ]
+}

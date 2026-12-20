@@ -74,13 +74,15 @@ def main():
     single_gpu=[x for x in compatible if x.get('required_gpus',1)==1]
     multi_gpu=[x for x in compatible if x.get('required_gpus',1)>1]
     profile_count=sum(bool(latest.get(x['id'],{}).get('source_metrics_available')) for x in single_gpu)
+    multi_profile_count=sum(bool(latest.get(x['id'],{}).get('source_metrics_available') or latest.get(x['id'],{}).get('range_metrics_available')) for x in multi_gpu)
     summary=['# 课程覆盖审计','',f'原始策略 {len(core)} 个，Pack 子项 {len(pack)} 个，hpc-ops 扩展实验 {len(extension)} 个，DeepGEMM 扩展实验 {len(deepgemm)} 个。独立 CUDA 源文件 {len(physical)} 个，共 {len(runs)} 个实验配置。','',
              '| 范围 | 总数 | 达到预测 | 等待架构 | 等待多卡 | 其余待验证 |','|---|---:|---:|---:|---:|---:|']
     ranges=[('原始策略',core),('Pack 子项',pack),('hpc-ops 扩展',extension),('DeepGEMM 扩展',deepgemm),('所有独立实验',[x['id'] for x in runs]),
             ('Hopper 单卡实验',[x['id'] for x in single_gpu]),('Hopper 多卡实验',[x['id'] for x in multi_gpu])]
     for name,ids in ranges:
         c=Counter(results[k] for k in ids);summary.append(f'| {name} | {len(ids)} | {c["达到预测"]} | {c["等待架构"]} | {c["等待多卡"]} | {len(ids)-c["达到预测"]-c["等待架构"]-c["等待多卡"]} |')
-    summary.extend(['',f'Hopper 单卡已具备双份源级 NCU 数据：{profile_count}/{len(single_gpu)}。','',
+    summary.extend(['',f'Hopper 单卡已具备双份源级 NCU 数据：{profile_count}/{len(single_gpu)}。',
+                    f'Hopper 多卡已具备两组 NCU 数据（kernel 或 application-range）：{multi_profile_count}/{len(multi_gpu)}。','',
                     '## 硬件与验证未决项',''])
     for x in runs:
         if results[x['id']]!='达到预测':
@@ -106,11 +108,11 @@ def main():
     if args.require_profile:
         for x in required:
             r=latest[x['id']]
-            if not r.get('source_metrics_available') or not r.get('ptx_diff_available'):
+            if not (r.get('source_metrics_available') or r.get('range_metrics_available')) or not r.get('ptx_diff_available'):
                 sys.exit(1)
             for variant in ('baseline','optimized'):
                 e=r['evidence'][variant]
-                if not e['static_opcodes'] or not e['metrics'] or not e['source_hotspots']:
+                if not e['static_opcodes'] or not e['metrics'] or (not r.get('range_metrics_available') and not e['source_hotspots']):
                     sys.exit(1)
 
 

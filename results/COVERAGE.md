@@ -1,45 +1,49 @@
 # 课程覆盖审计
 
-原始策略 52 个，Pack 子项 22 个，hpc-ops 扩展实验 26 个，DeepGEMM 扩展实验 22 个。独立 CUDA 源文件 132 个，共 233 个实验配置。
+原始策略 52 个，Pack 子项 22 个，hpc-ops 扩展实验 26 个，DeepGEMM 扩展实验 49 个。独立 CUDA 源文件 260 个，共 260 个实验配置。
 
 | 范围 | 总数 | 达到预测 | 等待架构 | 等待多卡 | 其余待验证 |
 |---|---:|---:|---:|---:|---:|
 | 原始策略 | 52 | 51 | 1 | 0 | 0 |
 | Pack 子项 | 22 | 20 | 2 | 0 | 0 |
-| hpc-ops 扩展 | 26 | 22 | 0 | 4 | 0 |
-| DeepGEMM 扩展 | 22 | 19 | 0 | 1 | 2 |
-| 所有独立实验 | 233 | 209 | 17 | 5 | 2 |
-| Hopper 单卡实验 | 211 | 209 | 0 | 0 | 2 |
-| Hopper 多卡实验 | 5 | 0 | 0 | 5 | 0 |
+| hpc-ops 扩展 | 26 | 26 | 0 | 0 | 0 |
+| DeepGEMM 扩展 | 49 | 39 | 7 | 0 | 3 |
+| 所有独立实验 | 260 | 233 | 24 | 0 | 3 |
+| Hopper 单卡实验 | 230 | 227 | 0 | 0 | 3 |
+| Hopper 多卡实验 | 6 | 6 | 0 | 0 | 0 |
 
-Hopper 单卡已具备双份源级 NCU 数据：211/211。
+Hopper 单卡已具备双份源级 NCU 数据：230/230。
+Hopper 多卡已具备两组 NCU 数据（kernel 或 application-range）：6/6。
 
 ## 硬件与验证未决项
 
 - [block-scaled-mma](../demos/architecture/block_scaled_mma.cu) — sm_120a，等待架构
 - [packed-fp32-arithmetic](../demos/pack/packed_fp32_arithmetic.cu) — sm_100a，等待架构
 - [packed-low-fp-extension](../demos/pack/packed_low_fp_extension.cu) — sm_100a，等待架构
-- [packed-fp32-sub](../demos/pack/packed_fp32_arithmetic.cu) — sm_100a，等待架构
-- [packed-fp32-mul](../demos/pack/packed_fp32_arithmetic.cu) — sm_100a，等待架构
-- [packed-fp32-fma](../demos/pack/packed_fp32_arithmetic.cu) — sm_100a，等待架构
-- [packed-fp6-encode-e2m3](../demos/pack/packed_fp6_convert.cu) — sm_100a，等待架构
-- [packed-fp6-decode-e2m3](../demos/pack/packed_fp6_convert.cu) — sm_100a，等待架构
-- [packed-fp6-encode-e3m2](../demos/pack/packed_fp6_convert.cu) — sm_100a，等待架构
-- [packed-fp6-decode-e3m2](../demos/pack/packed_fp6_convert.cu) — sm_100a，等待架构
-- [packed-e8m0-encode](../demos/pack/packed_e8m0_convert.cu) — sm_100a，等待架构
-- [packed-e8m0-decode](../demos/pack/packed_e8m0_convert.cu) — sm_100a，等待架构
-- [packed-rs-fp4-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
-- [packed-rs-fp6-e2m3-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
-- [packed-rs-fp6-e3m2-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
-- [packed-rs-fp8-e4m3-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
-- [packed-rs-fp8-e5m2-x4](../demos/pack/packed_stochastic_rounding.cu) — sm_100a，等待架构
-- [nvlink-multimem-reduce](../demos/architecture/nvlink_multimem_reduce.cu) — sm_90 × 2 GPU，等待多卡
-- [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) — sm_90 × 4 GPU，等待多卡
-- [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) — sm_90 × 2 GPU，等待多卡
-- [peer-indexed-load](../demos/memory/peer_indexed_load.cu) — sm_90 × 2 GPU，等待多卡
+- [packed-fp32-sub](../demos/pack/packed_fp32_sub.cu) — sm_100a，等待架构
+- [packed-fp32-mul](../demos/pack/packed_fp32_mul.cu) — sm_100a，等待架构
+- [packed-fp32-fma](../demos/pack/packed_fp32_fma.cu) — sm_100a，等待架构
+- [packed-fp6-encode-e2m3](../demos/pack/packed_fp6_encode_e2m3.cu) — sm_100a，等待架构
+- [packed-fp6-decode-e2m3](../demos/pack/packed_fp6_decode_e2m3.cu) — sm_100a，等待架构
+- [packed-fp6-encode-e3m2](../demos/pack/packed_fp6_encode_e3m2.cu) — sm_100a，等待架构
+- [packed-fp6-decode-e3m2](../demos/pack/packed_fp6_decode_e3m2.cu) — sm_100a，等待架构
+- [packed-e8m0-encode](../demos/pack/packed_e8m0_encode.cu) — sm_100a，等待架构
+- [packed-e8m0-decode](../demos/pack/packed_e8m0_decode.cu) — sm_100a，等待架构
+- [packed-rs-fp4-x4](../demos/pack/packed_rs_fp4_x4.cu) — sm_100a，等待架构
+- [packed-rs-fp6-e2m3-x4](../demos/pack/packed_rs_fp6_e2m3_x4.cu) — sm_100a，等待架构
+- [packed-rs-fp6-e3m2-x4](../demos/pack/packed_rs_fp6_e3m2_x4.cu) — sm_100a，等待架构
+- [packed-rs-fp8-e4m3-x4](../demos/pack/packed_rs_fp8_e4m3_x4.cu) — sm_100a，等待架构
+- [packed-rs-fp8-e5m2-x4](../demos/pack/packed_rs_fp8_e5m2_x4.cu) — sm_100a，等待架构
 - [tma-cluster-multicast](../demos/architecture/tma_cluster_multicast.cu) — sm_90a，待分析
-- [warp-uniform-registers](../demos/instruction/warp_uniform_registers.cu) — sm_90，待分析
-- [peer-compute-overlap](../demos/pipeline/peer_compute_overlap.cu) — sm_90 × 2 GPU，等待多卡
+- [wgmma-scaled-accumulator-pipeline](../demos/architecture/wgmma_scaled_accumulator_pipeline.cu) — sm_90a，待分析
+- [warp-fp32-native-max](../demos/architecture/warp_fp32_native_max.cu) — sm_100a，等待架构
+- [bf16-direct-fp32-accumulate](../demos/instruction/bf16_direct_fp32_accumulate.cu) — sm_100a，等待架构
+- [shared-bulk-zero](../demos/architecture/shared_bulk_zero.cu) — sm_100a，等待架构
+- [tma-gather4](../demos/architecture/tma_gather4.cu) — sm_100a，等待架构
+- [tmem-wide-load](../demos/architecture/tmem_wide_load.cu) — sm_100a，等待架构
+- [tcgen05-two-cta-umma](../demos/architecture/tcgen05_two_cta_umma.cu) — sm_100a，等待架构
+- [quartet-hash-reduction](../demos/instruction/quartet_hash_reduction.cu) — sm_90，待分析
+- [packed-rs-bf16-x2](../demos/pack/packed_rs_bf16_x2.cu) — sm_100a，等待架构
 
 ## 初始策略逐项覆盖
 
@@ -141,10 +145,10 @@ Hopper 单卡已具备双份源级 NCU 数据：211/211。
 | [warp-integer-reduction](../demos/parallel/warp_integer_reduction.cu) | 达到预测 |
 | [warp-ballot-rank](../demos/parallel/warp_ballot_rank.cu) | 达到预测 |
 | [scale-hoisting](../demos/instruction/scale_hoisting.cu) | 达到预测 |
-| [nvlink-multimem-reduce](../demos/architecture/nvlink_multimem_reduce.cu) | 等待多卡 |
-| [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) | 等待多卡 |
-| [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) | 等待多卡 |
-| [peer-indexed-load](../demos/memory/peer_indexed_load.cu) | 等待多卡 |
+| [nvlink-multimem-reduce](../demos/architecture/nvlink_multimem_reduce.cu) | 达到预测 |
+| [nvlink-two-shot-allreduce](../demos/architecture/nvlink_two_shot_allreduce.cu) | 达到预测 |
+| [lamport-data-readiness](../demos/architecture/lamport_data_readiness.cu) | 达到预测 |
+| [peer-indexed-load](../demos/memory/peer_indexed_load.cu) | 达到预测 |
 | [tma-reduce-add](../demos/architecture/tma_reduce_add.cu) | 达到预测 |
 | [matrix-fragment-store](../demos/architecture/matrix_fragment_store.cu) | 达到预测 |
 | [symmetric-tile-pruning](../demos/parallel/symmetric_tile_pruning.cu) | 达到预测 |
@@ -162,8 +166,35 @@ Hopper 单卡已具备双份源级 NCU 数据：211/211。
 | [global-activation-ring](../demos/pipeline/global_activation_ring.cu) | 达到预测 |
 | [resident-grid-barrier](../demos/parallel/resident_grid_barrier.cu) | 达到预测 |
 | [reduction-locality-layout](../demos/parallel/reduction_locality_layout.cu) | 达到预测 |
-| [warp-uniform-registers](../demos/instruction/warp_uniform_registers.cu) | 待分析 |
+| [warp-uniform-registers](../demos/instruction/warp_uniform_registers.cu) | 达到预测 |
 | [relaxed-cluster-barrier](../demos/architecture/relaxed_cluster_barrier.cu) | 达到预测 |
 | [tf32-tensor-core-dispatch](../demos/architecture/tf32_tensor_core_dispatch.cu) | 达到预测 |
 | [ragged-output-compaction](../demos/memory/ragged_output_compaction.cu) | 达到预测 |
-| [peer-compute-overlap](../demos/pipeline/peer_compute_overlap.cu) | 等待多卡 |
+| [peer-compute-overlap](../demos/pipeline/peer_compute_overlap.cu) | 达到预测 |
+| [async-copy-zero-fill](../demos/pipeline/async_copy_zero_fill.cu) | 达到预测 |
+| [ring-phase-tracking](../demos/pipeline/ring_phase_tracking.cu) | 达到预测 |
+| [warp-counted-mbarrier](../demos/architecture/warp_counted_mbarrier.cu) | 达到预测 |
+| [runtime-fragment-specialization](../demos/instruction/runtime_fragment_specialization.cu) | 达到预测 |
+| [symmetric-clamp-f32](../demos/instruction/symmetric_clamp_f32.cu) | 达到预测 |
+| [packed-clamp-count](../demos/instruction/packed_clamp_count.cu) | 达到预测 |
+| [bf16-domain-quantization](../demos/pack/bf16_domain_quantization.cu) | 达到预测 |
+| [async-cluster-store](../demos/architecture/async_cluster_store.cu) | 达到预测 |
+| [wgmma-scaled-accumulator-pipeline](../demos/architecture/wgmma_scaled_accumulator_pipeline.cu) | 待分析 |
+| [parallel-merge-path](../demos/parallel/parallel_merge_path.cu) | 达到预测 |
+| [paired-query-kv-union](../demos/parallel/paired_query_kv_union.cu) | 达到预测 |
+| [contiguous-kv-fastpath](../demos/pipeline/contiguous_kv_fastpath.cu) | 达到预测 |
+| [grid-tag-counter-reset](../demos/pipeline/grid_tag_counter_reset.cu) | 达到预测 |
+| [warp-fp32-native-max](../demos/architecture/warp_fp32_native_max.cu) | 等待架构 |
+| [bf16-direct-fp32-accumulate](../demos/instruction/bf16_direct_fp32_accumulate.cu) | 等待架构 |
+| [shared-bulk-zero](../demos/architecture/shared_bulk_zero.cu) | 等待架构 |
+| [tma-gather4](../demos/architecture/tma_gather4.cu) | 等待架构 |
+| [tmem-wide-load](../demos/architecture/tmem_wide_load.cu) | 等待架构 |
+| [l2-streaming-eviction-hint](../demos/memory/l2_streaming_eviction_hint.cu) | 达到预测 |
+| [tcgen05-two-cta-umma](../demos/architecture/tcgen05_two_cta_umma.cu) | 等待架构 |
+| [wgmma-swap-ab-skinny](../demos/architecture/wgmma_swap_ab_skinny.cu) | 达到预测 |
+| [cached-readiness-mask](../demos/pipeline/cached_readiness_mask.cu) | 达到预测 |
+| [nvlink-alternating-barrier](../demos/architecture/nvlink_alternating_barrier.cu) | 达到预测 |
+| [atomic-counter-isolation](../demos/memory/atomic_counter_isolation.cu) | 达到预测 |
+| [aligned-input-copy-elision](../demos/memory/aligned_input_copy_elision.cu) | 达到预测 |
+| [quartet-hash-reduction](../demos/instruction/quartet_hash_reduction.cu) | 待分析 |
+| [packed-rs-bf16-x2](../demos/pack/packed_rs_bf16_x2.cu) | 等待架构 |
