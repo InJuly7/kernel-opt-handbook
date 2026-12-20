@@ -1,0 +1,680 @@
+{
+  "date": "2026-12-20",
+  "hardware": "single node 8 x NVIDIA H20-3e, NV18 NVSwitch",
+  "toolkit": "CUDA 12.8 / Nsight Compute 2025.1.1",
+  "source_revision": "Tencent/hpc-ops@9d3e7caf2cb1553eead7a93a50a1640a649ebb2f",
+  "canonical": [
+    {
+      "id": "nvlink-multimem-reduce",
+      "initial": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "两个NVSwitch rank静态BF16输入，unicast逐rank读与packed add对比multimem硬件reduce。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-4961fd25-731f-ea20-4d52-51e978ec8186",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-4961fd25-731f-ea20-4d52-51e978ec8186",
+          "GPU-9377e314-94f2-987e-6a04-3f4c6cf58df0"
+        ],
+        "correct": true,
+        "baseline_us": 182.924789,
+        "optimized_us": 225.29921,
+        "speedup": 0.811919,
+        "repeats": 30,
+        "baseline_samples_us": [
+          182.871475,
+          183.010147,
+          182.924789,
+          183.004791,
+          182.870407,
+          183.001602,
+          182.920547
+        ],
+        "optimized_samples_us": [
+          225.357864,
+          225.29921,
+          225.253326,
+          225.245865,
+          225.336533,
+          225.131744,
+          225.349335
+        ],
+        "run_status": "needs-analysis"
+      },
+      "initial_artifacts": "codex-output/h20/run-20261220-081701-098767/nvlink-multimem-reduce",
+      "revised": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "46fb42d6c0b9346523ef01890be21dcc8cce805bf509a3106d17504a9d832386",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "46fb42d6c0b9346523ef01890be21dcc8cce805bf509a3106d17504a9d832386"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "初始双卡预测1.10x；修订为真实TP8的静态BF16输入，普通逐rank读与FP32累加对比multimem硬件FP32 reduce，均仅最终转换BF16，验证单个rank的聚合结果。",
+        "expected_speedup": 1.1,
+        "required_gpus": 8,
+        "ptx": true,
+        "sass": true,
+        "device": "8 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62",
+          "GPU-b7c02058-d8c1-0600-077f-f113d8bb62f2",
+          "GPU-6f193496-53a2-dab7-e56e-74bd5f5beedf",
+          "GPU-4961fd25-731f-ea20-4d52-51e978ec8186",
+          "GPU-9377e314-94f2-987e-6a04-3f4c6cf58df0",
+          "GPU-72023aff-c2e0-6a24-cf06-0df28f17bc05",
+          "GPU-c558c9de-5e11-b73c-0ea9-de3617054a91"
+        ],
+        "correct": true,
+        "baseline_us": 1248.872559,
+        "optimized_us": 883.028259,
+        "speedup": 1.414306,
+        "repeats": 30,
+        "baseline_samples_us": [
+          1248.872559,
+          1248.893921,
+          1248.831909,
+          1248.87146,
+          1248.779663,
+          1248.894897,
+          1248.892822
+        ],
+        "optimized_samples_us": [
+          883.043213,
+          883.171204,
+          882.972778,
+          882.902405,
+          883.028259,
+          882.925842,
+          883.059204
+        ],
+        "run_status": "meets-prediction",
+        "baseline_profile": true,
+        "optimized_profile": true
+      },
+      "revised_artifacts": "codex-output/h20/run-20261220-083425-971802/nvlink-multimem-reduce",
+      "revised_ncu": {
+        "baseline": [
+          {
+            "kernel": "unicast_reduce(Inputs, uint4 *)",
+            "smsp__inst_executed.sum": "24903680.000000",
+            "launch__registers_per_thread": "30",
+            "smsp__pcsamp_warps_issue_stalled_long_scoreboard": "92909"
+          }
+        ],
+        "optimized": [
+          {
+            "kernel": "multicast_reduce(const uint4 *, uint4 *)",
+            "smsp__inst_executed.sum": "1703936.000000",
+            "launch__registers_per_thread": "16",
+            "smsp__pcsamp_warps_issue_stalled_long_scoreboard": "73358"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lamport-data-readiness",
+      "initial": {
+        "id": "lamport-data-readiness",
+        "target": "sm_90",
+        "source_sha256": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235",
+        "source_dependencies": {
+          "demos/architecture/lamport_data_readiness.cu": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235"
+        },
+        "flags": [],
+        "compiled": true,
+        "prediction": "两GPU跨peer system-scope release/acquire，flag+payload对比64位联合记录；要求peer native atomic。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-4961fd25-731f-ea20-4d52-51e978ec8186",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-4961fd25-731f-ea20-4d52-51e978ec8186",
+          "GPU-9377e314-94f2-987e-6a04-3f4c6cf58df0"
+        ],
+        "correct": true,
+        "baseline_us": 24.090668,
+        "optimized_us": 23.5072,
+        "speedup": 1.024821,
+        "repeats": 30,
+        "baseline_samples_us": [
+          24.253868,
+          24.090668,
+          24.024534,
+          24.061867,
+          24.013866,
+          24.247467,
+          24.112
+        ],
+        "optimized_samples_us": [
+          23.406933,
+          23.5072,
+          23.649067,
+          23.431465,
+          23.478401,
+          23.522133,
+          23.557333
+        ],
+        "run_status": "needs-analysis"
+      },
+      "initial_artifacts": "codex-output/h20/run-20261220-081701-098767/lamport-data-readiness",
+      "revised": {
+        "id": "lamport-data-readiness",
+        "target": "sm_90",
+        "source_sha256": "d94913e31cc3335b7e87e36533f084656ef1607ff5b36e6556f81b5487471168",
+        "source_dependencies": {
+          "demos/architecture/lamport_data_readiness.cu": "d94913e31cc3335b7e87e36533f084656ef1607ff5b36e6556f81b5487471168"
+        },
+        "flags": [],
+        "compiled": true,
+        "prediction": "初始flag+payload对比64位联合记录预测1.10x；修订为实际scatter场景，producer跨peer写入consumer本地缓冲，比较32位数据+flag与32位数据即信号，同样release/acquire、消费后重置、同步和参考。要求peer native atomic。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 30.569599,
+        "optimized_us": 26.2432,
+        "speedup": 1.164858,
+        "repeats": 30,
+        "baseline_samples_us": [
+          30.8608,
+          30.693333,
+          30.509867,
+          30.555733,
+          30.569599,
+          30.658134,
+          30.417067
+        ],
+        "optimized_samples_us": [
+          26.329599,
+          26.212269,
+          26.194132,
+          26.268801,
+          26.234667,
+          26.2432,
+          26.533333
+        ],
+        "run_status": "meets-prediction",
+        "baseline_profile": true,
+        "optimized_profile": true
+      },
+      "revised_artifacts": "codex-output/h20/run-20261220-083425-971802/lamport-data-readiness",
+      "revised_ncu": {
+        "baseline": [
+          {
+            "kernel": "publish_flags(const unsigned int *, unsigned int *, unsigned int *, unsigned int)",
+            "smsp__inst_executed.sum": "393216.000000",
+            "launch__registers_per_thread": "16",
+            "smsp__pcsamp_warps_issue_stalled_long_scoreboard": "102"
+          },
+          {
+            "kernel": "receive_flags(const unsigned int *, unsigned int *, unsigned int *)",
+            "smsp__inst_executed.sum": "475136.000000",
+            "launch__registers_per_thread": "16",
+            "smsp__pcsamp_warps_issue_stalled_long_scoreboard": "235"
+          }
+        ],
+        "optimized": [
+          {
+            "kernel": "publish_data(const unsigned int *, unsigned int *, unsigned int)",
+            "smsp__inst_executed.sum": "327680.000000",
+            "launch__registers_per_thread": "16",
+            "smsp__pcsamp_warps_issue_stalled_long_scoreboard": "102"
+          },
+          {
+            "kernel": "receive_data(unsigned int *, unsigned int *)",
+            "smsp__inst_executed.sum": "376832.000000",
+            "launch__registers_per_thread": "16",
+            "smsp__pcsamp_warps_issue_stalled_long_scoreboard": "115"
+          }
+        ]
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "name": "lamport-original-pull",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/lamport-original-pull/artifacts",
+      "result": {
+        "id": "lamport-data-readiness",
+        "target": "sm_90",
+        "source_sha256": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235",
+        "source_dependencies": {
+          "demos/architecture/lamport_data_readiness.cu": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235"
+        },
+        "flags": [],
+        "compiled": true,
+        "prediction": "两GPU跨peer system-scope release/acquire，flag+payload对比64位联合记录；要求peer native atomic。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 24.3424,
+        "optimized_us": 23.810131,
+        "speedup": 1.022355,
+        "repeats": 30,
+        "baseline_samples_us": [
+          24.426666,
+          24.366934,
+          24.341333,
+          24.3424,
+          24.490665,
+          24.3424,
+          24.299734
+        ],
+        "optimized_samples_us": [
+          23.758934,
+          23.7824,
+          23.810131,
+          23.982935,
+          23.900801,
+          23.773867,
+          23.925333
+        ],
+        "run_status": "needs-analysis"
+      }
+    },
+    {
+      "name": "lamport-sentinel-pull",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/lamport-sentinel-pull/artifacts",
+      "result": {
+        "id": "lamport-data-readiness",
+        "target": "sm_90",
+        "source_sha256": "d408e21506e514f6aff432b525a78d0e9a980db940d547c8c7a950e5fbf61c69",
+        "source_dependencies": {
+          "demos/architecture/lamport_data_readiness.cu": "d408e21506e514f6aff432b525a78d0e9a980db940d547c8c7a950e5fbf61c69"
+        },
+        "flags": [],
+        "compiled": true,
+        "prediction": "初始flag+payload对比64位联合记录预测1.10x；修订为实际scatter场景，producer跨peer写入consumer本地缓冲，比较32位数据+flag与32位数据即信号，同样release/acquire、消费后重置、同步和参考。要求peer native atomic。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 24.362667,
+        "optimized_us": 18.649599,
+        "speedup": 1.306337,
+        "repeats": 30,
+        "baseline_samples_us": [
+          24.345602,
+          24.345602,
+          24.420267,
+          24.4512,
+          24.362667,
+          24.3232,
+          24.481068
+        ],
+        "optimized_samples_us": [
+          18.756266,
+          18.948267,
+          18.649599,
+          18.6208,
+          18.566401,
+          18.647467,
+          18.877867
+        ],
+        "run_status": "meets-prediction"
+      }
+    },
+    {
+      "name": "lamport-tagged-push",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/lamport-tagged-push/artifacts",
+      "result": {
+        "id": "lamport-data-readiness",
+        "target": "sm_90",
+        "source_sha256": "5173ddcb01c737485942983b4dc91acc47589e3c727bc1416c90507a07645b83",
+        "source_dependencies": {
+          "demos/architecture/lamport_data_readiness.cu": "5173ddcb01c737485942983b4dc91acc47589e3c727bc1416c90507a07645b83"
+        },
+        "flags": [],
+        "compiled": true,
+        "prediction": "两GPU跨peer system-scope release/acquire，flag+payload对比64位联合记录；要求peer native atomic。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 30.635733,
+        "optimized_us": 31.778133,
+        "speedup": 0.964051,
+        "repeats": 30,
+        "baseline_samples_us": [
+          30.663465,
+          30.460802,
+          30.635733,
+          30.926933,
+          30.475735,
+          30.836267,
+          30.634668
+        ],
+        "optimized_samples_us": [
+          31.778133,
+          31.803734,
+          31.674665,
+          31.638399,
+          31.954134,
+          31.8624,
+          31.718401
+        ],
+        "run_status": "needs-analysis"
+      }
+    },
+    {
+      "name": "multimem-fp32-rank2",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/multimem-fp32-rank2/artifacts",
+      "result": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "edc5a3a1a349f7708c30e3966c6185ee7d3f35cd98ceecfe06a4ad3672e83157",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "edc5a3a1a349f7708c30e3966c6185ee7d3f35cd98ceecfe06a4ad3672e83157"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "初始双卡预测1.10x；修订为真实TP8的静态BF16输入，普通逐rank读与FP32累加对比multimem硬件FP32 reduce，均仅最终转换BF16，验证单个rank的聚合结果。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 182.116272,
+        "optimized_us": 224.892807,
+        "speedup": 0.809791,
+        "repeats": 30,
+        "baseline_samples_us": [
+          182.116272,
+          182.136536,
+          182.099197,
+          182.197327,
+          182.076813,
+          182.145065,
+          182.053314
+        ],
+        "optimized_samples_us": [
+          225.031479,
+          224.956802,
+          224.892807,
+          224.877869,
+          224.862946,
+          224.84053,
+          224.926941
+        ],
+        "run_status": "needs-analysis"
+      }
+    },
+    {
+      "name": "multimem-fp32-rank2-fair",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/multimem-fp32-rank2-fair/artifacts",
+      "result": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "65a3fd4a9a0838c7c1f44198ec230632debbdc8a49f18db6a8220f101525a025",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "65a3fd4a9a0838c7c1f44198ec230632debbdc8a49f18db6a8220f101525a025"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "初始双卡预测1.10x；修订为真实TP8的静态BF16输入，普通逐rank读与FP32累加对比multimem硬件FP32 reduce，均仅最终转换BF16，验证单个rank的聚合结果。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 182.133331,
+        "optimized_us": 224.715729,
+        "speedup": 0.810506,
+        "repeats": 30,
+        "baseline_samples_us": [
+          182.20694,
+          182.20694,
+          182.098129,
+          182.115204,
+          182.087463,
+          182.165329,
+          182.133331
+        ],
+        "optimized_samples_us": [
+          224.715729,
+          224.62294,
+          224.641068,
+          224.639999,
+          224.763718,
+          224.764801,
+          224.754135
+        ],
+        "run_status": "needs-analysis"
+      }
+    },
+    {
+      "name": "multimem-fp32-rank4",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/multimem-fp32-rank4/artifacts",
+      "result": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "763429aa7ff17dd41146fdf99d64c4f1c1f647fcdb8f20a9b9bd3102214c95c2",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "763429aa7ff17dd41146fdf99d64c4f1c1f647fcdb8f20a9b9bd3102214c95c2"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "初始双卡预测1.10x；修订为真实TP8的静态BF16输入，普通逐rank读与FP32累加对比multimem硬件FP32 reduce，均仅最终转换BF16，验证单个rank的聚合结果。",
+        "expected_speedup": 1.1,
+        "required_gpus": 4,
+        "ptx": true,
+        "sass": true,
+        "device": "4 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62",
+          "GPU-b7c02058-d8c1-0600-077f-f113d8bb62f2",
+          "GPU-6f193496-53a2-dab7-e56e-74bd5f5beedf"
+        ],
+        "correct": true,
+        "baseline_us": 537.53064,
+        "optimized_us": 444.978149,
+        "speedup": 1.207993,
+        "repeats": 30,
+        "baseline_samples_us": [
+          537.550903,
+          537.540222,
+          537.465576,
+          537.512512,
+          537.543518,
+          537.506104,
+          537.53064
+        ],
+        "optimized_samples_us": [
+          445.169067,
+          445.040009,
+          444.978149,
+          444.993073,
+          444.930145,
+          444.820282,
+          444.962097
+        ],
+        "run_status": "meets-prediction"
+      }
+    },
+    {
+      "name": "multimem-fp32-rank4-fair",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/multimem-fp32-rank4-fair/artifacts",
+      "result": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "e23d03cce18e95b7cd90c646bd03856e74a4acf81d3239246a5c936d70677272",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "e23d03cce18e95b7cd90c646bd03856e74a4acf81d3239246a5c936d70677272"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "初始双卡预测1.10x；修订为真实TP8的静态BF16输入，普通逐rank读与FP32累加对比multimem硬件FP32 reduce，均仅最终转换BF16，验证单个rank的聚合结果。",
+        "expected_speedup": 1.1,
+        "required_gpus": 4,
+        "ptx": true,
+        "sass": true,
+        "device": "4 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62",
+          "GPU-b7c02058-d8c1-0600-077f-f113d8bb62f2",
+          "GPU-6f193496-53a2-dab7-e56e-74bd5f5beedf"
+        ],
+        "correct": true,
+        "baseline_us": 537.617065,
+        "optimized_us": 445.15094,
+        "speedup": 1.207719,
+        "repeats": 30,
+        "baseline_samples_us": [
+          537.617065,
+          537.755676,
+          537.568054,
+          537.66394,
+          537.60321,
+          537.686401,
+          537.608521
+        ],
+        "optimized_samples_us": [
+          445.368561,
+          445.34613,
+          445.17868,
+          445.127441,
+          445.15094,
+          445.016541,
+          445.059204
+        ],
+        "run_status": "meets-prediction"
+      }
+    },
+    {
+      "name": "multimem-original-rank2",
+      "artifact_dir": "codex-output/multigpu-redesign/diagnostics/multimem-original-rank2/artifacts",
+      "result": {
+        "id": "nvlink-multimem-reduce",
+        "target": "sm_90",
+        "source_sha256": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d",
+        "source_dependencies": {
+          "demos/architecture/nvlink_multimem_reduce.cu": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d"
+        },
+        "flags": [
+          "-lcuda"
+        ],
+        "compiled": true,
+        "prediction": "两个NVSwitch rank静态BF16输入，unicast逐rank读与packed add对比multimem硬件reduce。",
+        "expected_speedup": 1.1,
+        "required_gpus": 2,
+        "ptx": true,
+        "sass": true,
+        "device": "2 × NVIDIA H20-3e",
+        "gpu_uuid": "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+        "compute_capability": "9.0",
+        "gpu_uuids": [
+          "GPU-2527b252-52d5-29e2-fdf6-445be35c64ba",
+          "GPU-ca99737e-c626-2471-c39e-11b709ed8f62"
+        ],
+        "correct": true,
+        "baseline_us": 182.132263,
+        "optimized_us": 224.66774,
+        "speedup": 0.810674,
+        "repeats": 30,
+        "baseline_samples_us": [
+          182.106674,
+          182.073593,
+          182.05867,
+          182.200516,
+          182.132263,
+          182.308273,
+          182.156799
+        ],
+        "optimized_samples_us": [
+          224.741318,
+          224.668793,
+          224.637878,
+          224.635727,
+          224.740265,
+          224.644272,
+          224.66774
+        ],
+        "run_status": "needs-analysis"
+      }
+    }
+  ]
+}

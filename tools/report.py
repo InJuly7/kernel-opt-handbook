@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from catalog import ROOT, load, GROUPS, implementation_files
+from catalog import ROOT, load, GROUPS
 
 METRICS = {
     'smsp__inst_executed.sum': '动态 warp 指令',
@@ -162,8 +162,10 @@ def normalized(name):
     return re.sub(r'\s+', '', name)
 
 
-def match_functions(functions, rows, variant):
+def match_functions(functions, rows, variant, variant_kernels=None):
     kernels = {normalized(x['kernel']) for x in rows}
+    if variant_kernels:
+        kernels = set(variant_kernels[variant])
     selected = [x for x in functions if normalized(x['kernel']) in kernels]
     if selected:
         return selected
@@ -202,10 +204,10 @@ def collect():
 def enrich(latest, attempts, lessons):
     by_id = {x['id']: x for x in lessons}
     for key, row in latest.items():
+        lesson = by_id[key]
         if row.get('source_dependencies'):
             row['source_current'] = all((ROOT / name).is_file() and hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == sha
                                         for name, sha in row['source_dependencies'].items())
-            lesson = by_id[key]
             row['source_current'] = row['source_current'] and row['target'] == lesson['target'] and row.get('flags', []) == lesson.get('flags', [])
         directory = ROOT / row['artifact_dir']
         # Prefer the latest paired profiling attempt for the exact source dependencies if available.
@@ -216,25 +218,35 @@ def enrich(latest, attempts, lessons):
                     else candidate['artifact_dir'] == row['artifact_dir'])
             if same:
                 profile = ROOT / candidate['artifact_dir']
+                if candidate.get('profile_replay_mode'):
+                    row['profile_replay_mode'] = candidate['profile_replay_mode']
                 break
         evidence = {}
         functions = sass_functions(directory / 'demo.sass')
+        range_profile = row.get('profile_replay_mode') == 'app-range'
+        variant_kernels = lesson.get('variant_kernels')
         if profile:
             row['profile_dir'] = str(profile.relative_to(ROOT))
-            row['source_metrics_available'] = all(ncu_source(profile / (variant + '.source.csv')) for variant in ('baseline', 'optimized'))
+            if range_profile:
+                row['range_metrics_available'] = all(ncu_metrics(profile / (variant + '.metrics.csv')) for variant in ('baseline', 'optimized'))
+                # App-range results aggregate the entire region and the exported
+                # source tables may contain zero counters for unexecuted kernels.
+                row['source_metrics_available'] = False
+            else:
+                row['source_metrics_available'] = all(ncu_source(profile / (variant + '.source.csv')) for variant in ('baseline', 'optimized'))
         for variant in ('baseline', 'optimized'):
             metrics = ncu_metrics(profile / f'{variant}.metrics.csv') if profile else []
-            selected = match_functions(functions, metrics, variant)
+            selected = match_functions(functions, metrics, variant, variant_kernels)
             counts = Counter()
             for function in selected:
                 counts.update(function['opcodes'])
             evidence[variant] = {'metrics': metrics, 'static_opcodes': dict(counts), 'kernels': [fn['kernel'] for fn in selected],
-                                 'source_hotspots': ncu_source(profile / f'{variant}.source.csv') if profile else []}
+                                 'source_hotspots': ncu_source(profile / f'{variant}.source.csv') if profile and not range_profile else []}
         row['evidence'] = evidence
         if functions:
             row['static_functions'] = [{'kernel': f['kernel'], 'opcodes': f['opcodes']} for f in functions]
-        base = match_functions(functions, evidence['baseline']['metrics'], 'baseline')
-        opt = match_functions(functions, evidence['optimized']['metrics'], 'optimized')
+        base = match_functions(functions, evidence['baseline']['metrics'], 'baseline', variant_kernels)
+        opt = match_functions(functions, evidence['optimized']['metrics'], 'optimized', variant_kernels)
         def write_diff(name, before, after):
             if before and after:
                 b = [line + '\n' for f in before for line in f['instructions']]
@@ -243,8 +255,8 @@ def enrich(latest, attempts, lessons):
                 (directory / name).write_text(diff)
         write_diff('sass.diff', base, opt)
         ptx = ptx_functions(directory / 'demo.ptx')
-        pb = match_functions(ptx, evidence['baseline']['metrics'], 'baseline')
-        po = match_functions(ptx, evidence['optimized']['metrics'], 'optimized')
+        pb = match_functions(ptx, evidence['baseline']['metrics'], 'baseline', variant_kernels)
+        po = match_functions(ptx, evidence['optimized']['metrics'], 'optimized', variant_kernels)
         write_diff('ptx.diff', pb, po)
         row['ptx_diff_available'] = bool(pb and po)
 
@@ -276,7 +288,7 @@ def markdown(lessons, latest, attempts):
 
 
 def dashboard(lessons, latest, attempts):
-    payload = [{'lesson': dict(x, implementation_files=implementation_files(x)), 'result': latest.get(x['id'], {}), 'attempts': attempts.get(x['id'], [])} for x in lessons if x.get('path')]
+    payload = [{'lesson': x, 'result': latest.get(x['id'], {}), 'attempts': attempts.get(x['id'], [])} for x in lessons if x.get('path')]
     data = json.dumps(payload, ensure_ascii=False).replace('</', '<\\/')
     labels = json.dumps(METRICS, ensure_ascii=False)
     groups = json.dumps(GROUPS, ensure_ascii=False)

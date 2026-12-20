@@ -68,22 +68,7 @@ def wait_for_idle_gpus(target, count=1, attempts=4, expected_uuids=None):
 
 
 def source_dependencies(path):
-    import re
-    seen = {}
-    def visit(file):
-        relative = str(file.relative_to(ROOT))
-        if relative in seen:
-            return
-        raw = file.read_bytes()
-        seen[relative] = hashlib.sha256(raw).hexdigest()
-        for name in re.findall(r'^\s*#include\s+"([^"\n]+)"', raw.decode(), re.M):
-            dependency = file.parent / name
-            if not dependency.is_file():
-                dependency = ROOT / 'include' / name
-            if dependency.is_file():
-                visit(dependency)
-    visit(path)
-    return seen
+    return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
 def compile_lesson(lesson, output, nvcc):
@@ -92,7 +77,7 @@ def compile_lesson(lesson, output, nvcc):
     directory.mkdir(parents=True, exist_ok=True)
     executable = directory / 'demo'
     target = lesson['target']
-    common = [nvcc, '-std=c++17', '-O3', '-lineinfo', '-arch=' + target, '-I' + str(ROOT / 'include'), str(path)]
+    common = [nvcc, '-std=c++17', '-O3', '-lineinfo', '-arch=' + target, str(path)]
     flags = lesson.get('flags', [])
     code, _ = execute(common + flags + ['-Xptxas=-v', '-o', str(executable)], directory / 'compile.log')
     state = {'id': lesson['id'], 'target': target, 'source_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -141,7 +126,12 @@ def benchmark_lesson(lesson, state, directory, args, gpus):
             prefix = directory / variant
             command = ['ncu', '--target-processes', 'all', '--section', 'SourceCounters', '--section', 'SchedulerStats',
                        '--section', 'MemoryWorkloadAnalysis', '--section', 'LaunchStats', '--section', 'SpeedOfLight',
-                       '--import-source', 'yes', '--force-overwrite', '-o', str(prefix), str(executable), '--profile', variant]
+                       '--force-overwrite', '-o', str(prefix), str(executable), '--profile', variant]
+            if lesson.get('profile_replay_mode') == 'app-range':
+                command[1:1] = ['--replay-mode', 'app-range']
+                state['profile_replay_mode'] = 'app-range'
+            else:
+                command[1:1] = ['--import-source', 'yes']
             if lesson.get('profile_kernel_regex'):
                 command[1:1] = ['--kernel-name', 'regex:' + lesson['profile_kernel_regex']]
             profile_status, _ = execute(command, directory / f'{variant}.profile.log', timeout=300)

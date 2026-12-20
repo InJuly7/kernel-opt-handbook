@@ -33,7 +33,7 @@ def main():
         latest = refresh()
         ids = [x['id'] for x in lessons if latest.get(x['id'], {}).get('correct')
                and latest[x['id']].get('source_current') is True
-               and not latest[x['id']].get('source_metrics_available')]
+               and not (latest[x['id']].get('source_metrics_available') or latest[x['id']].get('range_metrics_available'))]
         if not ids:
             break
         print(f'profiling {len(ids)} verified experiments (pass {attempt+1})', flush=True)
@@ -47,8 +47,9 @@ def main():
             refresh()
             subprocess.run([sys.executable, str(ROOT/'tools/catalog.py'), 'index'], check=True)
     latest = refresh()
-    pending = [x['id'] for x in lessons if latest.get(x['id'], {}).get('correct') and not latest[x['id']].get('source_metrics_available')]
-    print(f'{len(pending)} verified experiments still need instruction-level profiling', flush=True)
+    pending = [x['id'] for x in lessons if latest.get(x['id'], {}).get('correct')
+               and not (latest[x['id']].get('source_metrics_available') or latest[x['id']].get('range_metrics_available'))]
+    print(f'{len(pending)} verified experiments still need profiling', flush=True)
     if pending:
         print(' '.join(pending))
 

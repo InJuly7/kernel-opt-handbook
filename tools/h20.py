@@ -21,7 +21,7 @@ def remote(host, container, args, **kwargs):
 def source_archive():
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode='w') as archive:
-        for name in ('include', 'demos', 'tools/run.py', 'curriculum.json'):
+        for name in ('demos', 'tools/run.py', 'curriculum.json'):
             archive.add(ROOT / name, arcname=name)
     return buffer.getvalue()
 

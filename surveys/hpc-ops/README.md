@@ -2,7 +2,7 @@
 
 主线固定于 [9d3e7caf2cb1](https://github.com/Tencent/hpc-ops/tree/9d3e7caf2cb1553eead7a93a50a1640a649ebb2f)，扫描 195 个项目自身源文件，覆盖 **93 个 CUDA kernel 定义（37 个文件）**，审查 **86 个 PR**。其中 45 个合并、27 个开放、14 个关闭未合并。
 
-从入口和辅助函数、PR 变更归纳出 79 个涉及的课程 ID，53 个沿用已有 ID，新增 **26 个 H20 独立实验**。单卡 22 个全部实测达到初始预测并具备两组源级 NCU。4 个要求多 GPU 拓扑的实验已通过 PTX/SASS 编译，目前未实机验证。
+从入口和辅助函数、PR 变更归纳出 79 个涉及的课程 ID，53 个沿用已有 ID，新增 **26 个 H20 独立实验**。单卡 22 个全部实测达到初始预测并具备两组源级 NCU。4 个多 GPU 实验均已在单节点 H20 上通过正确性验证、实测达到预测并获得 A/B NCU；其中 Multimem 与 Lamport 保留原先未达预测的实验记录，详见 [多卡设计修订](../../results/ANALYSIS.md#两项多卡实验设计修订与复测)。
 
 ## 阅读入口
 
@@ -12,7 +12,7 @@
 
 ## 新增实验与测量
 
-正常 CUDA Event 中位数，初次预测保持不变。所有单卡实验都用独立参考验证 baseline / optimized，并采集 NCU。与原项目报告的性能数字无关。
+正常 CUDA Event 中位数，初次预测保持不变。所有单卡和多卡实验都用独立参考验证 baseline / optimized，并采集 NCU。与原项目报告的性能数字无关。
 
 | 策略 / 源码 | 预测 | 实测 | 适用目标 |
 |---|---:|---:|---|
@@ -38,10 +38,10 @@
 | [warp-integer-reduction](../../demos/parallel/warp_integer_reduction.cu) | 1.20x | 2.257x | sm_90 |
 | [warp-ballot-rank](../../demos/parallel/warp_ballot_rank.cu) | 1.05x | 1.700x | sm_90 |
 | [scale-hoisting](../../demos/instruction/scale_hoisting.cu) | 1.05x | 1.114x | sm_90 |
-| [nvlink-multimem-reduce](../../demos/architecture/nvlink_multimem_reduce.cu) | 1.10x | 编译通过，待多卡 | sm_90 × 2 GPU |
-| [nvlink-two-shot-allreduce](../../demos/architecture/nvlink_two_shot_allreduce.cu) | 1.20x | 编译通过，待多卡 | sm_90 × 4 GPU |
-| [lamport-data-readiness](../../demos/architecture/lamport_data_readiness.cu) | 1.10x | 编译通过，待多卡 | sm_90 × 2 GPU |
-| [peer-indexed-load](../../demos/memory/peer_indexed_load.cu) | 1.05x | 编译通过，待多卡 | sm_90 × 2 GPU |
+| [nvlink-multimem-reduce](../../demos/architecture/nvlink_multimem_reduce.cu) | 1.10x | 1.414x | sm_90 × 8 GPU |
+| [nvlink-two-shot-allreduce](../../demos/architecture/nvlink_two_shot_allreduce.cu) | 1.20x | 1.220x | sm_90 × 4 GPU |
+| [lamport-data-readiness](../../demos/architecture/lamport_data_readiness.cu) | 1.10x | 1.165x | sm_90 × 2 GPU |
+| [peer-indexed-load](../../demos/memory/peer_indexed_load.cu) | 1.05x | 1.211x | sm_90 × 2 GPU |
 
 ## PR 中值得注意的适用边界
 

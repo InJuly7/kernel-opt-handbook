@@ -40,8 +40,66 @@
       "relaxed-cluster-barrier",
       "tf32-tensor-core-dispatch",
       "ragged-output-compaction",
-      "peer-compute-overlap"
-    ]
+      "peer-compute-overlap",
+      "async-copy-zero-fill",
+      "ring-phase-tracking",
+      "warp-counted-mbarrier",
+      "runtime-fragment-specialization",
+      "symmetric-clamp-f32",
+      "packed-clamp-count",
+      "bf16-domain-quantization",
+      "async-cluster-store",
+      "wgmma-scaled-accumulator-pipeline",
+      "parallel-merge-path",
+      "paired-query-kv-union",
+      "contiguous-kv-fastpath",
+      "grid-tag-counter-reset",
+      "warp-fp32-native-max",
+      "bf16-direct-fp32-accumulate",
+      "shared-bulk-zero",
+      "tma-gather4",
+      "tmem-wide-load",
+      "l2-streaming-eviction-hint",
+      "tcgen05-two-cta-umma",
+      "wgmma-swap-ab-skinny",
+      "cached-readiness-mask",
+      "nvlink-alternating-barrier",
+      "atomic-counter-isolation",
+      "aligned-input-copy-elision",
+      "quartet-hash-reduction",
+      "packed-rs-bf16-x2"
+    ],
+    "source_review_count": 174,
+    "second_pass_added_ids": [
+      "async-copy-zero-fill",
+      "ring-phase-tracking",
+      "warp-counted-mbarrier",
+      "runtime-fragment-specialization",
+      "symmetric-clamp-f32",
+      "packed-clamp-count",
+      "bf16-domain-quantization",
+      "async-cluster-store",
+      "wgmma-scaled-accumulator-pipeline",
+      "parallel-merge-path",
+      "paired-query-kv-union",
+      "contiguous-kv-fastpath",
+      "grid-tag-counter-reset",
+      "warp-fp32-native-max",
+      "bf16-direct-fp32-accumulate",
+      "shared-bulk-zero",
+      "tma-gather4",
+      "tmem-wide-load",
+      "l2-streaming-eviction-hint",
+      "tcgen05-two-cta-umma",
+      "wgmma-swap-ab-skinny",
+      "cached-readiness-mask",
+      "nvlink-alternating-barrier",
+      "atomic-counter-isolation",
+      "aligned-input-copy-elision",
+      "quartet-hash-reduction",
+      "packed-rs-bf16-x2"
+    ],
+    "full_diff_count": 345
   },
   "kernels": [
     {
@@ -51,7 +109,7 @@
       "end_line": 1791,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "小M的单CTA weight-stationary、细N tile与split-K，通过device helper融合GEMM、残差、RMSNorm及partial计数；UMMA专属。",
+      "description": "小M的单CTA weight-stationary、细N tile与split-K，通过device helper融合GEMM、残差、RMSNorm及partial计数；UMMA专属。 复查：共用add/norm epilogue用mixed BF16累加与平方和，WS UMMA小M与普通UMMA的专属形状由helper分派。",
       "strategy_ids": [
         "cta-tiling",
         "work-partition",
@@ -59,7 +117,9 @@
         "last-cta-finalization",
         "kernel-fusion",
         "tma-load",
-        "tma-store"
+        "tma-store",
+        "bf16-direct-fp32-accumulate",
+        "tmem-wide-load"
       ]
     },
     {
@@ -69,14 +129,18 @@
       "end_line": 1813,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "2-CTA N分片pipeline，raw-add和norm阶段、可选TMA残差写回与独立B stage；共享helper。",
+      "description": "2-CTA N分片pipeline，raw-add和norm阶段、可选TMA残差写回与独立B stage；共享helper。 复查：peer CTA sumsq用st.async DSM transaction，完整局部ready后归并；2CTA与TMEM读回是独立机制。",
       "strategy_ids": [
         "kernel-fusion",
         "multistage-pipeline",
         "warp-specialization",
         "smem-storage-reuse",
         "cluster-distributed-reduction",
-        "tma-store-overlap"
+        "tma-store-overlap",
+        "bf16-direct-fp32-accumulate",
+        "async-cluster-store",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
       ]
     },
     {
@@ -86,13 +150,15 @@
       "end_line": 1831,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "Direct-TMEM epilogue pingpong与双CD buffer，交错残差与norm处理。",
+      "description": "Direct-TMEM epilogue pingpong与双CD buffer，交错残差与norm处理。 复查：CD pingpong复用与packed BF16残差/平方归约，TMEM宽load依输出fragment。",
       "strategy_ids": [
         "smem-double-buffer",
         "register-double-buffer",
         "warp-specialization",
         "kernel-fusion",
-        "tma-store-overlap"
+        "tma-store-overlap",
+        "bf16-direct-fp32-accumulate",
+        "tmem-wide-load"
       ]
     },
     {
@@ -102,13 +168,15 @@
       "end_line": 1849,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "whole-row路径由同一工作组持有完整行、复用A与残差pages，独立A/B ring stages，省跨行中间写回。",
+      "description": "whole-row路径由同一工作组持有完整行、复用A与残差pages，独立A/B ring stages，省跨行中间写回。 复查：直接BF16输入FP32累加与norm统计，whole-row保持完整row生命周期。",
       "strategy_ids": [
         "thread-tiling",
         "smem-storage-reuse",
         "global-activation-ring",
         "multistage-pipeline",
-        "kernel-fusion"
+        "kernel-fusion",
+        "bf16-direct-fp32-accumulate",
+        "tmem-wide-load"
       ]
     },
     {
@@ -118,12 +186,14 @@
       "end_line": 22,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "小M add-norm helper增加bias参数；split-K、weight-stationary与融合bias/residual/norm。",
+      "description": "小M add-norm helper增加bias参数；split-K、weight-stationary与融合bias/residual/norm。 复查：bias/res用shared helper，BF16 cast/add/norm保持FP32累加。",
       "strategy_ids": [
         "work-partition",
         "cta-tiling",
         "kernel-fusion",
-        "register-reuse"
+        "register-reuse",
+        "tmem-wide-load",
+        "bf16-direct-fp32-accumulate"
       ]
     },
     {
@@ -133,12 +203,15 @@
       "end_line": 45,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "2-CTA pipeline同共享helper，GEMM+bias+残差+RMSNorm融合，TMA写回和多stage。",
+      "description": "2-CTA pipeline同共享helper，GEMM+bias+残差+RMSNorm融合，TMA写回和多stage。 复查：2CTA GEMM与add/norm helper的独立stage输出。",
       "strategy_ids": [
         "multistage-pipeline",
         "warp-specialization",
         "kernel-fusion",
-        "tma-store-overlap"
+        "tma-store-overlap",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-direct-fp32-accumulate"
       ]
     },
     {
@@ -148,12 +221,14 @@
       "end_line": 64,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "whole-row融合bias及norm，A/B独立stage、CD pages循环利用。",
+      "description": "whole-row融合bias及norm，A/B独立stage、CD pages循环利用。 复查：whole-row bias与norm共享辅助路径。",
       "strategy_ids": [
         "thread-tiling",
         "smem-storage-reuse",
         "multistage-pipeline",
-        "kernel-fusion"
+        "kernel-fusion",
+        "tmem-wide-load",
+        "bf16-direct-fp32-accumulate"
       ]
     },
     {
@@ -163,14 +238,16 @@
       "end_line": 883,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "小M/大M形状分派，N-fastest tile遍历复用A，UMMA/TMEM 2-CTA，SwiGLU与TMA写回融合。",
+      "description": "小M/大M形状分派，N-fastest tile遍历复用A，UMMA/TMEM 2-CTA，SwiGLU与TMA写回融合。 复查：N-fastest tile减少A strip L2重复读，UMMA/TMEM专属。",
       "strategy_ids": [
         "block-swizzle",
         "wave-aware-tiling",
         "warp-specialization",
         "smem-double-buffer",
         "kernel-fusion",
-        "tma-store-overlap"
+        "tma-store-overlap",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
       ]
     },
     {
@@ -195,14 +272,17 @@
       "end_line": 711,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "两套TMEM accumulator及输出slot、固定K次序、三角对称tile、跨CTA TMA/UMMA主循环与独立epilogue。",
+      "description": "两套TMEM accumulator及输出slot、固定K次序、三角对称tile、跨CTA TMA/UMMA主循环与独立epilogue。 复查：scheduler st.async task分发；两套accumulator和输出slot分别跟踪其完成。",
       "strategy_ids": [
         "symmetric-tile-pruning",
         "smem-double-buffer",
         "register-double-buffer",
         "warp-specialization",
         "multistage-pipeline",
-        "tma-store-overlap"
+        "tma-store-overlap",
+        "async-cluster-store",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
       ]
     },
     {
@@ -212,14 +292,21 @@
       "end_line": 409,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "分段K256 FP8 per-32 UE8M0 scale、shared SF transpose后UTCCP，双TMEM accumulator与TMA输出pipeline。",
+      "description": "分段K256 FP8 per-32 UE8M0 scale、shared SF transpose后UTCCP，双TMEM accumulator与TMA输出pipeline。 复查：TMEM accumulator列与SF TMEM存在有界overlap，epilogue逆序先读overlap列；共享epilogue operator支持动态FP8 cast等。",
       "strategy_ids": [
         "block-scaled-mma",
         "packed-low-fp-extension",
         "layout-transform",
         "smem-double-buffer",
         "multistage-pipeline",
-        "tma-store-overlap"
+        "tma-store-overlap",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
       ]
     },
     {
@@ -229,13 +316,17 @@
       "end_line": 581,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "QKV LoRA projection splitK，TMA尾部补零，五Q warp+一KV warp融合输出epilogue及不同projection布局。",
+      "description": "QKV LoRA projection splitK，TMA尾部补零，五Q warp+一KV warp融合输出epilogue及不同projection布局。 复查：checkpoint跨split readiness counter隔离cache line；Q/KV BF16域amax和FP8 pack及TMEM重叠列。",
       "strategy_ids": [
         "work-partition",
         "vector-tail-predication",
         "warp-specialization",
         "kernel-fusion",
-        "layout-transform"
+        "layout-transform",
+        "atomic-counter-isolation",
+        "bf16-domain-quantization",
+        "tmem-wide-load",
+        "tcgen05-two-cta-umma"
       ]
     },
     {
@@ -245,12 +336,15 @@
       "end_line": 347,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "WV/O projection 2CTA UMMA，TMA搬运、局部融合输出与流水。",
+      "description": "WV/O projection 2CTA UMMA，TMA搬运、局部融合输出与流水。 复查：Wv/O投影逐fragment BF16 pow2 scale量化、packed E4M3输出。",
       "strategy_ids": [
         "tensor-core-dispatch",
         "multistage-pipeline",
         "warp-specialization",
-        "kernel-fusion"
+        "kernel-fusion",
+        "tcgen05-two-cta-umma",
+        "bf16-domain-quantization",
+        "tmem-wide-load"
       ]
     },
     {
@@ -260,7 +354,7 @@
       "end_line": 432,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "普通/分组BF16 GEMM，TMA、UMMA/TMEM、warp分工、swapAB、epilogue类融合bias/alpha。",
+      "description": "普通/分组BF16 GEMM，TMA、UMMA/TMEM、warp分工、swapAB、epilogue类融合bias/alpha。 复查：单/双CTA UMMA形状，TMEM direct epilogue可选择bias/alpha/FP8 clamp和计数。",
       "strategy_ids": [
         "cta-tiling",
         "block-swizzle",
@@ -269,7 +363,14 @@
         "multistage-pipeline",
         "tma-load",
         "tma-store",
-        "kernel-fusion"
+        "kernel-fusion",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
       ]
     },
     {
@@ -279,13 +380,16 @@
       "end_line": 443,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "Mega Gate融合routing GEMM、expert selection及gate输出，UMMA和独立epilogue pipeline。",
+      "description": "Mega Gate融合routing GEMM、expert selection及gate输出，UMMA和独立epilogue pipeline。 复查：MegaGate score加载后使用native FP32 redux、sqrt-softplus和splitK合并；top-k在激活后处理。",
       "strategy_ids": [
         "kernel-fusion",
         "hierarchical-topk-merge",
         "warp-specialization",
         "multistage-pipeline",
-        "tensor-core-dispatch"
+        "tensor-core-dispatch",
+        "warp-fp32-native-max",
+        "tmem-wide-load",
+        "tcgen05-two-cta-umma"
       ]
     },
     {
@@ -295,7 +399,7 @@
       "end_line": 1407,
       "kind": "cuda",
       "scope": "SM100 multi-GPU",
-      "description": "BF16 MegaMoE把dispatch、L1、SwiGLU、L2和combine融成persistent task pipeline，NVLink barrier与symmetric缓冲、direct peer索引。",
+      "description": "BF16 MegaMoE把dispatch、L1、SwiGLU、L2和combine融成persistent task pipeline，NVLink barrier与symmetric缓冲、direct peer索引。 复查：dispatch SMEM bulk init及descriptor-free bulk pull，L2 readiness XOR generation缓存，跨rank双signal slot/barrier，BF16 combine直接累加FP32。",
       "strategy_ids": [
         "peer-indexed-load",
         "nvlink-two-shot-allreduce",
@@ -304,7 +408,14 @@
         "runtime-task-balancing",
         "kernel-fusion",
         "warp-specialization",
-        "peer-compute-overlap"
+        "peer-compute-overlap",
+        "cached-readiness-mask",
+        "shared-bulk-zero",
+        "async-cluster-store",
+        "nvlink-alternating-barrier",
+        "bf16-direct-fp32-accumulate",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
       ]
     },
     {
@@ -314,13 +425,15 @@
       "end_line": 269,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "batched bmk×bnk归并，UMMA/TMEM和TMA输出；同类H20用WGMMA与atomic累加。",
+      "description": "batched bmk×bnk归并，UMMA/TMEM和TMA输出；同类H20用WGMMA与atomic累加。 复查：UMMA/TMEM和STSM/TMA分swizzle atom的流水。",
       "strategy_ids": [
         "work-partition",
         "tensor-core-dispatch",
         "warp-specialization",
         "multistage-pipeline",
-        "tma-reduce-add"
+        "tma-reduce-add",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
       ]
     },
     {
@@ -330,14 +443,21 @@
       "end_line": 580,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "FP8/FP4 block-scaled MMA、packed UE8M0、动态swapAB、TMA ring与TMEM epilogue。",
+      "description": "FP8/FP4 block-scaled MMA、packed UE8M0、动态swapAB、TMA ring与TMEM epilogue。 复查：SF先TMA以覆盖A/B搬运；overlap列的epilogue早释放与逆序读取，输出可选择packed FP8 clamp/stochastic。",
       "strategy_ids": [
         "block-scaled-mma",
         "packed-low-fp-extension",
         "layout-transform",
         "warp-specialization",
         "multistage-pipeline",
-        "quantized-representation"
+        "quantized-representation",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load",
+        "bf16-domain-quantization",
+        "packed-clamp-count",
+        "grid-tag-counter-reset",
+        "quartet-hash-reduction",
+        "packed-rs-bf16-x2"
       ]
     },
     {
@@ -347,7 +467,7 @@
       "end_line": 1627,
       "kind": "cuda",
       "scope": "SM100 multi-GPU",
-      "description": "FP8/FP4 MegaMoE，symmetric rank映射、dispatch与L1/L2 interleave、scale/activation fused epilogue、NVLink combine。",
+      "description": "FP8/FP4 MegaMoE，symmetric rank映射、dispatch与L1/L2 interleave、scale/activation fused epilogue、NVLink combine。 复查：L1→L2 readiness XOR与pending cache；bulk pull/zero init、异步DSM task、L2 evict-first combine写、BF16 combine转FP32累加及交替NVLink barrier。",
       "strategy_ids": [
         "block-scaled-mma",
         "peer-indexed-load",
@@ -356,7 +476,15 @@
         "resident-grid-barrier",
         "runtime-task-balancing",
         "kernel-fusion",
-        "power-of-two-scale-selection"
+        "power-of-two-scale-selection",
+        "cached-readiness-mask",
+        "shared-bulk-zero",
+        "async-cluster-store",
+        "nvlink-alternating-barrier",
+        "bf16-direct-fp32-accumulate",
+        "l2-streaming-eviction-hint",
+        "tcgen05-two-cta-umma",
+        "tmem-wide-load"
       ]
     },
     {
@@ -378,13 +506,18 @@
       "end_line": 663,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "Mega mHC的post/pre、mix统计与RMSNorm融合，warp/cluster分工、TMEM与多stage处理。",
+      "description": "Mega mHC的post/pre、mix统计与RMSNorm融合，warp/cluster分工、TMEM与多stage处理。 复查：Fn/A/TMEM/coef/Post独立RingPipeline，BF16平方直接累加FP32、BF16域量化与evict-first输入读取。",
       "strategy_ids": [
         "kernel-fusion",
         "cluster-distributed-reduction",
         "warp-specialization",
         "multistage-pipeline",
-        "register-reuse"
+        "register-reuse",
+        "ring-phase-tracking",
+        "bf16-direct-fp32-accumulate",
+        "bf16-domain-quantization",
+        "l2-streaming-eviction-hint",
+        "tmem-wide-load"
       ]
     },
     {
@@ -394,14 +527,17 @@
       "end_line": 571,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "非paged MQA wrapper调用共用device pipeline，TMA、UMMA、权重ReLU/归约，压缩范围输出。",
+      "description": "非paged MQA wrapper调用共用device pipeline，TMA、UMMA、权重ReLU/归约，压缩范围输出。 复查：Q/KV/TMEM独立ring与counted Q release；TMEM最后load后早释放。",
       "strategy_ids": [
         "warp-specialization",
         "multistage-pipeline",
         "quantized-representation",
         "kernel-fusion",
         "ragged-output-compaction",
-        "sparse-tile-elision"
+        "sparse-tile-elision",
+        "ring-phase-tracking",
+        "warp-counted-mbarrier",
+        "tmem-wide-load"
       ]
     },
     {
@@ -411,14 +547,18 @@
       "end_line": 607,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "paged MQA wrapper，page table与Q/KV任务调度、独立Q/KV生命周期、压缩输出；2CTA/TMEM为专属。",
+      "description": "paged MQA wrapper，page table与Q/KV任务调度、独立Q/KV生命周期、压缩输出；2CTA/TMEM为专属。 复查：SF page四路gather4、剩余row回退普通TMA，Q/KV producer共享page处理与早释放TMEM。",
       "strategy_ids": [
         "indirect-tile-load",
         "runtime-task-balancing",
         "warp-metadata-cache",
         "persistent-query-reuse",
         "ragged-output-compaction",
-        "multistage-pipeline"
+        "multistage-pipeline",
+        "ring-phase-tracking",
+        "warp-counted-mbarrier",
+        "tmem-wide-load",
+        "tma-gather4"
       ]
     },
     {
@@ -428,14 +568,20 @@
       "end_line": 665,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "稀疏非paged MQA wrapper，按选中KV index获取tile，hierarchical sparse元数据、异步搬运和归约。",
+      "description": "稀疏非paged MQA wrapper，按选中KV index获取tile，hierarchical sparse元数据、异步搬运和归约。 复查：metadata header、SF copy、KV、TMEM各自生命周期；partial vector的cp.async zfill与contiguous split fastpath，两个Q共享KV union。",
       "strategy_ids": [
         "sparse-tile-elision",
         "indirect-tile-load",
         "runtime-task-balancing",
         "warp-specialization",
         "multistage-pipeline",
-        "kernel-fusion"
+        "kernel-fusion",
+        "ring-phase-tracking",
+        "warp-counted-mbarrier",
+        "tmem-wide-load",
+        "async-copy-zero-fill",
+        "contiguous-kv-fastpath",
+        "paired-query-kv-union"
       ]
     },
     {
@@ -445,13 +591,19 @@
       "end_line": 686,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "paged sparse MQA将逻辑KV索引映射到物理page，稀疏task map，UMMA归约和压缩输出。",
+      "description": "paged sparse MQA将逻辑KV索引映射到物理page，稀疏task map，UMMA归约和压缩输出。 复查：paged sparse索引映射physical页后判断连续split及partial tail，generic/copy fastpath共用barrier协议。",
       "strategy_ids": [
         "sparse-tile-elision",
         "indirect-tile-load",
         "warp-metadata-cache",
         "runtime-task-balancing",
-        "ragged-output-compaction"
+        "ragged-output-compaction",
+        "ring-phase-tracking",
+        "warp-counted-mbarrier",
+        "tmem-wide-load",
+        "async-copy-zero-fill",
+        "contiguous-kv-fastpath",
+        "paired-query-kv-union"
       ]
     },
     {
@@ -461,13 +613,14 @@
       "end_line": 372,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "TF32 HC prenorm GEMM融合平方和、projection及TMA epilogue，TMEM路径架构专属；TF32语义同Hopper。",
+      "description": "TF32 HC prenorm GEMM融合平方和、projection及TMA epilogue，TMEM路径架构专属；TF32语义同Hopper。 复查：TMEM读取与平方和/投影输出路径，架构专属TMEM。",
       "strategy_ids": [
         "tf32-tensor-core-dispatch",
         "kernel-fusion",
         "hierarchical-reduction",
         "multistage-pipeline",
-        "tma-store"
+        "tma-store",
+        "tmem-wide-load"
       ]
     },
     {
@@ -477,7 +630,7 @@
       "end_line": 395,
       "kind": "cuda",
       "scope": "H20",
-      "description": "BF16 WGMMA：prefetch tensor map、persistent swizzled scheduler、条件cluster TMA multicast、环形barrier、warpgroup register配额、适应M尾、合并K stages；STMatrix BF16与TMA reduce-add/store，延迟store wait。",
+      "description": "BF16 WGMMA：prefetch tensor map、persistent swizzled scheduler、条件cluster TMA multicast、环形barrier、warpgroup register配额、适应M尾、合并K stages；STMatrix BF16与TMA reduce-add/store，延迟store wait。 复查：full/empty barrier只初始化一次，stage与phase循环；descriptor broadcast已在实际WGMMA demo验证。",
       "strategy_ids": [
         "tma-descriptor-prefetch",
         "tma-cluster-multicast",
@@ -497,7 +650,8 @@
         "tma-reduce-add",
         "tma-store-overlap",
         "tensor-core-dispatch",
-        "programmatic-dependent-launch"
+        "programmatic-dependent-launch",
+        "ring-phase-tracking"
       ]
     },
     {
@@ -528,7 +682,7 @@
       "end_line": 358,
       "kind": "cuda",
       "scope": "H20",
-      "description": "FP8双1D scale GEMM，K-grouped动态address/shape tensor map，等in-flight drain再proxy release/acquire；多stage WGMMA partial加scale、TMA reduce-add输出/延迟wait。",
+      "description": "FP8双1D scale GEMM，K-grouped动态address/shape tensor map，等in-flight drain再proxy release/acquire；多stage WGMMA partial加scale、TMA reduce-add输出/延迟wait。 复查：descriptor更新前drain旧stage，支持phase边界与K-group SF独立offset。",
       "strategy_ids": [
         "device-tma-descriptor",
         "tma-descriptor-prefetch",
@@ -548,7 +702,8 @@
         "tma-store-overlap",
         "selective-synchronization",
         "quantized-representation",
-        "programmatic-dependent-launch"
+        "programmatic-dependent-launch",
+        "ring-phase-tracking"
       ]
     },
     {
@@ -558,7 +713,7 @@
       "end_line": 448,
       "kind": "cuda",
       "scope": "H20",
-      "description": "FP8 1D×2D scale，B scale预读和有限case编译期dispatch；每阶段WGMMA fresh partial再CUDA-core scale promotion，最后STMatrix及TMA store。",
+      "description": "FP8 1D×2D scale，B scale预读和有限case编译期dispatch；每阶段WGMMA fresh partial再CUDA-core scale promotion，最后STMatrix及TMA store。 复查：B scale预载并用dispatch_num_former_iters把有限N边界变为编译期常量，减少热循环FSEL。",
       "strategy_ids": [
         "tma-descriptor-prefetch",
         "tma-cluster-multicast",
@@ -577,7 +732,9 @@
         "mixed-precision",
         "matrix-fragment-store",
         "tma-store-overlap",
-        "programmatic-dependent-launch"
+        "programmatic-dependent-launch",
+        "runtime-fragment-specialization",
+        "ring-phase-tracking"
       ]
     },
     {
@@ -746,13 +903,18 @@
       "end_line": 473,
       "kind": "cuda",
       "scope": "SM100",
-      "description": "稀疏 indexer metadata：有效indices/page筛选、局部prefix和task schedule，避免扫描无效块。",
+      "description": "稀疏 indexer metadata：有效indices/page筛选、局部prefix和task schedule，避免扫描无效块。 复查：两有序Q列表merge-path对角划分、跨partition去重、CTA prefix compact并保留两侧slot；标记连续和partial split，独立cache-line计数器。",
       "strategy_ids": [
         "sparse-tile-elision",
         "parallel-prefix-scan",
         "runtime-task-balancing",
         "packed-predicate",
-        "indirect-tile-load"
+        "indirect-tile-load",
+        "parallel-merge-path",
+        "paired-query-kv-union",
+        "contiguous-kv-fastpath",
+        "atomic-counter-isolation",
+        "l2-streaming-eviction-hint"
       ]
     },
     {
