@@ -1,1 +1,2 @@
 results/report.html linguist-generated=true
+demos/**/*.cu -linguist-documentation
