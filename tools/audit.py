@@ -38,7 +38,7 @@ def main():
     if set(core+pack)-by_id.keys():
         raise SystemExit('missing strategy IDs: '+str(set(core+pack)-by_id.keys()))
     physical={x['path'] for x in lessons if x.get('path')}
-    files={str(p.relative_to(ROOT)) for p in (ROOT/'demos').rglob('*.cu')}
+    files={str(p.relative_to(ROOT)) for p in (ROOT/'kernels').rglob('*.cu')}
     if physical!=files:
         raise SystemExit('unregistered sources or missing entries: '+str(files^physical))
     evidence=json.loads((ROOT/'results/experiments.json').read_text())

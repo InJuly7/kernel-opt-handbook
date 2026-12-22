@@ -16,32 +16,32 @@
 
 | 策略 / 源码 | 预测 | 实测 | 适用目标 |
 |---|---:|---:|---|
-| [runtime-task-balancing](../../demos/parallel/runtime_task_balancing.cu) | 1.50x | 12.500x | sm_90 |
-| [sparse-tile-elision](../../demos/parallel/sparse_tile_elision.cu) | 2.00x | 2.255x | sm_90 |
-| [indirect-tile-load](../../demos/memory/indirect_tile_load.cu) | 1.30x | 2.121x | sm_90 |
-| [contiguous-range-reservation](../../demos/parallel/contiguous_range_reservation.cu) | 1.30x | 47.509x | sm_90 |
-| [last-cta-finalization](../../demos/parallel/last_cta_finalization.cu) | 1.10x | 1.134x | sm_90 |
-| [runtime-grid-trimming](../../demos/pipeline/runtime_grid_trimming.cu) | 1.50x | 1.891x | sm_90 |
-| [programmatic-dependent-launch](../../demos/pipeline/programmatic_dependent_launch.cu) | 1.25x | 1.936x | sm_90 |
-| [parallel-prefix-lookup](../../demos/parallel/parallel_prefix_lookup.cu) | 1.05x | 1.408x | sm_90 |
-| [cluster-distributed-reduction](../../demos/architecture/cluster_distributed_reduction.cu) | 1.10x | 1.393x | sm_90 |
-| [compensated-bf16-gemm](../../demos/architecture/compensated_bf16_gemm.cu) | 1.50x | 1.672x | sm_90 |
-| [device-tma-descriptor](../../demos/architecture/device_tma_descriptor.cu) | 2.00x | 7.455x | sm_90a |
-| [sample-verified-topk](../../demos/parallel/sample_verified_topk.cu) | 1.10x | 1.278x | sm_90 |
-| [hierarchical-topk-merge](../../demos/parallel/hierarchical_topk_merge.cu) | 1.20x | 1.210x | sm_90 |
-| [radix-histogram-select](../../demos/parallel/radix_histogram_select.cu) | 1.05x | 1.163x | sm_90 |
-| [gumbel-max-sampling](../../demos/instruction/gumbel_max_sampling.cu) | 1.20x | 2.455x | sm_90 |
-| [vectorized-philox-rng](../../demos/instruction/vectorized_philox_rng.cu) | 1.08x | 1.730x | sm_90 |
-| [packed-fp4-software-decode](../../demos/pack/packed_fp4_software_decode.cu) | 1.20x | 2.624x | sm_90 |
-| [grid-constant-parameters](../../demos/architecture/grid_constant_parameters.cu) | 1.15x | 24.389x | sm_90 |
-| [parallel-prefix-scan](../../demos/parallel/parallel_prefix_scan.cu) | 1.30x | 30.393x | sm_90 |
-| [warp-integer-reduction](../../demos/parallel/warp_integer_reduction.cu) | 1.20x | 2.257x | sm_90 |
-| [warp-ballot-rank](../../demos/parallel/warp_ballot_rank.cu) | 1.05x | 1.700x | sm_90 |
-| [scale-hoisting](../../demos/instruction/scale_hoisting.cu) | 1.05x | 1.114x | sm_90 |
-| [nvlink-multimem-reduce](../../demos/architecture/nvlink_multimem_reduce.cu) | 1.10x | 1.414x | sm_90 × 8 GPU |
-| [nvlink-two-shot-allreduce](../../demos/architecture/nvlink_two_shot_allreduce.cu) | 1.20x | 1.220x | sm_90 × 4 GPU |
-| [lamport-data-readiness](../../demos/architecture/lamport_data_readiness.cu) | 1.10x | 1.165x | sm_90 × 2 GPU |
-| [peer-indexed-load](../../demos/memory/peer_indexed_load.cu) | 1.05x | 1.211x | sm_90 × 2 GPU |
+| [runtime-task-balancing](../../kernels/parallel/runtime_task_balancing.cu) | 1.50x | 12.500x | sm_90 |
+| [sparse-tile-elision](../../kernels/parallel/sparse_tile_elision.cu) | 2.00x | 2.255x | sm_90 |
+| [indirect-tile-load](../../kernels/memory/indirect_tile_load.cu) | 1.30x | 2.121x | sm_90 |
+| [contiguous-range-reservation](../../kernels/parallel/contiguous_range_reservation.cu) | 1.30x | 47.509x | sm_90 |
+| [last-cta-finalization](../../kernels/parallel/last_cta_finalization.cu) | 1.10x | 1.134x | sm_90 |
+| [runtime-grid-trimming](../../kernels/pipeline/runtime_grid_trimming.cu) | 1.50x | 1.891x | sm_90 |
+| [programmatic-dependent-launch](../../kernels/pipeline/programmatic_dependent_launch.cu) | 1.25x | 1.936x | sm_90 |
+| [parallel-prefix-lookup](../../kernels/parallel/parallel_prefix_lookup.cu) | 1.05x | 1.408x | sm_90 |
+| [cluster-distributed-reduction](../../kernels/architecture/cluster_distributed_reduction.cu) | 1.10x | 1.393x | sm_90 |
+| [compensated-bf16-gemm](../../kernels/architecture/compensated_bf16_gemm.cu) | 1.50x | 1.672x | sm_90 |
+| [device-tma-descriptor](../../kernels/architecture/device_tma_descriptor.cu) | 2.00x | 7.455x | sm_90a |
+| [sample-verified-topk](../../kernels/parallel/sample_verified_topk.cu) | 1.10x | 1.278x | sm_90 |
+| [hierarchical-topk-merge](../../kernels/parallel/hierarchical_topk_merge.cu) | 1.20x | 1.210x | sm_90 |
+| [radix-histogram-select](../../kernels/parallel/radix_histogram_select.cu) | 1.05x | 1.163x | sm_90 |
+| [gumbel-max-sampling](../../kernels/instruction/gumbel_max_sampling.cu) | 1.20x | 2.455x | sm_90 |
+| [vectorized-philox-rng](../../kernels/instruction/vectorized_philox_rng.cu) | 1.08x | 1.730x | sm_90 |
+| [packed-fp4-software-decode](../../kernels/pack/packed_fp4_software_decode.cu) | 1.20x | 2.624x | sm_90 |
+| [grid-constant-parameters](../../kernels/architecture/grid_constant_parameters.cu) | 1.15x | 24.389x | sm_90 |
+| [parallel-prefix-scan](../../kernels/parallel/parallel_prefix_scan.cu) | 1.30x | 30.393x | sm_90 |
+| [warp-integer-reduction](../../kernels/parallel/warp_integer_reduction.cu) | 1.20x | 2.257x | sm_90 |
+| [warp-ballot-rank](../../kernels/parallel/warp_ballot_rank.cu) | 1.05x | 1.700x | sm_90 |
+| [scale-hoisting](../../kernels/instruction/scale_hoisting.cu) | 1.05x | 1.114x | sm_90 |
+| [nvlink-multimem-reduce](../../kernels/architecture/nvlink_multimem_reduce.cu) | 1.10x | 1.414x | sm_90 × 8 GPU |
+| [nvlink-two-shot-allreduce](../../kernels/architecture/nvlink_two_shot_allreduce.cu) | 1.20x | 1.220x | sm_90 × 4 GPU |
+| [lamport-data-readiness](../../kernels/architecture/lamport_data_readiness.cu) | 1.10x | 1.165x | sm_90 × 2 GPU |
+| [peer-indexed-load](../../kernels/memory/peer_indexed_load.cu) | 1.05x | 1.211x | sm_90 × 2 GPU |
 
 ## PR 中值得注意的适用边界
 

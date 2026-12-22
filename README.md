@@ -21,7 +21,7 @@
 ```sh
 mkdir -p codex-output/manual
 nvcc -std=c++17 -O3 -lineinfo -arch=sm_90 \
-    demos/memory/smem_swizzle.cu -o codex-output/manual/smem_swizzle
+    kernels/memory/smem_swizzle.cu -o codex-output/manual/smem_swizzle
 codex-output/manual/smem_swizzle
 ```
 
@@ -50,7 +50,7 @@ hpc-ops 扩展包括运行时任务均衡、PDL、GPU 端 TMA descriptor 更新�
 
 ## 课程维护
 
-CUDA 文件使用仓库的 `.clang-format`（ClangFormat 18）。用 `find demos -name '*.cu' -print0 | xargs -0 clang-format -i` 格式化。
+CUDA 文件使用仓库的 `.clang-format`（ClangFormat 18）。用 `find kernels -name '*.cu' -print0 | xargs -0 clang-format -i` 格式化。
 
 ```sh
 python3 tools/catalog.py check

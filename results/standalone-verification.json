@@ -4,7 +4,7 @@
   "lessons": [
     {
       "id": "coalesced-access",
-      "source": "demos/memory/coalesced_access.cu",
+      "source": "kernels/memory/coalesced_access.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/coalesced-access",
       "before_source_sha256": "71b15804da531e1f5e84f436d37b9976036d8fbdfdfa865f26d6ef17eaa5527a",
       "after_source_sha256": "56a7ae9530c5648fffa11cd1934ea2817f7fc82408289277d42cbd9d248884fb",
@@ -86,7 +86,7 @@
     },
     {
       "id": "vectorized-load-store",
-      "source": "demos/memory/vectorized_load_store.cu",
+      "source": "kernels/memory/vectorized_load_store.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/vectorized-load-store",
       "before_source_sha256": "03cf76ffe3d5c292161c4110754a2ddcda562946cf637d05a25b200cf556bcc1",
       "after_source_sha256": "3592895aad7dda27b3015ef2dd2146bd10e0b94071a0eb1f13c3547a155619d2",
@@ -168,7 +168,7 @@
     },
     {
       "id": "shared-memory-staging",
-      "source": "demos/memory/shared_memory_staging.cu",
+      "source": "kernels/memory/shared_memory_staging.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/shared-memory-staging",
       "before_source_sha256": "76fc2ce1a40ac662c63dd71f4c8e0268c33008532b9eb4a3667f613f71d62f30",
       "after_source_sha256": "da988297af52ee20cc4c1576bbfce74f138b610af3dca709d53fd3910f8c82ae",
@@ -250,7 +250,7 @@
     },
     {
       "id": "smem-padding",
-      "source": "demos/memory/smem_padding.cu",
+      "source": "kernels/memory/smem_padding.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/smem-padding",
       "before_source_sha256": "f0d89f484fcfa34087ecc2a3c3c766b12fb6507d0e9d35de4434e0dbf7f7ca38",
       "after_source_sha256": "971ba2ddf1fce51c83abc28da30d5b655679c8d7cdca8332bf9067326a13471c",
@@ -336,7 +336,7 @@
     },
     {
       "id": "smem-swizzle",
-      "source": "demos/memory/smem_swizzle.cu",
+      "source": "kernels/memory/smem_swizzle.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/smem-swizzle",
       "before_source_sha256": "5551e8547163e34ffbf5fcc4e1e22dd6344c652c17a5d961af90dbbf3221d73f",
       "after_source_sha256": "3ffc79c9d4b422b464c851b4d6e5dd645852be43419628cad2c1738e5c86d7c8",
@@ -422,7 +422,7 @@
     },
     {
       "id": "layout-transform",
-      "source": "demos/memory/layout_transform.cu",
+      "source": "kernels/memory/layout_transform.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/layout-transform",
       "before_source_sha256": "2d4ac35eeb0d269e4eb5a87775abe5678b0bc1a9610971c6dc6c4eecac59ba84",
       "after_source_sha256": "1aee7d617f6ceb73c51e6b17ee99a24348da2e63146ba9057619822e5eb79a2e",
@@ -504,7 +504,7 @@
     },
     {
       "id": "block-swizzle",
-      "source": "demos/memory/block_swizzle.cu",
+      "source": "kernels/memory/block_swizzle.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/block-swizzle",
       "before_source_sha256": "6f4c8ab4a3d06c332a26b7c8d13a4f70ee3def2dcd820e6a730b292a057dd5d6",
       "after_source_sha256": "d10155f551f80a376dfce8ddfd1299a39803bb2923ad3c2de56f15fcbba9e1a4",
@@ -586,7 +586,7 @@
     },
     {
       "id": "cache-policy",
-      "source": "demos/memory/cache_policy.cu",
+      "source": "kernels/memory/cache_policy.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/cache-policy",
       "before_source_sha256": "e406823a3d45879c57f22e8299bada95c1910494acca32e30235b72bc2db872c",
       "after_source_sha256": "78a532a0a4df67b7d2a64a02dcf847fc13ad2456926f08c41afbae1b28e03a49",
@@ -668,7 +668,7 @@
     },
     {
       "id": "smem-storage-reuse",
-      "source": "demos/memory/smem_storage_reuse.cu",
+      "source": "kernels/memory/smem_storage_reuse.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/smem-storage-reuse",
       "before_source_sha256": "683362810ad5851c06546ec6b1c54245ef6669367bbd9fbc021116f14ef72b4f",
       "after_source_sha256": "7a32f556fd2ca5f272d91381466b2f8c024bfc9d865eb364044e56a85a4c6ed7",
@@ -750,7 +750,7 @@
     },
     {
       "id": "collective-store",
-      "source": "demos/memory/collective_store.cu",
+      "source": "kernels/memory/collective_store.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/collective-store",
       "before_source_sha256": "057b74a64f42d07e6b5c2ab3fcca0669fafbb5a4c73c63d416d00f31cf0836a6",
       "after_source_sha256": "cddfcdfbd3877642098987459daaed0ccd3d409d5724d7848e5cce26974814dd",
@@ -832,7 +832,7 @@
     },
     {
       "id": "vector-tail-predication",
-      "source": "demos/memory/vector_tail_predication.cu",
+      "source": "kernels/memory/vector_tail_predication.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/vector-tail-predication",
       "before_source_sha256": "e33a42503f2ba319656e65e7faa9d2bab6457cd65bcda273e9b4b741c9aef3e4",
       "after_source_sha256": "1c5d19b36046f8aefbb33d353010972e53d7498a70263a3bba93364b9fefb8a7",
@@ -914,7 +914,7 @@
     },
     {
       "id": "packed-predicate",
-      "source": "demos/instruction/packed_predicate.cu",
+      "source": "kernels/instruction/packed_predicate.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-predicate",
       "before_source_sha256": "8bec12e229d956afb109fcaa6e2006a587346dcc25ae646c5f4435e61df60f3b",
       "after_source_sha256": "2cba4f816e11f5dcac4f2aa91f892d0295bcf42343ef705e2982599d67561c56",
@@ -996,7 +996,7 @@
     },
     {
       "id": "fused-arithmetic",
-      "source": "demos/instruction/fused_arithmetic.cu",
+      "source": "kernels/instruction/fused_arithmetic.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/fused-arithmetic",
       "before_source_sha256": "b82bb69a4a5d1cf6550c790120f0f89fba5b7c1680e059b6f5e9efa59c4c72d1",
       "after_source_sha256": "c4c525bc2e04bd2d672843d97944cde3328b42e8e78a3e1d684f0646646dc393",
@@ -1078,7 +1078,7 @@
     },
     {
       "id": "loop-unroll",
-      "source": "demos/instruction/loop_unroll.cu",
+      "source": "kernels/instruction/loop_unroll.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/loop-unroll",
       "before_source_sha256": "b271aebf8782dba5faf2b9e9fd58073c694e8fcdc456031d51efac4e6292432c",
       "after_source_sha256": "a95f5cf76302f34ee1324ba43d9edd3bb6f18b8340b07db881c4df3404d11f57",
@@ -1160,7 +1160,7 @@
     },
     {
       "id": "instruction-level-parallelism",
-      "source": "demos/instruction/instruction_level_parallelism.cu",
+      "source": "kernels/instruction/instruction_level_parallelism.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/instruction-level-parallelism",
       "before_source_sha256": "d652a63f55511bbe721e7e0294cec71041da170485f893c7d66bb73f05d8f14e",
       "after_source_sha256": "ee7a507606248a36c12645f61d5bd5d504aa0c13cc6112b9b1af816cb94c73e5",
@@ -1242,7 +1242,7 @@
     },
     {
       "id": "register-reuse",
-      "source": "demos/instruction/register_reuse.cu",
+      "source": "kernels/instruction/register_reuse.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/register-reuse",
       "before_source_sha256": "916a5b54212db71ec708f782345e498fb5401fb3cb53a4d9c81046c7e220b190",
       "after_source_sha256": "8319181f9ce4d38fda523b101e50013d6a5b94dda4334ea3f97fc8f071b8af3e",
@@ -1324,7 +1324,7 @@
     },
     {
       "id": "index-simplification",
-      "source": "demos/instruction/index_simplification.cu",
+      "source": "kernels/instruction/index_simplification.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/index-simplification",
       "before_source_sha256": "7c1b9d2ae9e612921a82bc22e7c04bc8ba75924c1b9902b7291e0dab632b610e",
       "after_source_sha256": "701a530a8410b3316965ecc2b356df1a06044ea3caae14b51ee530cc7beaf176",
@@ -1406,7 +1406,7 @@
     },
     {
       "id": "special-function",
-      "source": "demos/instruction/special_function.cu",
+      "source": "kernels/instruction/special_function.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/special-function",
       "before_source_sha256": "bdd58a3315ebd326bf16c490afd5ece4ac60ce647e5593bf4f33ee151cc7ac91",
       "after_source_sha256": "81738f0d091f2e32627a95197c0aea389c4c50e781fbd420edb31ed36fd0cb88",
@@ -1488,7 +1488,7 @@
     },
     {
       "id": "mixed-precision",
-      "source": "demos/instruction/mixed_precision.cu",
+      "source": "kernels/instruction/mixed_precision.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/mixed-precision",
       "before_source_sha256": "5b657a70cba8a3c942382df764c121bb807e6e57ac3cf6b2a00ef394044dcea0",
       "after_source_sha256": "3995e3f7458b2babf1f65a9c11a5f87a347349b7bbcdc0cfddaac3585c62c6a7",
@@ -1570,7 +1570,7 @@
     },
     {
       "id": "quantized-representation",
-      "source": "demos/instruction/quantized_representation.cu",
+      "source": "kernels/instruction/quantized_representation.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/quantized-representation",
       "before_source_sha256": "9782154923062f0bbfcaff58443f90cc1ae1f163a2d88894ecbb93f29ffc2ce6",
       "after_source_sha256": "27c1c8098e29610e94754b330bc610ef6b16a67866057e83497da9e4b0945ac4",
@@ -1652,7 +1652,7 @@
     },
     {
       "id": "thread-coarsening",
-      "source": "demos/parallel/thread_coarsening.cu",
+      "source": "kernels/parallel/thread_coarsening.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/thread-coarsening",
       "before_source_sha256": "3c06ddf5a1e7683eb29003335325d962027972793f3d31c5c9206fd67747fbe0",
       "after_source_sha256": "ef888b7e112384c42677ade79ac7f66a6d17f182d5afa0f70bcf271e68a610dc",
@@ -1734,7 +1734,7 @@
     },
     {
       "id": "cta-tiling",
-      "source": "demos/parallel/cta_tiling.cu",
+      "source": "kernels/parallel/cta_tiling.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/cta-tiling",
       "before_source_sha256": "efebc4db6f231863a7de253326730f5417126b7def62dc5b1ab76eb852895686",
       "after_source_sha256": "40e1a5e96efecc9a0db6475aafc3401cf62a155a775132b9ac868b17a249dad8",
@@ -1816,7 +1816,7 @@
     },
     {
       "id": "thread-tiling",
-      "source": "demos/parallel/thread_tiling.cu",
+      "source": "kernels/parallel/thread_tiling.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/thread-tiling",
       "before_source_sha256": "c9fa60b20d41e0bc19cf72512347fab386cbe90d640b33f3bac01d576ca3e439",
       "after_source_sha256": "a0652503d05ba637ab40205b67e039aee67ba122a6d4a39a201a692b43387943",
@@ -1898,7 +1898,7 @@
     },
     {
       "id": "warp-mma-tiling",
-      "source": "demos/parallel/warp_mma_tiling.cu",
+      "source": "kernels/parallel/warp_mma_tiling.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/warp-mma-tiling",
       "before_source_sha256": "731ef20d688a2141da88e2c037a8e9c79b8b08ef524998ec92c334556c64ee09",
       "after_source_sha256": "8d87406e8fa600e2b36f99e0db7f6c488d45e77caf52e115e90624ce534627bb",
@@ -1980,7 +1980,7 @@
     },
     {
       "id": "warp-swizzle",
-      "source": "demos/parallel/warp_swizzle.cu",
+      "source": "kernels/parallel/warp_swizzle.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/warp-swizzle",
       "before_source_sha256": "a5c3c7235a20cec1d8a8ce27e0d265b3f1b086a3b91465443dda28163e495673",
       "after_source_sha256": "8816d3614297301a917cd456e1fd2cc3751ee0574e657413e2f484fccf49585e",
@@ -2062,7 +2062,7 @@
     },
     {
       "id": "warp-reduction",
-      "source": "demos/parallel/warp_reduction.cu",
+      "source": "kernels/parallel/warp_reduction.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/warp-reduction",
       "before_source_sha256": "2fc8a778374b88c3a7d3f9ba9baffa24b615bd3781f2072c2d5c4beff118b577",
       "after_source_sha256": "ee77e143ad6d29658f81e5c7448e5eb2d60b6cdf9eb4b801a10101bd49d59620",
@@ -2144,7 +2144,7 @@
     },
     {
       "id": "hierarchical-reduction",
-      "source": "demos/parallel/hierarchical_reduction.cu",
+      "source": "kernels/parallel/hierarchical_reduction.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/hierarchical-reduction",
       "before_source_sha256": "b49001fa7b81e9e12db4b156a57d40f7a96ad2a1e51886a0d989fab8f3431968",
       "after_source_sha256": "19b441215b255a38c6cf3eb134e9b10082be75b3504531827ee172bb768d553e",
@@ -2226,7 +2226,7 @@
     },
     {
       "id": "subwarp-mapping",
-      "source": "demos/parallel/subwarp_mapping.cu",
+      "source": "kernels/parallel/subwarp_mapping.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/subwarp-mapping",
       "before_source_sha256": "98f34a069ab8219e859a8183e70344dc98a73df4a6e6a976afcd6a5540e9e427",
       "after_source_sha256": "69f6a2c7f0945e49961867c060187433bc22b4a50df35273ac55e7a220771e38",
@@ -2308,7 +2308,7 @@
     },
     {
       "id": "work-partition",
-      "source": "demos/parallel/work_partition.cu",
+      "source": "kernels/parallel/work_partition.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/work-partition",
       "before_source_sha256": "7147cadadc46bcc0e1133166af708f67932b82d64372df94b3a92254d52c7c7d",
       "after_source_sha256": "f44c602573b50c4e3dacef5095d02dbc6404d833720fac7c8441d98d8bbf2bc9",
@@ -2390,7 +2390,7 @@
     },
     {
       "id": "fine-grained-tiling",
-      "source": "demos/parallel/fine_grained_tiling.cu",
+      "source": "kernels/parallel/fine_grained_tiling.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/fine-grained-tiling",
       "before_source_sha256": "d98eec1b21569f87cfc92718b024d9f5a5862bf06ba03c3c0f71134f8a1b3789",
       "after_source_sha256": "d6ecef447a02bcf4aad2ccea32e08919c31bf478ab24df1f4ac93f9a51eadc5e",
@@ -2472,7 +2472,7 @@
     },
     {
       "id": "online-reduction",
-      "source": "demos/parallel/online_reduction.cu",
+      "source": "kernels/parallel/online_reduction.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/online-reduction",
       "before_source_sha256": "136ac14a7c132e1f31192727c3f0c039a79790a1d620c654cd8533c985357202",
       "after_source_sha256": "ef8981949a9e171fe1f6cb5d9ec3b092b493724935dc2fe9c8ed9c182ac340c8",
@@ -2554,7 +2554,7 @@
     },
     {
       "id": "kernel-fusion",
-      "source": "demos/parallel/kernel_fusion.cu",
+      "source": "kernels/parallel/kernel_fusion.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/kernel-fusion",
       "before_source_sha256": "19581dcfb77315aa2f5a3b4c5e7e2efcf2033ad1ca720d57a0ba12f9c3ce541e",
       "after_source_sha256": "96d2620b1653f04ab9a2ec2fa70c2f3c9f2e72b621d667457c60a70050b9d028",
@@ -2644,7 +2644,7 @@
     },
     {
       "id": "atomic-contention",
-      "source": "demos/parallel/atomic_contention.cu",
+      "source": "kernels/parallel/atomic_contention.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/atomic-contention",
       "before_source_sha256": "60d6559df6badf3e8432c7c5f49f2f42f65f40ebb1eef555710883f1376b2fd4",
       "after_source_sha256": "74e239759386df7da69bbf4254d9cde158adbe36f5938be147255046e203c17e",
@@ -2726,7 +2726,7 @@
     },
     {
       "id": "software-prefetch",
-      "source": "demos/pipeline/software_prefetch.cu",
+      "source": "kernels/pipeline/software_prefetch.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/software-prefetch",
       "before_source_sha256": "c97014e3d1c41415edbe822a8034338b32703bcbaceca01dbbacb1feca6feed1",
       "after_source_sha256": "c90fd1254ab724580dd0b752a7298c468cb4169eda80fecbc55c7e069cde73d8",
@@ -2808,7 +2808,7 @@
     },
     {
       "id": "smem-double-buffer",
-      "source": "demos/pipeline/smem_double_buffer.cu",
+      "source": "kernels/pipeline/smem_double_buffer.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/smem-double-buffer",
       "before_source_sha256": "27ce6994075ca67f010edeab658062d20c3ef8dd4aaa5b339acca138eb228742",
       "after_source_sha256": "008c620d95726fa6e4f8babd379eafd631294b8b9969dbe611d654b6ad2d76a0",
@@ -2890,7 +2890,7 @@
     },
     {
       "id": "register-double-buffer",
-      "source": "demos/pipeline/register_double_buffer.cu",
+      "source": "kernels/pipeline/register_double_buffer.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/register-double-buffer",
       "before_source_sha256": "fe8e6bf293dddfb8e5fdacdacc9d45127275e4492e524b071aa3af2671d7df48",
       "after_source_sha256": "b46aecef819cf335f19e829b4ae81a87b7d4475fd2e8972305346ce83e9fce88",
@@ -2972,7 +2972,7 @@
     },
     {
       "id": "async-copy",
-      "source": "demos/pipeline/async_copy.cu",
+      "source": "kernels/pipeline/async_copy.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/async-copy",
       "before_source_sha256": "8559bf4d039f4706c0ec60b4e60f493f2bf5ae656fee3257f3f146cb3e49adc0",
       "after_source_sha256": "07ae4ed68a6cc14a0600ca890798494db98ae2e13376a65cd1b32fbb3529b424",
@@ -3062,7 +3062,7 @@
     },
     {
       "id": "multistage-pipeline",
-      "source": "demos/pipeline/multistage_pipeline.cu",
+      "source": "kernels/pipeline/multistage_pipeline.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/multistage-pipeline",
       "before_source_sha256": "72c4d150ab7e8ad994cb682ffe63664546d3dc1ce0c2038833525c5779e1eb78",
       "after_source_sha256": "bdd203c5e7a566a80a83cebdf5eb1ee7bc392aa5630be84734088cc78b58eda9",
@@ -3152,7 +3152,7 @@
     },
     {
       "id": "async-granularity",
-      "source": "demos/pipeline/async_granularity.cu",
+      "source": "kernels/pipeline/async_granularity.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/async-granularity",
       "before_source_sha256": "1468d586966aba2d3708a7d7e6d4a2145318dd51355ace5224a27cadbb5de23e",
       "after_source_sha256": "790bec3225e907b318a349363f261b3d8f768f95967b9ee132eabc4e1aa413b8",
@@ -3242,7 +3242,7 @@
     },
     {
       "id": "warp-specialization",
-      "source": "demos/pipeline/warp_specialization.cu",
+      "source": "kernels/pipeline/warp_specialization.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/warp-specialization",
       "before_source_sha256": "51d24a172aeb17740bd1c9eaa360fce908928e7bd60eafe10bfb34e529ff2178",
       "after_source_sha256": "0bd0fc1604259140d628fb143eb1b4167f4c683affb96c14aa79063266ddedf1",
@@ -3324,7 +3324,7 @@
     },
     {
       "id": "selective-synchronization",
-      "source": "demos/pipeline/selective_synchronization.cu",
+      "source": "kernels/pipeline/selective_synchronization.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/selective-synchronization",
       "before_source_sha256": "fc66a55ec4db900a7fa536ca10903680598f3cf0dc6a576ee3f07753fd6f3dd3",
       "after_source_sha256": "2b1e61d03e1fa05ad0983ed9297903488e30e844bca045ab3c129560d293110f",
@@ -3406,7 +3406,7 @@
     },
     {
       "id": "register-budget",
-      "source": "demos/pipeline/register_budget.cu",
+      "source": "kernels/pipeline/register_budget.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/register-budget",
       "before_source_sha256": "8001df9d9a9adc6d8e422ff25d9bbe215ea4d724e31e9bb7d7610353791cd8cb",
       "after_source_sha256": "aff878277b62dea863b5f53a9ed71fa954abbf41c4442edd559fd6a270743db6",
@@ -3488,7 +3488,7 @@
     },
     {
       "id": "persistent-scheduling",
-      "source": "demos/pipeline/persistent_scheduling.cu",
+      "source": "kernels/pipeline/persistent_scheduling.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/persistent-scheduling",
       "before_source_sha256": "52c4160d9c8b45a8e4670fbbe95b9e17a36334a7a3a4aa1ec937755054337412",
       "after_source_sha256": "2be55ad150776805325527fa9926d0e614c7eb74e5a9b7ba1e9ef97b9032bb07",
@@ -3570,7 +3570,7 @@
     },
     {
       "id": "tensor-core-dispatch",
-      "source": "demos/architecture/tensor_core_dispatch.cu",
+      "source": "kernels/architecture/tensor_core_dispatch.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/tensor-core-dispatch",
       "before_source_sha256": "e142b7232c3d14e4b2b3251e95334a185ab052727923ebe4c621a2923a915b45",
       "after_source_sha256": "fb24a87d0132ad6dbfe55f7616ebd3fad50d2b877c7ab528045e8dee7bcb737e",
@@ -3652,7 +3652,7 @@
     },
     {
       "id": "matrix-fragment-load",
-      "source": "demos/architecture/matrix_fragment_load.cu",
+      "source": "kernels/architecture/matrix_fragment_load.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/matrix-fragment-load",
       "before_source_sha256": "31e99381efdb8627c9e24418bd3957b396bfaf49d99707701a988ca8dfe922a5",
       "after_source_sha256": "9ed28fecf8f351eb83c64cd9d3d8d1ab9e0a4e84d80c51f2028f2d700b26a254",
@@ -3734,7 +3734,7 @@
     },
     {
       "id": "tma-load",
-      "source": "demos/architecture/tma_load.cu",
+      "source": "kernels/architecture/tma_load.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/tma-load",
       "before_source_sha256": "5b5b2f6789e7ac202deb36d415b13c4d0e6f8e03922b6d1e91290bc11df70c17",
       "after_source_sha256": "9f0fe05f71779682e5e6e2c0111742fa5d5d190b3e45ec73a6ef9a09447d7635",
@@ -3816,7 +3816,7 @@
     },
     {
       "id": "tma-store",
-      "source": "demos/architecture/tma_store.cu",
+      "source": "kernels/architecture/tma_store.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/tma-store",
       "before_source_sha256": "7429fed7ba08ca503dd94739d224691a49d34ba21757d994f9b5765b680d8c14",
       "after_source_sha256": "71c5d8a283c0400cd4c46e462bb73c8a82aeb99fff4fad4c3305408ebbb194f6",
@@ -3898,7 +3898,7 @@
     },
     {
       "id": "wgmma-operand-placement",
-      "source": "demos/architecture/wgmma_operand_placement.cu",
+      "source": "kernels/architecture/wgmma_operand_placement.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/wgmma-operand-placement",
       "before_source_sha256": "02d53951a792c19252422651e95fa8f3420e346b87a4841c161dc20adb858187",
       "after_source_sha256": "c88b27b5a34ca6216e0f81af3c688db47ce4b7808278416ae2b006b512535feb",
@@ -3980,7 +3980,7 @@
     },
     {
       "id": "wgmma-async-overlap",
-      "source": "demos/architecture/wgmma_async_overlap.cu",
+      "source": "kernels/architecture/wgmma_async_overlap.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/wgmma-async-overlap",
       "before_source_sha256": "cad7e39f79844c606ebdf826b4c6a469c2bb0fb9428edb1f8bbd19a47bdacd5f",
       "after_source_sha256": "a40022484973446e2f787f53b1f605240e7b19599454fd3cf28ffe6f061155af",
@@ -4062,7 +4062,7 @@
     },
     {
       "id": "block-scaled-mma",
-      "source": "demos/architecture/block_scaled_mma.cu",
+      "source": "kernels/architecture/block_scaled_mma.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/block-scaled-mma",
       "before_source_sha256": "5ff1752adbc4fee2255990eb28cfc8da822cecdfca5c0ec234470d718a5823ff",
       "after_source_sha256": "6ab35f4c4619230484543d994bc7ed4b8478fb0a11ecfa4312977c639a83d8f0",
@@ -4096,7 +4096,7 @@
     },
     {
       "id": "packed-load-store",
-      "source": "demos/pack/packed_load_store.cu",
+      "source": "kernels/pack/packed_load_store.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-load-store",
       "before_source_sha256": "3c87f2d353ec01f86fa3fa0b36d726f2c63597e242352efd6e1ec46d64a02a1d",
       "after_source_sha256": "81fa7b55e64749d9a1b82c1cbb92464d332c105adc9b7300ca7be323a7d50cbf",
@@ -4178,7 +4178,7 @@
     },
     {
       "id": "packed-add",
-      "source": "demos/pack/packed_add.cu",
+      "source": "kernels/pack/packed_add.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-add",
       "before_source_sha256": "f8ff36e5dbc94862383189211c38badd98be203e0833be113b75bf2e93d0dc42",
       "after_source_sha256": "ce1a9f4aa0c3a9b99c458244931816abb8894e0cf96b219430604684d7c0efb0",
@@ -4260,7 +4260,7 @@
     },
     {
       "id": "packed-sub",
-      "source": "demos/pack/packed_sub.cu",
+      "source": "kernels/pack/packed_sub.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-sub",
       "before_source_sha256": "51b2d7ccf9a81fec53689e8da8cc020bb3750aaaa114866262c28dfb8097c659",
       "after_source_sha256": "39e15816c9fc437b7466b34a0e189c692044224448ec0043647bc504fee84f59",
@@ -4342,7 +4342,7 @@
     },
     {
       "id": "packed-mul",
-      "source": "demos/pack/packed_mul.cu",
+      "source": "kernels/pack/packed_mul.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-mul",
       "before_source_sha256": "dfffdee7de1d68ab16ad2b69bdb7fb6544c2aa099a1a6a3cf0b6df794a1638b2",
       "after_source_sha256": "0b7882b0e4e912a2b386e5a032a78a4ef446ef0e5e860926c9522f08440477bc",
@@ -4424,7 +4424,7 @@
     },
     {
       "id": "packed-fma",
-      "source": "demos/pack/packed_fma.cu",
+      "source": "kernels/pack/packed_fma.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fma",
       "before_source_sha256": "513498a4646bd7b9be97368083dc7f920e62ef6900e175ab27c8fdf439d9ec67",
       "after_source_sha256": "ef1fae190ad3f1edd7398854fda70d6a06ad55437683db169bd3dc68993e0bd4",
@@ -4506,7 +4506,7 @@
     },
     {
       "id": "packed-neg",
-      "source": "demos/pack/packed_neg.cu",
+      "source": "kernels/pack/packed_neg.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-neg",
       "before_source_sha256": "dd06db668f55cfec69e0750aaf16eeb9c9fb2ba749351a0ac3783e720b6c1fa4",
       "after_source_sha256": "b85c98e86811269b40530ab3e80d95130d45a3bd997538d36467aee28e3eaadb",
@@ -4588,7 +4588,7 @@
     },
     {
       "id": "packed-abs",
-      "source": "demos/pack/packed_abs.cu",
+      "source": "kernels/pack/packed_abs.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-abs",
       "before_source_sha256": "ac3cedef104eeea8de01ebb86d964ab6f3e736b7b81c81ce51bb3df068822e6d",
       "after_source_sha256": "34aef9a3bdeaf327d7f7cba54324de1a61dd54eddb034dc8ba3c770e10b16d75",
@@ -4670,7 +4670,7 @@
     },
     {
       "id": "packed-min",
-      "source": "demos/pack/packed_min.cu",
+      "source": "kernels/pack/packed_min.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-min",
       "before_source_sha256": "192828fbd1a05e4c8d31fbe54d676997c8b47116b9306ca26d0482f6d07a5de9",
       "after_source_sha256": "35befbebb9eff931e17df3706a969a7a67698e0842da787f8a5954e7a60c5fee",
@@ -4752,7 +4752,7 @@
     },
     {
       "id": "packed-max",
-      "source": "demos/pack/packed_max.cu",
+      "source": "kernels/pack/packed_max.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-max",
       "before_source_sha256": "5e0ee54e8641b442beb8c37009ccdd81edfa25bbffafca5d25be41a566f20982",
       "after_source_sha256": "34ae491c86078f4e00dc570a23ab65217c41d839a51f4f777961d278f020bf69",
@@ -4834,7 +4834,7 @@
     },
     {
       "id": "packed-tanh",
-      "source": "demos/pack/packed_tanh.cu",
+      "source": "kernels/pack/packed_tanh.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-tanh",
       "before_source_sha256": "93ddbe577b3d9e023f4debf38f9bae36226061884a538830bdbc9e34670678fc",
       "after_source_sha256": "a4bdfd5e69c860cc3eb5a0f47e54698cfb5335e69eb467ed4bc434411f42cc0e",
@@ -4916,7 +4916,7 @@
     },
     {
       "id": "packed-exp2",
-      "source": "demos/pack/packed_exp2.cu",
+      "source": "kernels/pack/packed_exp2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-exp2",
       "before_source_sha256": "a8cb8e616ac3e2dcbe0229504f2c91e002b0d8f940db652e0a038238f5c1ac34",
       "after_source_sha256": "d4a29f2284dc28f011496bc1f1f9dadbcc7ad81671950a52f0279eae1b360bb3",
@@ -5276,7 +5276,7 @@
     },
     {
       "id": "packed-comparison",
-      "source": "demos/pack/packed_comparison.cu",
+      "source": "kernels/pack/packed_comparison.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-comparison",
       "before_source_sha256": "a4a315ce3d1856388edc4a4091b122619b77831386e34678f82f4146c9b0d852",
       "after_source_sha256": "07488f0b682055a7b5e390dd079c122c92c87512dc95e3aafd210451f12bf1b8",
@@ -5358,7 +5358,7 @@
     },
     {
       "id": "packed-fp-convert",
-      "source": "demos/pack/packed_fp_convert.cu",
+      "source": "kernels/pack/packed_fp_convert.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp-convert",
       "before_source_sha256": "b279885739a0073c38ab46aa88344d0a05a9a38cc30c63f9ad36cb3a78e57507",
       "after_source_sha256": "d306e43751439cef346b85da6fa4b26b37a3553a84d8dc3db98750f81de29ff5",
@@ -5440,7 +5440,7 @@
     },
     {
       "id": "packed-int-convert",
-      "source": "demos/pack/packed_int_convert.cu",
+      "source": "kernels/pack/packed_int_convert.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-convert",
       "before_source_sha256": "0d6158514741fff0b757098d127973d5a475a77cb3c8996cd972f53ed022a482",
       "after_source_sha256": "6ef0c8b84f86e654a1896270631c12e8f47cc0cf1d1ddba627c745068e273c12",
@@ -5522,7 +5522,7 @@
     },
     {
       "id": "packed-int16-native",
-      "source": "demos/pack/packed_int16_native.cu",
+      "source": "kernels/pack/packed_int16_native.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int16-native",
       "before_source_sha256": "e27f4eb1752a38269b3d1e4c7277af57ce22142fd5a98ca225be68f9c47dc6fb",
       "after_source_sha256": "3bc65f93fda629d57b01075e96ed43d94c79fff8bba91bad8284471663a12a2d",
@@ -5604,7 +5604,7 @@
     },
     {
       "id": "packed-int-simd",
-      "source": "demos/pack/packed_int_simd.cu",
+      "source": "kernels/pack/packed_int_simd.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "38e3779452ec21eaf585e138618b0288e08851d9a6498d6c2b2731bd2a60c0ab",
@@ -5686,7 +5686,7 @@
     },
     {
       "id": "packed-int-dot",
-      "source": "demos/pack/packed_int_dot.cu",
+      "source": "kernels/pack/packed_int_dot.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-dot",
       "before_source_sha256": "38c72ab2dada908afb3eb8632d458e1fbd31f7cc4125b4d30bd3a1766e96ca23",
       "after_source_sha256": "b990f6cb21d0c7ccf86ca227fbbf496a1fd1b74a179f28593990df4348ac8d87",
@@ -5768,7 +5768,7 @@
     },
     {
       "id": "packed-data-movement",
-      "source": "demos/pack/packed_data_movement.cu",
+      "source": "kernels/pack/packed_data_movement.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-data-movement",
       "before_source_sha256": "439dd34193ed1617d6a09e3fe5fe4ba41b910bc797633e29c377e4a514e08bdc",
       "after_source_sha256": "3cd06bf667bf66dfdc98406e037be8e0bdba2072df3594b6f450c897f2f27504",
@@ -5850,7 +5850,7 @@
     },
     {
       "id": "packed-atomic",
-      "source": "demos/pack/packed_atomic.cu",
+      "source": "kernels/pack/packed_atomic.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-atomic",
       "before_source_sha256": "fc0d2e36605e2bcd5213138f83a145ed1b74903050c1074f33b4f7670510be1f",
       "after_source_sha256": "b3182d161a77e8f946f52dc6d62e8778933f0cb0155973cde117b72da7bde2f2",
@@ -5932,7 +5932,7 @@
     },
     {
       "id": "packed-math-api",
-      "source": "demos/pack/packed_math_api.cu",
+      "source": "kernels/pack/packed_math_api.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-api",
       "before_source_sha256": "f954393f30abcb97d7c7f358f5942e356629ccba22dd4646f6207570f2343b88",
       "after_source_sha256": "476a09949db5c7abbe47697ce2d34d8d5e9c81194a5a1514718fba964afb6921",
@@ -6014,7 +6014,7 @@
     },
     {
       "id": "packed-fp32-arithmetic",
-      "source": "demos/pack/packed_fp32_arithmetic.cu",
+      "source": "kernels/pack/packed_fp32_arithmetic.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp32-arithmetic",
       "before_source_sha256": "4bedb199dc6ac009d67ad75ce12f9be2ce9c91c0f323d31f043a6215bd7eca0c",
       "after_source_sha256": "eec6a1239ba46eb095d77350c6804375268b92160be6028fbe4eb09b960c11b5",
@@ -6048,7 +6048,7 @@
     },
     {
       "id": "packed-low-fp-extension",
-      "source": "demos/pack/packed_low_fp_extension.cu",
+      "source": "kernels/pack/packed_low_fp_extension.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-low-fp-extension",
       "before_source_sha256": "534e7bde712a557c3d39ac97c2a889f54a9b47a389e9ba424908c615fce26bab",
       "after_source_sha256": "2567b2c9154798f1693d3320d1b8abb5619200af9115a228ed696eb8031e44de",
@@ -6082,7 +6082,7 @@
     },
     {
       "id": "packed-add-bf16",
-      "source": "demos/pack/packed_add_bf16.cu",
+      "source": "kernels/pack/packed_add_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-add-bf16",
       "before_source_sha256": "f8ff36e5dbc94862383189211c38badd98be203e0833be113b75bf2e93d0dc42",
       "after_source_sha256": "52d8ebf91c0cdf90902a3320fdedd8fd735b6584568d7c086b1c238102f414d1",
@@ -6164,7 +6164,7 @@
     },
     {
       "id": "packed-sub-bf16",
-      "source": "demos/pack/packed_sub_bf16.cu",
+      "source": "kernels/pack/packed_sub_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-sub-bf16",
       "before_source_sha256": "51b2d7ccf9a81fec53689e8da8cc020bb3750aaaa114866262c28dfb8097c659",
       "after_source_sha256": "840a7153ce8601052b3923c32cb8a1b7764f77a10ab839a506287b9d0b7f843b",
@@ -6246,7 +6246,7 @@
     },
     {
       "id": "packed-mul-bf16",
-      "source": "demos/pack/packed_mul_bf16.cu",
+      "source": "kernels/pack/packed_mul_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-mul-bf16",
       "before_source_sha256": "dfffdee7de1d68ab16ad2b69bdb7fb6544c2aa099a1a6a3cf0b6df794a1638b2",
       "after_source_sha256": "7d2d0b88698e6f0ad6720ed53c03171b9a9999c357e9fc2a0ce506e731af8b09",
@@ -6328,7 +6328,7 @@
     },
     {
       "id": "packed-fma-bf16",
-      "source": "demos/pack/packed_fma_bf16.cu",
+      "source": "kernels/pack/packed_fma_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fma-bf16",
       "before_source_sha256": "513498a4646bd7b9be97368083dc7f920e62ef6900e175ab27c8fdf439d9ec67",
       "after_source_sha256": "78eb605d073c08a87b810f302b527c904605e84a518b7ea6863277d4c0c349d5",
@@ -6410,7 +6410,7 @@
     },
     {
       "id": "packed-neg-bf16",
-      "source": "demos/pack/packed_neg_bf16.cu",
+      "source": "kernels/pack/packed_neg_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-neg-bf16",
       "before_source_sha256": "dd06db668f55cfec69e0750aaf16eeb9c9fb2ba749351a0ac3783e720b6c1fa4",
       "after_source_sha256": "b02cd4f51f12b1e7ca7d2fa6eac3dadbd5d3cc3efc0d2a988807a6452b34c267",
@@ -6492,7 +6492,7 @@
     },
     {
       "id": "packed-abs-bf16",
-      "source": "demos/pack/packed_abs_bf16.cu",
+      "source": "kernels/pack/packed_abs_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-abs-bf16",
       "before_source_sha256": "ac3cedef104eeea8de01ebb86d964ab6f3e736b7b81c81ce51bb3df068822e6d",
       "after_source_sha256": "31c917a59906fb7f649ec277043d3dd69a95315d2041a67b8b7ea8269ecf6385",
@@ -6574,7 +6574,7 @@
     },
     {
       "id": "packed-min-bf16",
-      "source": "demos/pack/packed_min_bf16.cu",
+      "source": "kernels/pack/packed_min_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-min-bf16",
       "before_source_sha256": "192828fbd1a05e4c8d31fbe54d676997c8b47116b9306ca26d0482f6d07a5de9",
       "after_source_sha256": "3c446975613f46c8bfb1c9ba14f293c28c4fd3734915305c9befffabb83054c5",
@@ -6656,7 +6656,7 @@
     },
     {
       "id": "packed-max-bf16",
-      "source": "demos/pack/packed_max_bf16.cu",
+      "source": "kernels/pack/packed_max_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-max-bf16",
       "before_source_sha256": "5e0ee54e8641b442beb8c37009ccdd81edfa25bbffafca5d25be41a566f20982",
       "after_source_sha256": "f0112b8b7c8e3df702dcab68240206adcb9fb7e32e6324d9d71649e3706bbd04",
@@ -6738,7 +6738,7 @@
     },
     {
       "id": "packed-tanh-bf16",
-      "source": "demos/pack/packed_tanh_bf16.cu",
+      "source": "kernels/pack/packed_tanh_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-tanh-bf16",
       "before_source_sha256": "93ddbe577b3d9e023f4debf38f9bae36226061884a538830bdbc9e34670678fc",
       "after_source_sha256": "1c239b85b64381d728bf52daa598040a14302b90730757d37bca0d1d8aaf993f",
@@ -6820,7 +6820,7 @@
     },
     {
       "id": "packed-exp2-bf16",
-      "source": "demos/pack/packed_exp2_bf16.cu",
+      "source": "kernels/pack/packed_exp2_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-exp2-bf16",
       "before_source_sha256": "a8cb8e616ac3e2dcbe0229504f2c91e002b0d8f940db652e0a038238f5c1ac34",
       "after_source_sha256": "d971d91de69333f7f5c4e56a6e2569cac1007b3a2bd16b5ab198f5aba7f631c9",
@@ -6902,7 +6902,7 @@
     },
     {
       "id": "packed-comparison-bf16",
-      "source": "demos/pack/packed_comparison_bf16.cu",
+      "source": "kernels/pack/packed_comparison_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-comparison-bf16",
       "before_source_sha256": "a4a315ce3d1856388edc4a4091b122619b77831386e34678f82f4146c9b0d852",
       "after_source_sha256": "22461efcf5b1291953191477f89e5af89204fdec151a3d60d3d69d2879d1d547",
@@ -6984,7 +6984,7 @@
     },
     {
       "id": "packed-fp-convert-bf16",
-      "source": "demos/pack/packed_fp_convert_bf16.cu",
+      "source": "kernels/pack/packed_fp_convert_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp-convert-bf16",
       "before_source_sha256": "b279885739a0073c38ab46aa88344d0a05a9a38cc30c63f9ad36cb3a78e57507",
       "after_source_sha256": "4786da548e71c5e299e2768cb62eee9902c7ab47fc41aa10d5e372d12b94623d",
@@ -7066,7 +7066,7 @@
     },
     {
       "id": "packed-int16-add-u16",
-      "source": "demos/pack/packed_int16_add_u16.cu",
+      "source": "kernels/pack/packed_int16_add_u16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int16-add-u16",
       "before_source_sha256": "e27f4eb1752a38269b3d1e4c7277af57ce22142fd5a98ca225be68f9c47dc6fb",
       "after_source_sha256": "b5ffb8a4ada7bfa0bb2daa415dad11a62b642872d0a021c86a14ee5564d558dc",
@@ -7148,7 +7148,7 @@
     },
     {
       "id": "packed-int16-min-s16",
-      "source": "demos/pack/packed_int16_min_s16.cu",
+      "source": "kernels/pack/packed_int16_min_s16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int16-min-s16",
       "before_source_sha256": "e27f4eb1752a38269b3d1e4c7277af57ce22142fd5a98ca225be68f9c47dc6fb",
       "after_source_sha256": "3d12262ea11cda6d7cccf7b755d0feb3c3976f2b3a7845677310fac3b253e9dc",
@@ -7230,7 +7230,7 @@
     },
     {
       "id": "packed-int16-min-u16",
-      "source": "demos/pack/packed_int16_min_u16.cu",
+      "source": "kernels/pack/packed_int16_min_u16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int16-min-u16",
       "before_source_sha256": "e27f4eb1752a38269b3d1e4c7277af57ce22142fd5a98ca225be68f9c47dc6fb",
       "after_source_sha256": "29a7ca1ce42624f467cf7eb017f9296232137b2d6825c94e7f05174c22924ccf",
@@ -7312,7 +7312,7 @@
     },
     {
       "id": "packed-int16-max-s16",
-      "source": "demos/pack/packed_int16_max_s16.cu",
+      "source": "kernels/pack/packed_int16_max_s16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int16-max-s16",
       "before_source_sha256": "e27f4eb1752a38269b3d1e4c7277af57ce22142fd5a98ca225be68f9c47dc6fb",
       "after_source_sha256": "3fc22edb567ff2349d3013fc02ed5902305addaf76c9ae5cbe0433baf66919d8",
@@ -7394,7 +7394,7 @@
     },
     {
       "id": "packed-int16-max-u16",
-      "source": "demos/pack/packed_int16_max_u16.cu",
+      "source": "kernels/pack/packed_int16_max_u16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int16-max-u16",
       "before_source_sha256": "e27f4eb1752a38269b3d1e4c7277af57ce22142fd5a98ca225be68f9c47dc6fb",
       "after_source_sha256": "f2bbe7aa7e094e60c9701657fe2ff86d31aaf651361b33293c94924bbb39373b",
@@ -7476,7 +7476,7 @@
     },
     {
       "id": "packed-int-simd-add-x2",
-      "source": "demos/pack/packed_int_simd_add_x2.cu",
+      "source": "kernels/pack/packed_int_simd_add_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-add-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "82249774ee5b9908b59f64c43331ededf399b061cd2e7f6dae327be8bb69a953",
@@ -7558,7 +7558,7 @@
     },
     {
       "id": "packed-int-simd-sub-x2",
-      "source": "demos/pack/packed_int_simd_sub_x2.cu",
+      "source": "kernels/pack/packed_int_simd_sub_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-sub-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "ffb17e55d8a1224b8a11c41e78fd78768e7a298327fb13bc1b8c15f547c3e4cc",
@@ -7640,7 +7640,7 @@
     },
     {
       "id": "packed-int-simd-sub-x4",
-      "source": "demos/pack/packed_int_simd_sub_x4.cu",
+      "source": "kernels/pack/packed_int_simd_sub_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-sub-x4",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "0de669baf54711cd47195a1787151436ea6ccfa168beccfeba00ecc4c948693c",
@@ -7722,7 +7722,7 @@
     },
     {
       "id": "packed-int-simd-average-x2",
-      "source": "demos/pack/packed_int_simd_average_x2.cu",
+      "source": "kernels/pack/packed_int_simd_average_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-average-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "4f574f40fc6d3854b337cdb15342df0ea8e5b6b8776b28057b7748aa97215015",
@@ -7804,7 +7804,7 @@
     },
     {
       "id": "packed-int-simd-average-x4",
-      "source": "demos/pack/packed_int_simd_average_x4.cu",
+      "source": "kernels/pack/packed_int_simd_average_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-average-x4",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "5533f9cecacdb10aa672d625653f2cd10a3a8dcd3c23934919af970cf46d01dd",
@@ -7886,7 +7886,7 @@
     },
     {
       "id": "packed-int-simd-absdiff-x2",
-      "source": "demos/pack/packed_int_simd_absdiff_x2.cu",
+      "source": "kernels/pack/packed_int_simd_absdiff_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-absdiff-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "494f7a4517bcabf184942055afe4b8931fa3c4d9d13b2fd1cae4eadec11673d2",
@@ -7968,7 +7968,7 @@
     },
     {
       "id": "packed-int-simd-absdiff-x4",
-      "source": "demos/pack/packed_int_simd_absdiff_x4.cu",
+      "source": "kernels/pack/packed_int_simd_absdiff_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-absdiff-x4",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "c9a180addf564d24f3fa6eb21849c031ef3fec0f227a38a9f38b862453e139c8",
@@ -8050,7 +8050,7 @@
     },
     {
       "id": "packed-int-simd-min-x2",
-      "source": "demos/pack/packed_int_simd_min_x2.cu",
+      "source": "kernels/pack/packed_int_simd_min_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-min-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "2b2bceb1935cf78989e910cf5ec7d889695a23d1a8e9bf6fad5632aff93fc5c3",
@@ -8132,7 +8132,7 @@
     },
     {
       "id": "packed-int-simd-min-x4",
-      "source": "demos/pack/packed_int_simd_min_x4.cu",
+      "source": "kernels/pack/packed_int_simd_min_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-min-x4",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "29d47a21e80d9c58701e69f20481a8613d2ef3a378b8f681392bd757cf37a4ea",
@@ -8214,7 +8214,7 @@
     },
     {
       "id": "packed-int-simd-max-x2",
-      "source": "demos/pack/packed_int_simd_max_x2.cu",
+      "source": "kernels/pack/packed_int_simd_max_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-max-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "ef38dc824a628f27ea167c52d3937f26fedb107e7269c12898a823b5039a027b",
@@ -8296,7 +8296,7 @@
     },
     {
       "id": "packed-int-simd-max-x4",
-      "source": "demos/pack/packed_int_simd_max_x4.cu",
+      "source": "kernels/pack/packed_int_simd_max_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-max-x4",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "30f2bea93e358cbb9362d4231a79d670bf6347f10cb767bd25faa2bb9861d4e5",
@@ -8378,7 +8378,7 @@
     },
     {
       "id": "packed-int-simd-compare-x2",
-      "source": "demos/pack/packed_int_simd_compare_x2.cu",
+      "source": "kernels/pack/packed_int_simd_compare_x2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-compare-x2",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "8ffc54cbfc99bf7031b9c33d09d00f8731c1c4b95afb01a5a02be4b854a4630b",
@@ -8460,7 +8460,7 @@
     },
     {
       "id": "packed-int-simd-compare-x4",
-      "source": "demos/pack/packed_int_simd_compare_x4.cu",
+      "source": "kernels/pack/packed_int_simd_compare_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-int-simd-compare-x4",
       "before_source_sha256": "0035b59aeab04e75b808284588e8e427ec0c7631fec9282b72b68e4793e0a00b",
       "after_source_sha256": "9e3763298a56242c9f177010333986683d73dd99853e37a024a98bba246afe9f",
@@ -8542,7 +8542,7 @@
     },
     {
       "id": "packed-fp32-sub",
-      "source": "demos/pack/packed_fp32_sub.cu",
+      "source": "kernels/pack/packed_fp32_sub.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp32-sub",
       "before_source_sha256": "4bedb199dc6ac009d67ad75ce12f9be2ce9c91c0f323d31f043a6215bd7eca0c",
       "after_source_sha256": "59c301ecb987583c51afc1df5a1e08fb062df885444f52d026be25e500a7f9c0",
@@ -8576,7 +8576,7 @@
     },
     {
       "id": "packed-fp32-mul",
-      "source": "demos/pack/packed_fp32_mul.cu",
+      "source": "kernels/pack/packed_fp32_mul.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp32-mul",
       "before_source_sha256": "4bedb199dc6ac009d67ad75ce12f9be2ce9c91c0f323d31f043a6215bd7eca0c",
       "after_source_sha256": "aa56d0b8170af0d018f36603ea4a18734f0938d6915ce95af2f4112d25625158",
@@ -8610,7 +8610,7 @@
     },
     {
       "id": "packed-fp32-fma",
-      "source": "demos/pack/packed_fp32_fma.cu",
+      "source": "kernels/pack/packed_fp32_fma.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp32-fma",
       "before_source_sha256": "4bedb199dc6ac009d67ad75ce12f9be2ce9c91c0f323d31f043a6215bd7eca0c",
       "after_source_sha256": "6f18841e54a1074ff03672890fbce54cfd84d462f0027ca539f50d75e78fcd7f",
@@ -8644,7 +8644,7 @@
     },
     {
       "id": "packed-fp8-encode-e4m3",
-      "source": "demos/pack/packed_fp8_encode_e4m3.cu",
+      "source": "kernels/pack/packed_fp8_encode_e4m3.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp8-encode-e4m3",
       "before_source_sha256": "d65b7ce153168feca9288626b404e0ec6f0627c144551cb13038031b8a92b309",
       "after_source_sha256": "af9631dcffe1aef044faf8fe793be4edbd7c71fd0284ba120501978e5fe9c3fd",
@@ -8734,7 +8734,7 @@
     },
     {
       "id": "packed-fp8-decode-e4m3",
-      "source": "demos/pack/packed_fp8_decode_e4m3.cu",
+      "source": "kernels/pack/packed_fp8_decode_e4m3.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp8-decode-e4m3",
       "before_source_sha256": "d65b7ce153168feca9288626b404e0ec6f0627c144551cb13038031b8a92b309",
       "after_source_sha256": "2b61ab49844486d960227d1c6fbd540a00134a01ecafc25f8c25e3349ee36758",
@@ -8824,7 +8824,7 @@
     },
     {
       "id": "packed-fp8-encode-e5m2",
-      "source": "demos/pack/packed_fp8_encode_e5m2.cu",
+      "source": "kernels/pack/packed_fp8_encode_e5m2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp8-encode-e5m2",
       "before_source_sha256": "d65b7ce153168feca9288626b404e0ec6f0627c144551cb13038031b8a92b309",
       "after_source_sha256": "43d6dd242243a44e2e88d0751a300b5b6fda885773b4f88ffb79de372ece1d05",
@@ -8914,7 +8914,7 @@
     },
     {
       "id": "packed-fp8-decode-e5m2",
-      "source": "demos/pack/packed_fp8_decode_e5m2.cu",
+      "source": "kernels/pack/packed_fp8_decode_e5m2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-fp8-decode-e5m2",
       "before_source_sha256": "d65b7ce153168feca9288626b404e0ec6f0627c144551cb13038031b8a92b309",
       "after_source_sha256": "b8962215ebeb38526f5a5135e94c58324cc71a759fa13f86de53019c5b5277bf",
@@ -9004,7 +9004,7 @@
     },
     {
       "id": "packed-int-convert-u16",
-      "source": "demos/pack/packed_int_convert_u16.cu",
+      "source": "kernels/pack/packed_int_convert_u16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-u16",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "88aa91435e253ce654cf4a6ff0dfd1e6906ff245b4d74220b2195080a8597269",
@@ -9090,7 +9090,7 @@
     },
     {
       "id": "packed-int-convert-s8",
-      "source": "demos/pack/packed_int_convert_s8.cu",
+      "source": "kernels/pack/packed_int_convert_s8.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-s8",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "1a017240dc6b194899fc96ef06445d8084b557546db63108c026661517af0582",
@@ -9176,7 +9176,7 @@
     },
     {
       "id": "packed-int-convert-u8",
-      "source": "demos/pack/packed_int_convert_u8.cu",
+      "source": "kernels/pack/packed_int_convert_u8.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-u8",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "cc338003b40c85c14e68bd39a2519740e4b30c50fb204c95e98953369b0dd44e",
@@ -9262,7 +9262,7 @@
     },
     {
       "id": "packed-int-convert-s4",
-      "source": "demos/pack/packed_int_convert_s4.cu",
+      "source": "kernels/pack/packed_int_convert_s4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-s4",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "f882485043232be33c94345c35b59ee58f74ae15f3e38b0025ce32edd8320ca1",
@@ -9352,7 +9352,7 @@
     },
     {
       "id": "packed-int-convert-u4",
-      "source": "demos/pack/packed_int_convert_u4.cu",
+      "source": "kernels/pack/packed_int_convert_u4.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-u4",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "c012308020fbbc1888bccd88434e45ae08531b5c124ae87655648bfc4c461c93",
@@ -9442,7 +9442,7 @@
     },
     {
       "id": "packed-int-convert-s2",
-      "source": "demos/pack/packed_int_convert_s2.cu",
+      "source": "kernels/pack/packed_int_convert_s2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-s2",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "550865f3d87bda0a286e6900c8571b45697778a815a5f2c87011446053e08077",
@@ -9532,7 +9532,7 @@
     },
     {
       "id": "packed-int-convert-u2",
-      "source": "demos/pack/packed_int_convert_u2.cu",
+      "source": "kernels/pack/packed_int_convert_u2.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-int2-final/packed-int-convert-u2",
       "before_source_sha256": "08c954b39e199faa8338aa0ef6371f031f70bbc5e4bbffc94ff63e041159e13f",
       "after_source_sha256": "dc48295b8e554e6876438f28cac9b2394722c00131120cc684fdc3de14e10738",
@@ -9622,7 +9622,7 @@
     },
     {
       "id": "packed-dp2a-lo",
-      "source": "demos/pack/packed_dp2a_lo.cu",
+      "source": "kernels/pack/packed_dp2a_lo.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants-retry/packed-dp2a-lo",
       "before_source_sha256": "435977776c365c69e878882d2ec43cc04920faea643810f39130e544383ccd4c",
       "after_source_sha256": "494fd54643837f37e195d167831c050246d749dd12a57b3909d82f2075f44ec5",
@@ -9704,7 +9704,7 @@
     },
     {
       "id": "packed-dp2a-hi",
-      "source": "demos/pack/packed_dp2a_hi.cu",
+      "source": "kernels/pack/packed_dp2a_hi.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants-retry/packed-dp2a-hi",
       "before_source_sha256": "435977776c365c69e878882d2ec43cc04920faea643810f39130e544383ccd4c",
       "after_source_sha256": "2165ddd42a30060a08996ac2285981b19db7443ab2b0da7fdd95e47af0a5b2a5",
@@ -9786,7 +9786,7 @@
     },
     {
       "id": "packed-math-sqrt-bf16",
-      "source": "demos/pack/packed_math_sqrt_bf16.cu",
+      "source": "kernels/pack/packed_math_sqrt_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-sqrt-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "c0061a8ebad762bbd926bb142390e4b3cf57077f8be8ff0e61abfc44acce3d88",
@@ -9868,7 +9868,7 @@
     },
     {
       "id": "packed-math-rsqrt-f16",
-      "source": "demos/pack/packed_math_rsqrt_f16.cu",
+      "source": "kernels/pack/packed_math_rsqrt_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-rsqrt-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "82a238f9d7d574a4cb12732c725b13acda8dc30853dc7b0ec0387598950bc4b6",
@@ -9950,7 +9950,7 @@
     },
     {
       "id": "packed-math-rsqrt-bf16",
-      "source": "demos/pack/packed_math_rsqrt_bf16.cu",
+      "source": "kernels/pack/packed_math_rsqrt_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-rsqrt-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "d10136de067dc9faa9bd4a5b1ac89c920af6df742b4bc9e70f2236a96a7da7b6",
@@ -10032,7 +10032,7 @@
     },
     {
       "id": "packed-math-rcp-f16",
-      "source": "demos/pack/packed_math_rcp_f16.cu",
+      "source": "kernels/pack/packed_math_rcp_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-rcp-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "6472ffa732d5b7f4a2b32cfacba18686eb1fd6c72ad5cdf9af9ed3c1696f4b8c",
@@ -10114,7 +10114,7 @@
     },
     {
       "id": "packed-math-rcp-bf16",
-      "source": "demos/pack/packed_math_rcp_bf16.cu",
+      "source": "kernels/pack/packed_math_rcp_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-rcp-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "050c97cee2edec830596462015ddd5847262a22e79adfbb0a37b6672bc6e09d1",
@@ -10196,7 +10196,7 @@
     },
     {
       "id": "packed-math-ceil-f16",
-      "source": "demos/pack/packed_math_ceil_f16.cu",
+      "source": "kernels/pack/packed_math_ceil_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-ceil-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "46419526b4702a5de26ae1dce5d77a85c14747a0b3423d9c2cfbb503215b6e8f",
@@ -10278,7 +10278,7 @@
     },
     {
       "id": "packed-math-ceil-bf16",
-      "source": "demos/pack/packed_math_ceil_bf16.cu",
+      "source": "kernels/pack/packed_math_ceil_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-ceil-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "d097cdd182111930c5b6393846da952276a3fc174d8d0abbcc631505a97da5f3",
@@ -10360,7 +10360,7 @@
     },
     {
       "id": "packed-math-floor-f16",
-      "source": "demos/pack/packed_math_floor_f16.cu",
+      "source": "kernels/pack/packed_math_floor_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-floor-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "722f6d4c8d9ef480c163d10fa941c1c4e719d4afa61fe140c24385417f3c8c09",
@@ -10442,7 +10442,7 @@
     },
     {
       "id": "packed-math-floor-bf16",
-      "source": "demos/pack/packed_math_floor_bf16.cu",
+      "source": "kernels/pack/packed_math_floor_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-floor-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "dd9faf202af574e5a733e39bf9f019fab1dea1fa7bdabb189c1e394d2c4cb370",
@@ -10524,7 +10524,7 @@
     },
     {
       "id": "packed-math-trunc-f16",
-      "source": "demos/pack/packed_math_trunc_f16.cu",
+      "source": "kernels/pack/packed_math_trunc_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-trunc-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "4932714330c37d97a1e2a22472e85f86277d3a8af9832ab408c41bab3ccdeb44",
@@ -10606,7 +10606,7 @@
     },
     {
       "id": "packed-math-trunc-bf16",
-      "source": "demos/pack/packed_math_trunc_bf16.cu",
+      "source": "kernels/pack/packed_math_trunc_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-trunc-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "72f03f8aa036a89fe2a935df6a15c3212d71449569fb7948e0d34c2231c77618",
@@ -10688,7 +10688,7 @@
     },
     {
       "id": "packed-math-rint-f16",
-      "source": "demos/pack/packed_math_rint_f16.cu",
+      "source": "kernels/pack/packed_math_rint_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-rint-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "586a721a905eb7d4692369d196e1ee34ef7ca79a2829444af8384e85c27361c3",
@@ -10770,7 +10770,7 @@
     },
     {
       "id": "packed-math-rint-bf16",
-      "source": "demos/pack/packed_math_rint_bf16.cu",
+      "source": "kernels/pack/packed_math_rint_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-rint-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "1b34b448f5a2bf58b927284ba9d28ec53958eb1652bb523da04f98ffd1dc6474",
@@ -10852,7 +10852,7 @@
     },
     {
       "id": "packed-math-exp-f16",
-      "source": "demos/pack/packed_math_exp_f16.cu",
+      "source": "kernels/pack/packed_math_exp_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-exp-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "40b43aa3dbae9f050dacc8230f998ae014a054b30a5041baeb8efef05742c1b0",
@@ -10934,7 +10934,7 @@
     },
     {
       "id": "packed-math-exp-bf16",
-      "source": "demos/pack/packed_math_exp_bf16.cu",
+      "source": "kernels/pack/packed_math_exp_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-exp-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "ab850f7e0728ec14e787a87be8627e08d386e9b9f001cbb5aeddd23265ab1f15",
@@ -11016,7 +11016,7 @@
     },
     {
       "id": "packed-math-exp2-f16",
-      "source": "demos/pack/packed_math_exp2_f16.cu",
+      "source": "kernels/pack/packed_math_exp2_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-exp2-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "5f5cc2dc28e69c1cc92d2458da18e9f26ef6eaa8415c625bd2e45edbc0ee0cfb",
@@ -11098,7 +11098,7 @@
     },
     {
       "id": "packed-math-exp2-bf16",
-      "source": "demos/pack/packed_math_exp2_bf16.cu",
+      "source": "kernels/pack/packed_math_exp2_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-exp2-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "67551e19dc0925d220432ac96b5baeb1f48241dc7ea199ddcd55be293f8c337e",
@@ -11180,7 +11180,7 @@
     },
     {
       "id": "packed-math-exp10-f16",
-      "source": "demos/pack/packed_math_exp10_f16.cu",
+      "source": "kernels/pack/packed_math_exp10_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-exp10-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "60fea01a56197d028f5447fe0560a1be8433495690dca558d6967afcdfbd2b30",
@@ -11262,7 +11262,7 @@
     },
     {
       "id": "packed-math-exp10-bf16",
-      "source": "demos/pack/packed_math_exp10_bf16.cu",
+      "source": "kernels/pack/packed_math_exp10_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-exp10-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "17128278a0717281505320b7615cf47521fcbf44408e4a5f94241e0e6582bcdc",
@@ -11344,7 +11344,7 @@
     },
     {
       "id": "packed-math-log-f16",
-      "source": "demos/pack/packed_math_log_f16.cu",
+      "source": "kernels/pack/packed_math_log_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-log-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "1172e8b9a0ed815ce307b261c2152f3ca78696b98014429e8f97a967fd86d301",
@@ -11426,7 +11426,7 @@
     },
     {
       "id": "packed-math-log-bf16",
-      "source": "demos/pack/packed_math_log_bf16.cu",
+      "source": "kernels/pack/packed_math_log_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-log-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "663e2adf698a2783f91a26e024c8eba5e6a0bb28e54d1c4885da55c8dfc91f1b",
@@ -11508,7 +11508,7 @@
     },
     {
       "id": "packed-math-log2-f16",
-      "source": "demos/pack/packed_math_log2_f16.cu",
+      "source": "kernels/pack/packed_math_log2_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-log2-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "6602e29e349c2ad843fd5fa78d392df45c591cf1e72ef183001e3835689b0d21",
@@ -11590,7 +11590,7 @@
     },
     {
       "id": "packed-math-log2-bf16",
-      "source": "demos/pack/packed_math_log2_bf16.cu",
+      "source": "kernels/pack/packed_math_log2_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-log2-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "76946052e8f595012290aaba7cff7b971d8978dabd70b48740c036e56d41911d",
@@ -11672,7 +11672,7 @@
     },
     {
       "id": "packed-math-log10-f16",
-      "source": "demos/pack/packed_math_log10_f16.cu",
+      "source": "kernels/pack/packed_math_log10_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-log10-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "952b9f3c95de19642cf38cf17a7d4d2162d174c004ffd394c9d55a7a38deac4f",
@@ -11754,7 +11754,7 @@
     },
     {
       "id": "packed-math-log10-bf16",
-      "source": "demos/pack/packed_math_log10_bf16.cu",
+      "source": "kernels/pack/packed_math_log10_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-log10-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "ebf77727c08e97c837593a3b0872daf7f6d27339c6a445a31b8782f0c7afb531",
@@ -11836,7 +11836,7 @@
     },
     {
       "id": "packed-math-sin-f16",
-      "source": "demos/pack/packed_math_sin_f16.cu",
+      "source": "kernels/pack/packed_math_sin_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-sin-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "e057d5902f65badf6cc2b1b95cce20263e99aea9c82e7d7a84ea862fb2d6b6cb",
@@ -11918,7 +11918,7 @@
     },
     {
       "id": "packed-math-sin-bf16",
-      "source": "demos/pack/packed_math_sin_bf16.cu",
+      "source": "kernels/pack/packed_math_sin_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-sin-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "eef657cf843163011a084e33c46ad35fee3816747fbe794d6ef137185775dd5f",
@@ -12000,7 +12000,7 @@
     },
     {
       "id": "packed-math-cos-f16",
-      "source": "demos/pack/packed_math_cos_f16.cu",
+      "source": "kernels/pack/packed_math_cos_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-cos-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "dc2794d79ba8aba159a0eeede7660edc91735e62494202b527555b77f42151d5",
@@ -12082,7 +12082,7 @@
     },
     {
       "id": "packed-math-cos-bf16",
-      "source": "demos/pack/packed_math_cos_bf16.cu",
+      "source": "kernels/pack/packed_math_cos_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-cos-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "1a6a81ed1c665bcc216a893be5c22f186c618d14c29e2dd72d951aa971281e5e",
@@ -12164,7 +12164,7 @@
     },
     {
       "id": "packed-math-div-f16",
-      "source": "demos/pack/packed_math_div_f16.cu",
+      "source": "kernels/pack/packed_math_div_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-div-f16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "d7a68488e78ef091bf25504f664a4e1f7edc7d2fa4e5dd8479984024c35cbee5",
@@ -12246,7 +12246,7 @@
     },
     {
       "id": "packed-math-div-bf16",
-      "source": "demos/pack/packed_math_div_bf16.cu",
+      "source": "kernels/pack/packed_math_div_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-pack-variants/packed-math-div-bf16",
       "before_source_sha256": "fbdddc3a137328db6ce635d84c3134d4db515b28f74daa38caed0d890e987fb4",
       "after_source_sha256": "3679160587e699b19bd786fdb29edf582bb2009544f592aa7daf6e5b228aaca0",
@@ -12328,7 +12328,7 @@
     },
     {
       "id": "packed-add-sat-f16",
-      "source": "demos/pack/packed_add_sat_f16.cu",
+      "source": "kernels/pack/packed_add_sat_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-add-sat-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "66f3d9dcabc2075d1aa87bb7280be353a244652df5b02db323426b3b4ac3fc3b",
@@ -12410,7 +12410,7 @@
     },
     {
       "id": "packed-sub-sat-f16",
-      "source": "demos/pack/packed_sub_sat_f16.cu",
+      "source": "kernels/pack/packed_sub_sat_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-sub-sat-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "a2bc6195e27fc44bf54357d32b2974bf3ad736e1a2e932cebc7c8d22e5242bc6",
@@ -12492,7 +12492,7 @@
     },
     {
       "id": "packed-mul-sat-f16",
-      "source": "demos/pack/packed_mul_sat_f16.cu",
+      "source": "kernels/pack/packed_mul_sat_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-mul-sat-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "a5817d11d83022835396edfd24ffbf68fa412859c37708352e58fccb669360db",
@@ -12574,7 +12574,7 @@
     },
     {
       "id": "packed-fma-sat-f16",
-      "source": "demos/pack/packed_fma_sat_f16.cu",
+      "source": "kernels/pack/packed_fma_sat_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-sat-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "0c62918f646311555c32b8ff2ffd07510e238b6cf6e714e581171b49318ec6ac",
@@ -12656,7 +12656,7 @@
     },
     {
       "id": "packed-fma-relu-f16",
-      "source": "demos/pack/packed_fma_relu_f16.cu",
+      "source": "kernels/pack/packed_fma_relu_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-relu-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "48f04d0d657173fa50d32b7e88715daa5b7c4ae5632346514d9d12181791a274",
@@ -12738,7 +12738,7 @@
     },
     {
       "id": "packed-fma-relu-bf16",
-      "source": "demos/pack/packed_fma_relu_bf16.cu",
+      "source": "kernels/pack/packed_fma_relu_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-relu-bf16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "d5a9c2831f370db3a1f4f98133cd0893168b4ab7330d89cf4dd23dc4944708b9",
@@ -12820,7 +12820,7 @@
     },
     {
       "id": "packed-min-nan-f16",
-      "source": "demos/pack/packed_min_nan_f16.cu",
+      "source": "kernels/pack/packed_min_nan_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-min-nan-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "ac516987bec54954f6773e0a77bc35d8b6d9dcd90bca24f2f212cb47e0a337a6",
@@ -12902,7 +12902,7 @@
     },
     {
       "id": "packed-min-nan-bf16",
-      "source": "demos/pack/packed_min_nan_bf16.cu",
+      "source": "kernels/pack/packed_min_nan_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-min-nan-bf16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "3abe5ee5cb9559301f92680fc7d5612f566a289c21aee5dc27bd05fb2c8ff58d",
@@ -12984,7 +12984,7 @@
     },
     {
       "id": "packed-max-nan-f16",
-      "source": "demos/pack/packed_max_nan_f16.cu",
+      "source": "kernels/pack/packed_max_nan_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-max-nan-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "90141b8e6f4f54ec9532122a19fe8e3a9588cb63824b6acffe4db94d0df5beca",
@@ -13066,7 +13066,7 @@
     },
     {
       "id": "packed-max-nan-bf16",
-      "source": "demos/pack/packed_max_nan_bf16.cu",
+      "source": "kernels/pack/packed_max_nan_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-max-nan-bf16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "550701b92b42fde0287313196c3a450387e9f77ca512455638e979f8f4060935",
@@ -13148,7 +13148,7 @@
     },
     {
       "id": "packed-min-xorsign-f16",
-      "source": "demos/pack/packed_min_xorsign_f16.cu",
+      "source": "kernels/pack/packed_min_xorsign_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-min-xorsign-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "a23c44def42edb9006d4ee75e82c8fca644724dcdb88a3d8923f81c419d62443",
@@ -13230,7 +13230,7 @@
     },
     {
       "id": "packed-min-xorsign-bf16",
-      "source": "demos/pack/packed_min_xorsign_bf16.cu",
+      "source": "kernels/pack/packed_min_xorsign_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-min-xorsign-bf16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "20edd8ce77843784f6f3713b529e1da66429b7e5ad06574af81ed93d40340f99",
@@ -13312,7 +13312,7 @@
     },
     {
       "id": "packed-max-xorsign-f16",
-      "source": "demos/pack/packed_max_xorsign_f16.cu",
+      "source": "kernels/pack/packed_max_xorsign_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-max-xorsign-f16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "3e5b773c7897991797273e49f1363de47f87feaa3a32e90a4cd24df3594a4d88",
@@ -13394,7 +13394,7 @@
     },
     {
       "id": "packed-max-xorsign-bf16",
-      "source": "demos/pack/packed_max_xorsign_bf16.cu",
+      "source": "kernels/pack/packed_max_xorsign_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-max-xorsign-bf16",
       "before_source_sha256": "a3b9123e8a1c0bb2c5686996909861abc5250edb50cc04cd4fb7552ce0fd5087",
       "after_source_sha256": "01eed7ad4f59b17de307cad62b054af2fdc2726866b71c0a5b12feb45ae7d669",
@@ -13476,7 +13476,7 @@
     },
     {
       "id": "packed-setp-f16",
-      "source": "demos/pack/packed_setp_f16.cu",
+      "source": "kernels/pack/packed_setp_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-setp-f16",
       "before_source_sha256": "75694e7df1c634cb7e1c124ee7db6c543c91783e04e8fefe3fc8fd8dded9bbba",
       "after_source_sha256": "9cf357aa41f06db5d7e7531791dab6291c36a9f1bc44c7c79c1eb6511737067d",
@@ -13558,7 +13558,7 @@
     },
     {
       "id": "packed-fma-oob-f16",
-      "source": "demos/pack/packed_fma_oob_f16.cu",
+      "source": "kernels/pack/packed_fma_oob_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-oob-f16",
       "before_source_sha256": "26e0f407bf5b2fce8bc46502fc0ba890fecf319bb0afe1a98603397a90998dd9",
       "after_source_sha256": "bbf59b8179f59f3bef3953b13397fb05a01b3e1db02931c4e6e7b0e548520c20",
@@ -13648,7 +13648,7 @@
     },
     {
       "id": "packed-fma-oob-relu-f16",
-      "source": "demos/pack/packed_fma_oob_relu_f16.cu",
+      "source": "kernels/pack/packed_fma_oob_relu_f16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-oob-relu-f16",
       "before_source_sha256": "26e0f407bf5b2fce8bc46502fc0ba890fecf319bb0afe1a98603397a90998dd9",
       "after_source_sha256": "887b3f1fca9faadc59e66b0ca57a177a23ed281cdbd77cf26a9b5857166cf0c5",
@@ -13738,7 +13738,7 @@
     },
     {
       "id": "packed-setp-bf16",
-      "source": "demos/pack/packed_setp_bf16.cu",
+      "source": "kernels/pack/packed_setp_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-setp-bf16",
       "before_source_sha256": "75694e7df1c634cb7e1c124ee7db6c543c91783e04e8fefe3fc8fd8dded9bbba",
       "after_source_sha256": "6933b13a95eb69fcf25351badea3d555957fa5ac2e0ff25cfa8c5ab36f47d0dd",
@@ -13820,7 +13820,7 @@
     },
     {
       "id": "packed-fma-oob-bf16",
-      "source": "demos/pack/packed_fma_oob_bf16.cu",
+      "source": "kernels/pack/packed_fma_oob_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-oob-bf16",
       "before_source_sha256": "26e0f407bf5b2fce8bc46502fc0ba890fecf319bb0afe1a98603397a90998dd9",
       "after_source_sha256": "c8ba9b4a039799aca6bffe6e92b8f0dad0ff98877cbc8cc0533b7cbac63a9c70",
@@ -13910,7 +13910,7 @@
     },
     {
       "id": "packed-fma-oob-relu-bf16",
-      "source": "demos/pack/packed_fma_oob_relu_bf16.cu",
+      "source": "kernels/pack/packed_fma_oob_relu_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-fma-oob-relu-bf16",
       "before_source_sha256": "26e0f407bf5b2fce8bc46502fc0ba890fecf319bb0afe1a98603397a90998dd9",
       "after_source_sha256": "4bb6c9a4a2e417c89b6856c26dbaf3b9a9253382d88bdde4e99b919997461011",
@@ -14000,7 +14000,7 @@
     },
     {
       "id": "packed-atomic-bf16",
-      "source": "demos/pack/packed_atomic_bf16.cu",
+      "source": "kernels/pack/packed_atomic_bf16.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-atomic-bf16",
       "before_source_sha256": "d010884f849341dcd4f37a87abf231c29b300b960e34e5bd97ebd1e894ba9278",
       "after_source_sha256": "5002a38f723f6d2c0bb57ea49a1759474bcff5303b275433ebd681243b937888",
@@ -14082,7 +14082,7 @@
     },
     {
       "id": "packed-atomic-float2",
-      "source": "demos/pack/packed_atomic_float2.cu",
+      "source": "kernels/pack/packed_atomic_float2.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-atomic-float2",
       "before_source_sha256": "d010884f849341dcd4f37a87abf231c29b300b960e34e5bd97ebd1e894ba9278",
       "after_source_sha256": "bf50b1877da08fa69a2c6abacd01d31ff40edee03d509c5ce2aac6404db98359",
@@ -14164,7 +14164,7 @@
     },
     {
       "id": "packed-atomic-float4",
-      "source": "demos/pack/packed_atomic_float4.cu",
+      "source": "kernels/pack/packed_atomic_float4.cu",
       "before_artifact_dir": "codex-output/h20/batch-packed-modifiers/packed-atomic-float4",
       "before_source_sha256": "d010884f849341dcd4f37a87abf231c29b300b960e34e5bd97ebd1e894ba9278",
       "after_source_sha256": "7cdb8359f165079f46692d7599b2dc56698dea00012fc5ad1c9fc3bd59845dab",
@@ -14246,7 +14246,7 @@
     },
     {
       "id": "packed-int16-min-relu",
-      "source": "demos/pack/packed_int16_min_relu.cu",
+      "source": "kernels/pack/packed_int16_min_relu.cu",
       "before_artifact_dir": "codex-output/h20/batch-int16-relu/packed-int16-min-relu",
       "before_source_sha256": "bfbbd2cca246cb66e4fb31da3880f56f9f86df613836d4fd64bb9d710127509a",
       "after_source_sha256": "290a9daf346622171a049be553bddc08abca98ca64604047e638ab19e7a5e97f",
@@ -14328,7 +14328,7 @@
     },
     {
       "id": "packed-int16-max-relu",
-      "source": "demos/pack/packed_int16_max_relu.cu",
+      "source": "kernels/pack/packed_int16_max_relu.cu",
       "before_artifact_dir": "codex-output/h20/batch-int16-relu/packed-int16-max-relu",
       "before_source_sha256": "bfbbd2cca246cb66e4fb31da3880f56f9f86df613836d4fd64bb9d710127509a",
       "after_source_sha256": "3616011d4a04b133e7527128cfac1b2d944ed0c134c6c372c4f4683222e3f54e",
@@ -14410,7 +14410,7 @@
     },
     {
       "id": "packed-fp6-encode-e2m3",
-      "source": "demos/pack/packed_fp6_encode_e2m3.cu",
+      "source": "kernels/pack/packed_fp6_encode_e2m3.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-fp6-encode-e2m3",
       "before_source_sha256": "c990bd8ca9385662f5017f40a268ccad1e588e4a43a9e19a8f66531df57f4624",
       "after_source_sha256": "efa9c15cb90600697d350236c082fda0944b468e0ec41e71c1c20f48da93fc70",
@@ -14452,7 +14452,7 @@
     },
     {
       "id": "packed-fp6-decode-e2m3",
-      "source": "demos/pack/packed_fp6_decode_e2m3.cu",
+      "source": "kernels/pack/packed_fp6_decode_e2m3.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-fp6-decode-e2m3",
       "before_source_sha256": "c990bd8ca9385662f5017f40a268ccad1e588e4a43a9e19a8f66531df57f4624",
       "after_source_sha256": "6547e8fee466ae7cb1fcb82596f6b86ba86d812ed4b7e8208eb7408756ec97f2",
@@ -14494,7 +14494,7 @@
     },
     {
       "id": "packed-fp6-encode-e3m2",
-      "source": "demos/pack/packed_fp6_encode_e3m2.cu",
+      "source": "kernels/pack/packed_fp6_encode_e3m2.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-fp6-encode-e3m2",
       "before_source_sha256": "c990bd8ca9385662f5017f40a268ccad1e588e4a43a9e19a8f66531df57f4624",
       "after_source_sha256": "345e7f471d13fd482ec01ddb86b62487ffeaccf3b63ddc5269e8c63fcaeb4309",
@@ -14536,7 +14536,7 @@
     },
     {
       "id": "packed-fp6-decode-e3m2",
-      "source": "demos/pack/packed_fp6_decode_e3m2.cu",
+      "source": "kernels/pack/packed_fp6_decode_e3m2.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-fp6-decode-e3m2",
       "before_source_sha256": "c990bd8ca9385662f5017f40a268ccad1e588e4a43a9e19a8f66531df57f4624",
       "after_source_sha256": "01d7da0bb4555db317da6276f11c89ce228a81664de002a0e1e25f4d7d0bfd76",
@@ -14578,7 +14578,7 @@
     },
     {
       "id": "packed-e8m0-encode",
-      "source": "demos/pack/packed_e8m0_encode.cu",
+      "source": "kernels/pack/packed_e8m0_encode.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-e8m0-encode",
       "before_source_sha256": "ef622391e616fab16a347140b0ae396e7a66f823475a958d1ae269f9a132e181",
       "after_source_sha256": "e2e7fb17bc773e65972d3994d8719d58ee9ff65d8ec2d9d69f259334bea4cbf4",
@@ -14620,7 +14620,7 @@
     },
     {
       "id": "packed-e8m0-decode",
-      "source": "demos/pack/packed_e8m0_decode.cu",
+      "source": "kernels/pack/packed_e8m0_decode.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-e8m0-decode",
       "before_source_sha256": "ef622391e616fab16a347140b0ae396e7a66f823475a958d1ae269f9a132e181",
       "after_source_sha256": "2f2cd8aeb6f2a6e464357f4be75828ed060045ee045d2f35e2f6c51e9673189c",
@@ -14662,7 +14662,7 @@
     },
     {
       "id": "packed-rs-fp4-x4",
-      "source": "demos/pack/packed_rs_fp4_x4.cu",
+      "source": "kernels/pack/packed_rs_fp4_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-rs-fp4-x4",
       "before_source_sha256": "f24f74bf1a390d10d82d97f1d396f70d5d0e5f4f630422c1257cc651bb0c7c8c",
       "after_source_sha256": "13bac50820c4653544cfd273ca19812ae2d0363541753289c1cba81aa0f2277c",
@@ -14696,7 +14696,7 @@
     },
     {
       "id": "packed-rs-fp6-e2m3-x4",
-      "source": "demos/pack/packed_rs_fp6_e2m3_x4.cu",
+      "source": "kernels/pack/packed_rs_fp6_e2m3_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-rs-fp6-e2m3-x4",
       "before_source_sha256": "f24f74bf1a390d10d82d97f1d396f70d5d0e5f4f630422c1257cc651bb0c7c8c",
       "after_source_sha256": "64c29074d3bb158d75a2e3ea051e2b35feaa057a949c8c8c537e48b2033332f6",
@@ -14730,7 +14730,7 @@
     },
     {
       "id": "packed-rs-fp6-e3m2-x4",
-      "source": "demos/pack/packed_rs_fp6_e3m2_x4.cu",
+      "source": "kernels/pack/packed_rs_fp6_e3m2_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-rs-fp6-e3m2-x4",
       "before_source_sha256": "f24f74bf1a390d10d82d97f1d396f70d5d0e5f4f630422c1257cc651bb0c7c8c",
       "after_source_sha256": "6188911a25e24088b3618856dc3deecd72a37aad08f57a97eefe2357e5577b07",
@@ -14764,7 +14764,7 @@
     },
     {
       "id": "packed-rs-fp8-e4m3-x4",
-      "source": "demos/pack/packed_rs_fp8_e4m3_x4.cu",
+      "source": "kernels/pack/packed_rs_fp8_e4m3_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-rs-fp8-e4m3-x4",
       "before_source_sha256": "f24f74bf1a390d10d82d97f1d396f70d5d0e5f4f630422c1257cc651bb0c7c8c",
       "after_source_sha256": "078538cc6396fd5da191fb0ef860939e2440c9f730d5b7d3c1f32c6ce3bd2d89",
@@ -14798,7 +14798,7 @@
     },
     {
       "id": "packed-rs-fp8-e5m2-x4",
-      "source": "demos/pack/packed_rs_fp8_e5m2_x4.cu",
+      "source": "kernels/pack/packed_rs_fp8_e5m2_x4.cu",
       "before_artifact_dir": "codex-output/h20/batch-blackwell-variants/packed-rs-fp8-e5m2-x4",
       "before_source_sha256": "f24f74bf1a390d10d82d97f1d396f70d5d0e5f4f630422c1257cc651bb0c7c8c",
       "after_source_sha256": "ded7c1b24451dcca2b38c5b524c4e7d6882d5607e8558292545a113f7b7afec0",
@@ -14832,7 +14832,7 @@
     },
     {
       "id": "runtime-task-balancing",
-      "source": "demos/parallel/runtime_task_balancing.cu",
+      "source": "kernels/parallel/runtime_task_balancing.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200405-508709/runtime-task-balancing",
       "before_source_sha256": "9c35d12e2f6f6b98b98265c282838fcc1c72895c51bb136ee4bac39020b378ec",
       "after_source_sha256": "1d0c42bd0bf03c293abdcd672a89be50ab9e5fb12cece125385363680d149065",
@@ -14922,7 +14922,7 @@
     },
     {
       "id": "sparse-tile-elision",
-      "source": "demos/parallel/sparse_tile_elision.cu",
+      "source": "kernels/parallel/sparse_tile_elision.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200405-508709/sparse-tile-elision",
       "before_source_sha256": "de076c92978a16c89e0002de3f000a6881c1f6afedd13556d086a410dda0c01d",
       "after_source_sha256": "67c89aff652ae3b5d7c845282b48e38d21195cc7eba061533e3113d25ec75a8e",
@@ -15004,7 +15004,7 @@
     },
     {
       "id": "indirect-tile-load",
-      "source": "demos/memory/indirect_tile_load.cu",
+      "source": "kernels/memory/indirect_tile_load.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200405-508709/indirect-tile-load",
       "before_source_sha256": "c4c70e4b2adf276dcbab8053ca8cbbed54af297a4f1f33b6982ecd21038009f6",
       "after_source_sha256": "9fcf7aee2780bfe282f34cc32edfe8166af96c4c23c518e212ada35cd5bfa590",
@@ -15094,7 +15094,7 @@
     },
     {
       "id": "contiguous-range-reservation",
-      "source": "demos/parallel/contiguous_range_reservation.cu",
+      "source": "kernels/parallel/contiguous_range_reservation.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200405-508709/contiguous-range-reservation",
       "before_source_sha256": "06ba52153d9b0dada34676214c728416eefdbc34d2c40cd091b75e617608b4cb",
       "after_source_sha256": "b2bacea8e50bfae572571f7fd99518569c3ff6e9051b782178c0b06d9c949cc5",
@@ -15176,7 +15176,7 @@
     },
     {
       "id": "last-cta-finalization",
-      "source": "demos/parallel/last_cta_finalization.cu",
+      "source": "kernels/parallel/last_cta_finalization.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200405-508709/last-cta-finalization",
       "before_source_sha256": "b216a5e3ac73cf77575fa6cceb63dfe07fb985fcb9f3ea6ee828f5eebc5063dd",
       "after_source_sha256": "dd4b58d32b2b74e50e824582cb0c83eaef62ac9e99c829be2c9d400a0e6211eb",
@@ -15266,7 +15266,7 @@
     },
     {
       "id": "runtime-grid-trimming",
-      "source": "demos/pipeline/runtime_grid_trimming.cu",
+      "source": "kernels/pipeline/runtime_grid_trimming.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200405-508709/runtime-grid-trimming",
       "before_source_sha256": "ec1e8217cb39b68bbe3ca64626a2bba7d072d87df4382bf9b5270171d3ee31dc",
       "after_source_sha256": "bcd0df877d7a25f45039a33801c28d09f24937cb658a1a70d8259a46138788c0",
@@ -15348,7 +15348,7 @@
     },
     {
       "id": "programmatic-dependent-launch",
-      "source": "demos/pipeline/programmatic_dependent_launch.cu",
+      "source": "kernels/pipeline/programmatic_dependent_launch.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200631-564014/programmatic-dependent-launch",
       "before_source_sha256": "6794b7e468caa0268c8b46d1b1129bcf086cdcf23ba567125b9d54431cdfddc3",
       "after_source_sha256": "d84bfd6acef894f3e18920b6cb44fcdca34c3d01cf71812bc811ee857363712d",
@@ -15446,7 +15446,7 @@
     },
     {
       "id": "parallel-prefix-lookup",
-      "source": "demos/parallel/parallel_prefix_lookup.cu",
+      "source": "kernels/parallel/parallel_prefix_lookup.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200631-564014/parallel-prefix-lookup",
       "before_source_sha256": "82efcb87224482717bc93bc0fcd1b45ca00c98fc1fdbcd219c8c2cff49910341",
       "after_source_sha256": "9ba0ff9d334b8a635b3d7166ef7b8834d3dc1bd953cfe2345fdfbd9f4780d902",
@@ -15528,7 +15528,7 @@
     },
     {
       "id": "cluster-distributed-reduction",
-      "source": "demos/architecture/cluster_distributed_reduction.cu",
+      "source": "kernels/architecture/cluster_distributed_reduction.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200631-564014/cluster-distributed-reduction",
       "before_source_sha256": "7bacce3958e46f396887856430d5bdcc4068c2f1d4026da6db39cf947e92cd50",
       "after_source_sha256": "d8892b636324d3bc5e9a28ab318248a81b88746e06f9f4d36ffa05d4b4cc36df",
@@ -15896,7 +15896,7 @@
     },
     {
       "id": "compensated-bf16-gemm",
-      "source": "demos/architecture/compensated_bf16_gemm.cu",
+      "source": "kernels/architecture/compensated_bf16_gemm.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202853-623159/compensated-bf16-gemm",
       "before_source_sha256": "16caf416d382fdb8c49da5c0066ec144d5046970cb44a826834e7c9aa4583b32",
       "after_source_sha256": "222a8e01b173a886002845086cde6fe65d9c481fc83b8783e7d4d9a5c68f04e6",
@@ -15978,7 +15978,7 @@
     },
     {
       "id": "device-tma-descriptor",
-      "source": "demos/architecture/device_tma_descriptor.cu",
+      "source": "kernels/architecture/device_tma_descriptor.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202853-623159/device-tma-descriptor",
       "before_source_sha256": "c19f119cabbde964ce13586173587e5f27ff637c7789dc1c45d9d5926356dd67",
       "after_source_sha256": "6679591a1d136a1278f1af7eb257ea56d62798120b1ccb3e024d33e062bd0480",
@@ -16060,7 +16060,7 @@
     },
     {
       "id": "sample-verified-topk",
-      "source": "demos/parallel/sample_verified_topk.cu",
+      "source": "kernels/parallel/sample_verified_topk.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-203008-935106/sample-verified-topk",
       "before_source_sha256": "c39ad2adc93d4432bca8b5d3d77cadeaaa4a02c1ff8eed7e7ba927175ea2d477",
       "after_source_sha256": "414766c4709edb34b4d879f5c65857fabaafd1fc452d988de7ad5aba4cdb6c23",
@@ -16142,7 +16142,7 @@
     },
     {
       "id": "hierarchical-topk-merge",
-      "source": "demos/parallel/hierarchical_topk_merge.cu",
+      "source": "kernels/parallel/hierarchical_topk_merge.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200946-922669/hierarchical-topk-merge",
       "before_source_sha256": "c18c1024b61e4812c35c09816cc2bfc0f9244bfe524e0a9f2d26209a4acbd0b4",
       "after_source_sha256": "611e9b80743fb026be01de892c9cf3fd8eb09d53832ad46eb4d2c735447c3502",
@@ -16232,7 +16232,7 @@
     },
     {
       "id": "radix-histogram-select",
-      "source": "demos/parallel/radix_histogram_select.cu",
+      "source": "kernels/parallel/radix_histogram_select.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-203008-935106/radix-histogram-select",
       "before_source_sha256": "f77b8276d3aee0dcbdb70cc54c88fcec671143c71e4f0af8c6c2d305287482ec",
       "after_source_sha256": "313817ab83819dc72da1a0cc26de1d02e05e2059562b0fe1b23e2e02b0dce812",
@@ -16314,7 +16314,7 @@
     },
     {
       "id": "gumbel-max-sampling",
-      "source": "demos/instruction/gumbel_max_sampling.cu",
+      "source": "kernels/instruction/gumbel_max_sampling.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-201214-426676/gumbel-max-sampling",
       "before_source_sha256": "f32f30eefb221bc9513c4741f8159ed086e50417800448957d814e5c9bb37d00",
       "after_source_sha256": "9032d6edd689cbbbc6e9f319b267a0496e04d966b3ecb86af1ba09b498a615d0",
@@ -16396,7 +16396,7 @@
     },
     {
       "id": "vectorized-philox-rng",
-      "source": "demos/instruction/vectorized_philox_rng.cu",
+      "source": "kernels/instruction/vectorized_philox_rng.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-201618-263037/vectorized-philox-rng",
       "before_source_sha256": "4439befad2b25e37b22eb934c242d634b54e0fa5cc9d8e104bc024514c2d38bd",
       "after_source_sha256": "92c872ecb75657d4645e69dfa8b58becf84860536968d42b8143f2e4ac1768ff",
@@ -16478,7 +16478,7 @@
     },
     {
       "id": "packed-fp4-software-decode",
-      "source": "demos/pack/packed_fp4_software_decode.cu",
+      "source": "kernels/pack/packed_fp4_software_decode.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-200946-922669/packed-fp4-software-decode",
       "before_source_sha256": "b556e1dd653f228252cb2e3f5325aa42ddee0ca178256a769f2b7a29ba073012",
       "after_source_sha256": "19e968530b6920c82409906ca6b65fbf228e33f1203eee6ee595d9ce28518132",
@@ -16560,7 +16560,7 @@
     },
     {
       "id": "grid-constant-parameters",
-      "source": "demos/architecture/grid_constant_parameters.cu",
+      "source": "kernels/architecture/grid_constant_parameters.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-201214-426676/grid-constant-parameters",
       "before_source_sha256": "1d2085bced507a1066c55839facedb7f5435899f7a979a3cb5684136f1533ef1",
       "after_source_sha256": "93dc9b4606361b7fb97389466dd59904d66e0965df51e073410c7edf266ef608",
@@ -16642,7 +16642,7 @@
     },
     {
       "id": "parallel-prefix-scan",
-      "source": "demos/parallel/parallel_prefix_scan.cu",
+      "source": "kernels/parallel/parallel_prefix_scan.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-201214-426676/parallel-prefix-scan",
       "before_source_sha256": "2fb202ae77e1d4d2e8f52f6bf3263b80f7d47b2c3f0b0834f477397f8e60bf44",
       "after_source_sha256": "0a6ecfa3f43b9311512a0e0072da3a7660082c1668248a6d0f269600fd587d8c",
@@ -16724,7 +16724,7 @@
     },
     {
       "id": "warp-integer-reduction",
-      "source": "demos/parallel/warp_integer_reduction.cu",
+      "source": "kernels/parallel/warp_integer_reduction.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-201214-426676/warp-integer-reduction",
       "before_source_sha256": "d4ccb9e5f29e1871f2ff71c5023bd32ef603a6c7f4931a1e7b4e0d5d5d5434a7",
       "after_source_sha256": "6cd5738b84987487af6ceed50f7d250b960f13f7e72ac78af5aa947547d5a986",
@@ -16806,7 +16806,7 @@
     },
     {
       "id": "warp-ballot-rank",
-      "source": "demos/parallel/warp_ballot_rank.cu",
+      "source": "kernels/parallel/warp_ballot_rank.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-201618-263037/warp-ballot-rank",
       "before_source_sha256": "fe9d00327610d4297783a4c789b92f2f8e78f7dd0b224b24cfdcaeb0373d3a98",
       "after_source_sha256": "6a14a548e54f55ec06b8ce6f09f9732580b4f30c505fb4359d2558375a115835",
@@ -16888,7 +16888,7 @@
     },
     {
       "id": "scale-hoisting",
-      "source": "demos/instruction/scale_hoisting.cu",
+      "source": "kernels/instruction/scale_hoisting.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202329-882289/scale-hoisting",
       "before_source_sha256": "1b6e902db7a98b97cd863a233e53af66e82512709da3711592ec2fa14f899fa0",
       "after_source_sha256": "03b32576f41457638d02bbdddd4a03db0c32806c98e4db058a843b290359e42e",
@@ -16970,7 +16970,7 @@
     },
     {
       "id": "nvlink-multimem-reduce",
-      "source": "demos/architecture/nvlink_multimem_reduce.cu",
+      "source": "kernels/architecture/nvlink_multimem_reduce.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202736-684335/nvlink-multimem-reduce",
       "before_source_sha256": "8b4a9f65781de9859ed763369ca97ac372b7fa25601faa51ea549f613ebf5989",
       "after_source_sha256": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d",
@@ -17004,7 +17004,7 @@
     },
     {
       "id": "nvlink-two-shot-allreduce",
-      "source": "demos/architecture/nvlink_two_shot_allreduce.cu",
+      "source": "kernels/architecture/nvlink_two_shot_allreduce.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202736-684335/nvlink-two-shot-allreduce",
       "before_source_sha256": "8f0d09bd054161cc9e3325b660bd2209d1d1d571bf24f5fab312bfc8d050c131",
       "after_source_sha256": "11b80b9e02a46fb35787e6809040aff1fe625d55aa74e1d5c4eeaf574f9e8dfc",
@@ -17038,7 +17038,7 @@
     },
     {
       "id": "lamport-data-readiness",
-      "source": "demos/architecture/lamport_data_readiness.cu",
+      "source": "kernels/architecture/lamport_data_readiness.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202736-684335/lamport-data-readiness",
       "before_source_sha256": "fd13f4891f044cebeffbe95fb5b264ea991f77120b40c3e2240944dbfbf578df",
       "after_source_sha256": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235",
@@ -17088,7 +17088,7 @@
     },
     {
       "id": "peer-indexed-load",
-      "source": "demos/memory/peer_indexed_load.cu",
+      "source": "kernels/memory/peer_indexed_load.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-202736-684335/peer-indexed-load",
       "before_source_sha256": "1b85e30c4c6c055bcdb864fd74517bb7614514329991d027caeb3f7a8aeaacbc",
       "after_source_sha256": "a053f3d5c60e854ce20b89ab0c37898772c72636abb2d1747a510b040430b5c6",
@@ -17130,7 +17130,7 @@
     },
     {
       "id": "tma-reduce-add",
-      "source": "demos/architecture/tma_reduce_add.cu",
+      "source": "kernels/architecture/tma_reduce_add.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211052-087273/tma-reduce-add",
       "before_source_sha256": "88a3ad2169d99ebc09266ed19d34634cad024a812ea3fdb87070e6d07d8890f0",
       "after_source_sha256": "6f0468139e6c7d9a12c5d4f22160ef8a92d8ee0631cb8bf107019008cf2b45f7",
@@ -17212,7 +17212,7 @@
     },
     {
       "id": "matrix-fragment-store",
-      "source": "demos/architecture/matrix_fragment_store.cu",
+      "source": "kernels/architecture/matrix_fragment_store.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-210733-566865/matrix-fragment-store",
       "before_source_sha256": "eaffdd5540232735a664df8f584de01c381b4c3bcd4d3a1b217c154c9f47a9e2",
       "after_source_sha256": "33467e64bc6c7b54d830c7f9355dc6ef4e85f28b22944f9441f29843d6eb0582",
@@ -17294,7 +17294,7 @@
     },
     {
       "id": "symmetric-tile-pruning",
-      "source": "demos/parallel/symmetric_tile_pruning.cu",
+      "source": "kernels/parallel/symmetric_tile_pruning.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-210733-566865/symmetric-tile-pruning",
       "before_source_sha256": "fdad2b0c7de467b278ff30243d71521a6f5a7fbaf18614b9aad8b7bf6e9079ca",
       "after_source_sha256": "6e1ea3049c2876ab3667ee35f31148c20afe7b1c5bbe1ef2315a16fe0cafeff2",
@@ -17376,7 +17376,7 @@
     },
     {
       "id": "wave-aware-tiling",
-      "source": "demos/parallel/wave_aware_tiling.cu",
+      "source": "kernels/parallel/wave_aware_tiling.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-210733-566865/wave-aware-tiling",
       "before_source_sha256": "651dcac5b502e9a923637d49f826a71241e665b3e2eb40c85817ce734049bb76",
       "after_source_sha256": "70bf34eafbdc2faf9bb287d6a4f93482048cb5725f08c5b3036de50a62a9bee5",
@@ -17458,7 +17458,7 @@
     },
     {
       "id": "full-rate-relu",
-      "source": "demos/instruction/full_rate_relu.cu",
+      "source": "kernels/instruction/full_rate_relu.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211052-087273/full-rate-relu",
       "before_source_sha256": "7052150df47c6984908dc6556121b2f6e7f1aeba864f3b8d7d75e2469cd56949",
       "after_source_sha256": "c45c2100d2f1e400b410cc0398eda82c2c5c83b0083dc60d22ebe8cacdb81f10",
@@ -17540,7 +17540,7 @@
     },
     {
       "id": "power-of-two-scale-selection",
-      "source": "demos/instruction/power_of_two_scale_selection.cu",
+      "source": "kernels/instruction/power_of_two_scale_selection.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-210733-566865/power-of-two-scale-selection",
       "before_source_sha256": "5dca9dda6ab9464c10b4cb9c1bed6a487b9406490a118d23500b780834d61b17",
       "after_source_sha256": "84b58ae4a4755216dd5a791398cde1a49318a111fea357a8ecaf4216a4a0a7aa",
@@ -17622,7 +17622,7 @@
     },
     {
       "id": "tma-cluster-multicast",
-      "source": "demos/architecture/tma_cluster_multicast.cu",
+      "source": "kernels/architecture/tma_cluster_multicast.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215342-463960/tma-cluster-multicast",
       "before_source_sha256": "bd0610f35eee0931df35784ea2380974bc269e4cf08a6ebdc6e2cfdaea2d52cc",
       "after_source_sha256": "efef3acf8014a0e673cb3e41f67780d151badc19fb2516cd744666679139421b",
@@ -17704,7 +17704,7 @@
     },
     {
       "id": "tma-store-overlap",
-      "source": "demos/pipeline/tma_store_overlap.cu",
+      "source": "kernels/pipeline/tma_store_overlap.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211052-087273/tma-store-overlap",
       "before_source_sha256": "ac796a9c1204164297a8be7cd509221a4cc653ee720539f0ffa0019a76fdba31",
       "after_source_sha256": "39a73b8ca0546fa5d2b7fede13f0bb6d351030583a23f2a1faf7beefd49f958c",
@@ -17786,7 +17786,7 @@
     },
     {
       "id": "tma-descriptor-prefetch",
-      "source": "demos/architecture/tma_descriptor_prefetch.cu",
+      "source": "kernels/architecture/tma_descriptor_prefetch.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211052-087273/tma-descriptor-prefetch",
       "before_source_sha256": "97908b0069210e4262cb3b6ca2136d252948ec46a27912bf6724de0842c67b26",
       "after_source_sha256": "0d03da04d9a297d8b24f6dbe8f1456d004ac1dfbbaa612a03b584dccd2dfaa10",
@@ -17868,7 +17868,7 @@
     },
     {
       "id": "warp-window-group-lookup",
-      "source": "demos/parallel/warp_window_group_lookup.cu",
+      "source": "kernels/parallel/warp_window_group_lookup.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211535-091125/warp-window-group-lookup",
       "before_source_sha256": "a884e58c7533fb9d58485d770772614e821d3237b5371cfc329410388a2d5788",
       "after_source_sha256": "4740ff89866266935b608acf5672001ef51a3b9fa1a0f8c8508c0116f2819fe3",
@@ -17950,7 +17950,7 @@
     },
     {
       "id": "warp-metadata-cache",
-      "source": "demos/memory/warp_metadata_cache.cu",
+      "source": "kernels/memory/warp_metadata_cache.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211929-891636/warp-metadata-cache",
       "before_source_sha256": "89a983d18fe9cbe3c6be47389139132abc313a8376c9f7fb4ee0e0671c95b0c2",
       "after_source_sha256": "23b1d02f573f1ff87f045ff352d6c69ea4b3eab3cf656fe2dd19b7a2a5c3fc7a",
@@ -18032,7 +18032,7 @@
     },
     {
       "id": "persistent-query-reuse",
-      "source": "demos/pipeline/persistent_query_reuse.cu",
+      "source": "kernels/pipeline/persistent_query_reuse.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211929-891636/persistent-query-reuse",
       "before_source_sha256": "ccf72009c3c5d15b285eb01d0da4f612abfae125940ae9e666a755dddd906ea7",
       "after_source_sha256": "6f781086ef9281c19d8cca52ebc61cd92d48d21a25e4b01491e19b1de009b3e1",
@@ -18114,7 +18114,7 @@
     },
     {
       "id": "packed-fp4-transpose",
-      "source": "demos/pack/packed_fp4_transpose.cu",
+      "source": "kernels/pack/packed_fp4_transpose.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211535-091125/packed-fp4-transpose",
       "before_source_sha256": "0a33ce846b4f798faa928f30a7d9ed225cdf60033d2222b989219b961b1c7619",
       "after_source_sha256": "dde5e9e719aacea80430a9d5af19ceb34555806da4790dea8e06f0156ca8d4ac",
@@ -18204,7 +18204,7 @@
     },
     {
       "id": "compact-grouped-layout",
-      "source": "demos/memory/compact_grouped_layout.cu",
+      "source": "kernels/memory/compact_grouped_layout.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211535-091125/compact-grouped-layout",
       "before_source_sha256": "ce97634e173626b90a61d541b92267f636b04e5fee13a4f7e00687a9bc9bc247",
       "after_source_sha256": "bee4bd99de37fa94f97324d592eecd2178d13fd335ed38cc819e1f7438a21940",
@@ -18572,7 +18572,7 @@
     },
     {
       "id": "global-activation-ring",
-      "source": "demos/pipeline/global_activation_ring.cu",
+      "source": "kernels/pipeline/global_activation_ring.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211535-091125/global-activation-ring",
       "before_source_sha256": "dbae91378caabc98389cc4b3e05f785c75cf92a493d3b4ed568a22e9db429946",
       "after_source_sha256": "4be8f75ecc5da2a7998b350ae59bb685252d6f365fc2538e3722dff1ed608dcb",
@@ -18654,7 +18654,7 @@
     },
     {
       "id": "resident-grid-barrier",
-      "source": "demos/parallel/resident_grid_barrier.cu",
+      "source": "kernels/parallel/resident_grid_barrier.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211535-091125/resident-grid-barrier",
       "before_source_sha256": "4c3b0dc11a47126823af6134dfd69493951eda3d757318ba73d5aa07da0acd1c",
       "after_source_sha256": "dfeb9bd3c63540e69659c2793aa208f06ff8046c87b748eb7356ffb3c75aa531",
@@ -18736,7 +18736,7 @@
     },
     {
       "id": "reduction-locality-layout",
-      "source": "demos/parallel/reduction_locality_layout.cu",
+      "source": "kernels/parallel/reduction_locality_layout.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211929-891636/reduction-locality-layout",
       "before_source_sha256": "c9fbd6d8c5e61de3ce32760330be92750dfedc9c72935d6fd41bcaeaf29efe4e",
       "after_source_sha256": "7a2ffd35f8cb17c1f5dc57c62873004a939455e65c027e5d8dcc775be1de481f",
@@ -18818,7 +18818,7 @@
     },
     {
       "id": "warp-uniform-registers",
-      "source": "demos/instruction/warp_uniform_registers.cu",
+      "source": "kernels/instruction/warp_uniform_registers.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215342-463960/warp-uniform-registers",
       "before_source_sha256": "7a537083ef8fc6c1350e5caf4f1ba502138347ee6653f53a5daab3a8417c9a92",
       "after_source_sha256": "6e188acc6661805a0488d157d3012d02ac1491a1b327757ec6862a76eac7d528",
@@ -18900,7 +18900,7 @@
     },
     {
       "id": "relaxed-cluster-barrier",
-      "source": "demos/architecture/relaxed_cluster_barrier.cu",
+      "source": "kernels/architecture/relaxed_cluster_barrier.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211929-891636/relaxed-cluster-barrier",
       "before_source_sha256": "272a069f60584e3bfd7fd93ad45c85fdcde85ee9a806bd09abf785a3a0400fa6",
       "after_source_sha256": "23ae90cc330951e446b672475817b1e60982ed03242a65764074619b7e107782",
@@ -18982,7 +18982,7 @@
     },
     {
       "id": "tf32-tensor-core-dispatch",
-      "source": "demos/architecture/tf32_tensor_core_dispatch.cu",
+      "source": "kernels/architecture/tf32_tensor_core_dispatch.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211929-891636/tf32-tensor-core-dispatch",
       "before_source_sha256": "581214140bcdaa60ac23958e47219f59cb8a616a3b4871dfbaeb0c1313c96924",
       "after_source_sha256": "7ae15dc3e7f5f75fd39280b86a0c0804872d527975c317d6aee701ec0166f3ec",
@@ -19064,7 +19064,7 @@
     },
     {
       "id": "ragged-output-compaction",
-      "source": "demos/memory/ragged_output_compaction.cu",
+      "source": "kernels/memory/ragged_output_compaction.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-211929-891636/ragged-output-compaction",
       "before_source_sha256": "7af439260fc9cd32bbe2e10d616199b38c8f33502c39a0290fa74bc3fba2d87b",
       "after_source_sha256": "99d6846b1cbb88863e6cd187629993b7c65bfba88f0901c96376805e5002c000",
@@ -19154,7 +19154,7 @@
     },
     {
       "id": "peer-compute-overlap",
-      "source": "demos/pipeline/peer_compute_overlap.cu",
+      "source": "kernels/pipeline/peer_compute_overlap.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-212535-816310/peer-compute-overlap",
       "before_source_sha256": "f9bc3a99dddce9dd5a48c87199566510858eebbd622a6058919a542dba3fac42",
       "after_source_sha256": "6f0fba5b1cf2b520a2a0b68a3caf2c7a7ae6b17b34f2f2333fe467efb0bbefb7",
@@ -19184,7 +19184,7 @@
     },
     {
       "id": "async-copy-zero-fill",
-      "source": "demos/pipeline/async_copy_zero_fill.cu",
+      "source": "kernels/pipeline/async_copy_zero_fill.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214935-356443/async-copy-zero-fill",
       "before_source_sha256": "d623c34bf252f742b90b4345f25bb11abf8a9d4b7bcfca2e97ecba1357b6e6a9",
       "after_source_sha256": "6e7baaecc99d40eaadb340ca4486860126de65710e2782db82f9dad2fea09134",
@@ -19266,7 +19266,7 @@
     },
     {
       "id": "ring-phase-tracking",
-      "source": "demos/pipeline/ring_phase_tracking.cu",
+      "source": "kernels/pipeline/ring_phase_tracking.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214935-356443/ring-phase-tracking",
       "before_source_sha256": "f790d9ac488aa63e1915cbf05bcecf35bedf866ad243641fd783c9bad3fd8b92",
       "after_source_sha256": "10c236b21fad50486341c700ff837f75a8584e926210090a7ff89ee57c4a6e6d",
@@ -19348,7 +19348,7 @@
     },
     {
       "id": "warp-counted-mbarrier",
-      "source": "demos/architecture/warp_counted_mbarrier.cu",
+      "source": "kernels/architecture/warp_counted_mbarrier.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214935-356443/warp-counted-mbarrier",
       "before_source_sha256": "6d6959ea02b32cd95c31f7a527a8824d7cfcd17894c6bb6eece9fd1a5ee5e3e9",
       "after_source_sha256": "0c879c98037645b20adea33e678cea1205abde94268bc07f7bb7cb7d142c4605",
@@ -19430,7 +19430,7 @@
     },
     {
       "id": "runtime-fragment-specialization",
-      "source": "demos/instruction/runtime_fragment_specialization.cu",
+      "source": "kernels/instruction/runtime_fragment_specialization.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-213836-407440/runtime-fragment-specialization",
       "before_source_sha256": "c76060cc384fe6ce66676da65bc978f237c78dfb4a16ace9d5221a2f4d75e7c8",
       "after_source_sha256": "04d865ed74019c921c75206c971265078130990d59251cdca204556ff0489b7a",
@@ -19512,7 +19512,7 @@
     },
     {
       "id": "symmetric-clamp-f32",
-      "source": "demos/instruction/symmetric_clamp_f32.cu",
+      "source": "kernels/instruction/symmetric_clamp_f32.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-213836-407440/symmetric-clamp-f32",
       "before_source_sha256": "6e6248c01f9c2c889100eef1d6f2341d2f6466e94d1a1b70c062c582860df52c",
       "after_source_sha256": "81ea4c45b15778bec2a1703ecd62c47795036b47994eb42b2c6a25c1fefe098c",
@@ -19594,7 +19594,7 @@
     },
     {
       "id": "packed-clamp-count",
-      "source": "demos/instruction/packed_clamp_count.cu",
+      "source": "kernels/instruction/packed_clamp_count.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-213836-407440/packed-clamp-count",
       "before_source_sha256": "a53b55872f38c64f5e1d7898aa21475ba3116f4bb7a8a1ff72240abe660b7fac",
       "after_source_sha256": "289574aead580869f76f4b4814a136f11b7445f18890eb79c249f9cfd72f9b97",
@@ -19676,7 +19676,7 @@
     },
     {
       "id": "bf16-domain-quantization",
-      "source": "demos/pack/bf16_domain_quantization.cu",
+      "source": "kernels/pack/bf16_domain_quantization.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214039-172598/bf16-domain-quantization",
       "before_source_sha256": "0f7a76def7c4c4e5a196e052074d8e8207fd4940fdadff0403f7dc20624fe210",
       "after_source_sha256": "a70e1e42a7d11b8ac1e4ad067115603bf0f351c65aa9a8f4d3b69afd832e92bf",
@@ -20036,7 +20036,7 @@
     },
     {
       "id": "async-cluster-store",
-      "source": "demos/architecture/async_cluster_store.cu",
+      "source": "kernels/architecture/async_cluster_store.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214039-172598/async-cluster-store",
       "before_source_sha256": "ee068a8d8ee402d5031d0b66bd7709d3d87c7c11c98a959ace8af805746cf93d",
       "after_source_sha256": "a7664a69b63f6537dce1495ad80714bbb2260cd8ac587955b0ffec629cf0a776",
@@ -20118,7 +20118,7 @@
     },
     {
       "id": "wgmma-scaled-accumulator-pipeline",
-      "source": "demos/architecture/wgmma_scaled_accumulator_pipeline.cu",
+      "source": "kernels/architecture/wgmma_scaled_accumulator_pipeline.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215713-356104/wgmma-scaled-accumulator-pipeline",
       "before_source_sha256": "cdc8e0043f82bc86da41400d9ea1fef9972ca8df90c41e1c3c3b8f6ed3a8ef9e",
       "after_source_sha256": "67886bca7fd9f1d0415543cfc95fa34b8dd124fb0aeecd681f3c860b53f448f4",
@@ -20200,7 +20200,7 @@
     },
     {
       "id": "parallel-merge-path",
-      "source": "demos/parallel/parallel_merge_path.cu",
+      "source": "kernels/parallel/parallel_merge_path.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214501-818079/parallel-merge-path",
       "before_source_sha256": "5690abb269c905e4290c99e0eb624fec5f2546eb4edaf41244eb40b109459e24",
       "after_source_sha256": "6d07e2eee15d4900d1e68d7e9809797f0d342b21b11d415d75c1713f9973e10f",
@@ -20282,7 +20282,7 @@
     },
     {
       "id": "paired-query-kv-union",
-      "source": "demos/parallel/paired_query_kv_union.cu",
+      "source": "kernels/parallel/paired_query_kv_union.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215127-923424/paired-query-kv-union",
       "before_source_sha256": "81dc22f85f1eca43c825d83072b1f841531419ee5af97066f8ed61ef155bf768",
       "after_source_sha256": "2ae58dcb80f7ddb224a4f0c805a19a67575e7f3dba0a7f821996f6b1604d91fd",
@@ -20372,7 +20372,7 @@
     },
     {
       "id": "contiguous-kv-fastpath",
-      "source": "demos/pipeline/contiguous_kv_fastpath.cu",
+      "source": "kernels/pipeline/contiguous_kv_fastpath.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214935-356443/contiguous-kv-fastpath",
       "before_source_sha256": "2557808c5993963aff39bd220b1ffe109b72b728ebed8e59994bafcb1e53f61f",
       "after_source_sha256": "00cf08250c216a120e44ba5c1eda8f0ddd67ec88ef26cbac3f9dc5cbdc872fc2",
@@ -20454,7 +20454,7 @@
     },
     {
       "id": "grid-tag-counter-reset",
-      "source": "demos/pipeline/grid_tag_counter_reset.cu",
+      "source": "kernels/pipeline/grid_tag_counter_reset.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214501-818079/grid-tag-counter-reset",
       "before_source_sha256": "989475a21970f75951f9735a40b736f78ab6fba6be09af5624360512396aa4d4",
       "after_source_sha256": "5b25f1e56ddb0254f167da8933b3b3246b7e870a981ee7ed8a60acb95a5cb280",
@@ -20536,7 +20536,7 @@
     },
     {
       "id": "warp-fp32-native-max",
-      "source": "demos/architecture/warp_fp32_native_max.cu",
+      "source": "kernels/architecture/warp_fp32_native_max.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214802-327660/warp-fp32-native-max",
       "before_source_sha256": "60f67946f6dc42217d090b0744e9264df9fae4587674a1a3441ea397350ced3a",
       "after_source_sha256": "1487d9be7a413d5adc6d1549a3ad146a3b6a50b83ec205209cb0c8dcabdac385",
@@ -20570,7 +20570,7 @@
     },
     {
       "id": "bf16-direct-fp32-accumulate",
-      "source": "demos/instruction/bf16_direct_fp32_accumulate.cu",
+      "source": "kernels/instruction/bf16_direct_fp32_accumulate.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214802-327660/bf16-direct-fp32-accumulate",
       "before_source_sha256": "227d3085ff2d9b1369ad612260d90621f743521e60da319adbfb6b2de70defcc",
       "after_source_sha256": "c8c0f472f0359b9066df93352a17e5897e61f00828a9e356ad08e1749acbfda0",
@@ -20604,7 +20604,7 @@
     },
     {
       "id": "shared-bulk-zero",
-      "source": "demos/architecture/shared_bulk_zero.cu",
+      "source": "kernels/architecture/shared_bulk_zero.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215713-356104/shared-bulk-zero",
       "before_source_sha256": "f464667da327787a5b29a08e12b047061cb5e76ba219563804944a2aa3dd3968",
       "after_source_sha256": "15c02d097cbb4ffb11456b6e52fd1d00593eee85f6551d8603d3cd7bf033d62f",
@@ -20638,7 +20638,7 @@
     },
     {
       "id": "tma-gather4",
-      "source": "demos/architecture/tma_gather4.cu",
+      "source": "kernels/architecture/tma_gather4.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214802-327660/tma-gather4",
       "before_source_sha256": "95ff884d9d07edba5fe4f03cd6ba64b791ba9bdf3b8c925a5286a4408598d0ec",
       "after_source_sha256": "65c915412f75de359dbc28e1508de9575728f1224e73e3ce8ec0022fc01404b8",
@@ -20672,7 +20672,7 @@
     },
     {
       "id": "tmem-wide-load",
-      "source": "demos/architecture/tmem_wide_load.cu",
+      "source": "kernels/architecture/tmem_wide_load.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-214802-327660/tmem-wide-load",
       "before_source_sha256": "44fb8e290e949b223acd25fcd7af83412b3e23dbaadad38286ca6990d77bcba3",
       "after_source_sha256": "4a93e5ef5b22ae8103fbfbf900e180dfba05eed4a904dd5bc84692fb987dff0f",
@@ -20706,7 +20706,7 @@
     },
     {
       "id": "l2-streaming-eviction-hint",
-      "source": "demos/memory/l2_streaming_eviction_hint.cu",
+      "source": "kernels/memory/l2_streaming_eviction_hint.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215127-923424/l2-streaming-eviction-hint",
       "before_source_sha256": "121efeb003d99653908cc99a28d31837753d054efde813e37a0a88875bc42993",
       "after_source_sha256": "2a61221b25d573429df19fe107209181f4a9e9f7abc3069d5b9361d883e4fb81",
@@ -20788,7 +20788,7 @@
     },
     {
       "id": "tcgen05-two-cta-umma",
-      "source": "demos/architecture/tcgen05_two_cta_umma.cu",
+      "source": "kernels/architecture/tcgen05_two_cta_umma.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215608-995861/tcgen05-two-cta-umma",
       "before_source_sha256": "18ac38b486668733586c5382da5d736ddf163e94531b53fa856a8b336bde14a4",
       "after_source_sha256": "41dbc72b3470f42a630dd4c9780de130b56efb0cddaed4f764c442b582b2600c",
@@ -20822,7 +20822,7 @@
     },
     {
       "id": "wgmma-swap-ab-skinny",
-      "source": "demos/architecture/wgmma_swap_ab_skinny.cu",
+      "source": "kernels/architecture/wgmma_swap_ab_skinny.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215342-463960/wgmma-swap-ab-skinny",
       "before_source_sha256": "f4ea7f83550c083aa6bd5804ec00d98eee16d5218dd77034b9e2d5ac59a161e8",
       "after_source_sha256": "1aae2a0a95c29042db54956c782e3741a4b97af80462be53ea87bc2ea4aeeed0",
@@ -20904,7 +20904,7 @@
     },
     {
       "id": "cached-readiness-mask",
-      "source": "demos/pipeline/cached_readiness_mask.cu",
+      "source": "kernels/pipeline/cached_readiness_mask.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215608-995861/cached-readiness-mask",
       "before_source_sha256": "f010cd44ed8d0ef1c8b49c20b4f80a7b164b8b90723795d766ac172e816d6e3f",
       "after_source_sha256": "9041cca67040af5e9e142be8ef8aa30896437eab3f7e42d86b8823b00ab06990",
@@ -20986,7 +20986,7 @@
     },
     {
       "id": "nvlink-alternating-barrier",
-      "source": "demos/architecture/nvlink_alternating_barrier.cu",
+      "source": "kernels/architecture/nvlink_alternating_barrier.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215608-995861/nvlink-alternating-barrier",
       "before_source_sha256": "a41c616c81ad27b23e0336162f90fad59ee7ecfb30e7e1f31c3187de27e65a98",
       "after_source_sha256": "0a033a63de63016145bbf57a448555961f2577597280b1c2ee6bca93680a073c",
@@ -21028,7 +21028,7 @@
     },
     {
       "id": "atomic-counter-isolation",
-      "source": "demos/memory/atomic_counter_isolation.cu",
+      "source": "kernels/memory/atomic_counter_isolation.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215835-523056/atomic-counter-isolation",
       "before_source_sha256": "481f11397adaf65c0c35f9346f34be3f4bb69100ad7ef4ce0892bbae97ddb76d",
       "after_source_sha256": "c064e39bcdd08f2cd2341e2fc5dd37cc5ec94e01987d9cc278c437366abb9d45",
@@ -21110,7 +21110,7 @@
     },
     {
       "id": "aligned-input-copy-elision",
-      "source": "demos/memory/aligned_input_copy_elision.cu",
+      "source": "kernels/memory/aligned_input_copy_elision.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-215835-523056/aligned-input-copy-elision",
       "before_source_sha256": "2c5eaae9e2573b631d3d8ea1e63bf93bc563a6ad43bc473dab121d899f3a2b77",
       "after_source_sha256": "37e9a4474813f78bcde05a793dbacc43dc34c1c3e48efd8e1e09a6fc01e96369",
@@ -21188,7 +21188,7 @@
     },
     {
       "id": "quartet-hash-reduction",
-      "source": "demos/instruction/quartet_hash_reduction.cu",
+      "source": "kernels/instruction/quartet_hash_reduction.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-221448-613037/quartet-hash-reduction",
       "before_source_sha256": "d43b0e9be76401ef04730c763a3a81d1a33d7f90144f5d408afb22c8cf277f49",
       "after_source_sha256": "5df20c11b73713d9e632f50656de2b777302362400cab90dc0caa5c7b277a844",
@@ -21270,7 +21270,7 @@
     },
     {
       "id": "packed-rs-bf16-x2",
-      "source": "demos/pack/packed_rs_bf16_x2.cu",
+      "source": "kernels/pack/packed_rs_bf16_x2.cu",
       "before_artifact_dir": "codex-output/h20/run-20261219-221248-762244/packed-rs-bf16-x2",
       "before_source_sha256": "fdd991a70be1e049397cdfb29687dda8f100e26bc37fefbe26f04b87d31eb386",
       "after_source_sha256": "296dd21c5facaf9621f8f8148c87c3377496f3f7fe0f9dc1b203751b2b2543f0",

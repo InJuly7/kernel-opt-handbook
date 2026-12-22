@@ -188,6 +188,13 @@ def collect():
     for created, path, report in sorted(reports):
         for source in report['lessons']:
             row = source.copy()
+            # Archived runs still reference the original source directory.
+            # Keep dependency keys comparable across the directory rename.
+            if row.get('source_dependencies'):
+                row['source_dependencies'] = {
+                    'kernels/' + name[len('demos/'):] if name.startswith('demos/') else name: sha
+                    for name, sha in row['source_dependencies'].items()
+                }
             row['created_at'] = created
             directory = path.parent / row['id']
             row['artifact_dir'] = str(directory.relative_to(ROOT))

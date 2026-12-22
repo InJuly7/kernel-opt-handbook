@@ -11,7 +11,7 @@
         "target": "sm_90",
         "source_sha256": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d"
         },
         "flags": [
           "-lcuda"
@@ -60,7 +60,7 @@
         "target": "sm_90",
         "source_sha256": "46fb42d6c0b9346523ef01890be21dcc8cce805bf509a3106d17504a9d832386",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "46fb42d6c0b9346523ef01890be21dcc8cce805bf509a3106d17504a9d832386"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "46fb42d6c0b9346523ef01890be21dcc8cce805bf509a3106d17504a9d832386"
         },
         "flags": [
           "-lcuda"
@@ -138,7 +138,7 @@
         "target": "sm_90",
         "source_sha256": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235",
         "source_dependencies": {
-          "demos/architecture/lamport_data_readiness.cu": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235"
+          "kernels/architecture/lamport_data_readiness.cu": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235"
         },
         "flags": [],
         "compiled": true,
@@ -185,7 +185,7 @@
         "target": "sm_90",
         "source_sha256": "d94913e31cc3335b7e87e36533f084656ef1607ff5b36e6556f81b5487471168",
         "source_dependencies": {
-          "demos/architecture/lamport_data_readiness.cu": "d94913e31cc3335b7e87e36533f084656ef1607ff5b36e6556f81b5487471168"
+          "kernels/architecture/lamport_data_readiness.cu": "d94913e31cc3335b7e87e36533f084656ef1607ff5b36e6556f81b5487471168"
         },
         "flags": [],
         "compiled": true,
@@ -270,7 +270,7 @@
         "target": "sm_90",
         "source_sha256": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235",
         "source_dependencies": {
-          "demos/architecture/lamport_data_readiness.cu": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235"
+          "kernels/architecture/lamport_data_readiness.cu": "98caacca8cef573cc1ba24f17e1d5edc9dcdd8325ebcef17ba14d2a7c0803235"
         },
         "flags": [],
         "compiled": true,
@@ -320,7 +320,7 @@
         "target": "sm_90",
         "source_sha256": "d408e21506e514f6aff432b525a78d0e9a980db940d547c8c7a950e5fbf61c69",
         "source_dependencies": {
-          "demos/architecture/lamport_data_readiness.cu": "d408e21506e514f6aff432b525a78d0e9a980db940d547c8c7a950e5fbf61c69"
+          "kernels/architecture/lamport_data_readiness.cu": "d408e21506e514f6aff432b525a78d0e9a980db940d547c8c7a950e5fbf61c69"
         },
         "flags": [],
         "compiled": true,
@@ -370,7 +370,7 @@
         "target": "sm_90",
         "source_sha256": "5173ddcb01c737485942983b4dc91acc47589e3c727bc1416c90507a07645b83",
         "source_dependencies": {
-          "demos/architecture/lamport_data_readiness.cu": "5173ddcb01c737485942983b4dc91acc47589e3c727bc1416c90507a07645b83"
+          "kernels/architecture/lamport_data_readiness.cu": "5173ddcb01c737485942983b4dc91acc47589e3c727bc1416c90507a07645b83"
         },
         "flags": [],
         "compiled": true,
@@ -420,7 +420,7 @@
         "target": "sm_90",
         "source_sha256": "edc5a3a1a349f7708c30e3966c6185ee7d3f35cd98ceecfe06a4ad3672e83157",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "edc5a3a1a349f7708c30e3966c6185ee7d3f35cd98ceecfe06a4ad3672e83157"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "edc5a3a1a349f7708c30e3966c6185ee7d3f35cd98ceecfe06a4ad3672e83157"
         },
         "flags": [
           "-lcuda"
@@ -472,7 +472,7 @@
         "target": "sm_90",
         "source_sha256": "65a3fd4a9a0838c7c1f44198ec230632debbdc8a49f18db6a8220f101525a025",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "65a3fd4a9a0838c7c1f44198ec230632debbdc8a49f18db6a8220f101525a025"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "65a3fd4a9a0838c7c1f44198ec230632debbdc8a49f18db6a8220f101525a025"
         },
         "flags": [
           "-lcuda"
@@ -524,7 +524,7 @@
         "target": "sm_90",
         "source_sha256": "763429aa7ff17dd41146fdf99d64c4f1c1f647fcdb8f20a9b9bd3102214c95c2",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "763429aa7ff17dd41146fdf99d64c4f1c1f647fcdb8f20a9b9bd3102214c95c2"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "763429aa7ff17dd41146fdf99d64c4f1c1f647fcdb8f20a9b9bd3102214c95c2"
         },
         "flags": [
           "-lcuda"
@@ -578,7 +578,7 @@
         "target": "sm_90",
         "source_sha256": "e23d03cce18e95b7cd90c646bd03856e74a4acf81d3239246a5c936d70677272",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "e23d03cce18e95b7cd90c646bd03856e74a4acf81d3239246a5c936d70677272"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "e23d03cce18e95b7cd90c646bd03856e74a4acf81d3239246a5c936d70677272"
         },
         "flags": [
           "-lcuda"
@@ -632,7 +632,7 @@
         "target": "sm_90",
         "source_sha256": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d",
         "source_dependencies": {
-          "demos/architecture/nvlink_multimem_reduce.cu": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d"
+          "kernels/architecture/nvlink_multimem_reduce.cu": "138982ef62b7edd8e0a787c20d2981f11d5baf3512f3b57eba9ed47b46f0886d"
         },
         "flags": [
           "-lcuda"
